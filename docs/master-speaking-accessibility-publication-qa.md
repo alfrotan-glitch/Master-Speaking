@@ -8,8 +8,8 @@
 
 | Book | Pages | A4 | Bookmarks | Blank pages | Clipped blocks | Significant overlap pairs | Image objects | Font names | Link annotations |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Student | 153 | 153 | 21 | 0 | 0 | 0 | 16 | 8 | 0 |
-| Teacher | 121 | 121 | 36 | 0 | 0 | 0 | 0 | 3 | 0 |
+| Student | 159 | 159 | 21 | 0 | 0 | 0 | 16 | 8 | 0 |
+| Teacher | 152 | 152 | 36 | 0 | 0 | 0 | 0 | 3 | 0 |
 
 Significant overlap pairs are an advisory heuristic for text blocks occupying the same region; a human must inspect any reported pair on the rendered page. Clipped blocks and blank pages are build gates.
 
@@ -17,8 +17,8 @@ Significant overlap pairs are an advisory heuristic for text blocks occupying th
 
 | Book | Paragraphs | Tables | Sections | Margins (T/B/L/R in) | Live PAGE fields | Hard page references | Inline shapes |
 |---|---:|---:|---:|---|---:|---:|---:|
-| Student | 3656 | 105 | 4 | 0.5/0.5/0.5/0.5; 0.5/0.5/0.5/0.5; 0.5/0.5/0.5/0.5; 0.5/0.5/0.5/0.5 | 4 | 0 | 2 |
-| Teacher | 2182 | 93 | 1 | 0.82/0.8/0.82/0.82 | 1 | 0 | 0 |
+| Student | 3639 | 110 | 4 | 0.5/0.5/0.5/0.5; 0.5/0.5/0.5/0.5; 0.5/0.5/0.5/0.5; 0.5/0.5/0.5/0.5 | 4 | 0 | 2 |
+| Teacher | 2482 | 102 | 1 | 0.82/0.8/0.82/0.82 | 1 | 0 | 0 |
 
 No hard-coded 'Page N' cross-references were found; live Word PAGE fields are used instead. Tables and images are counted; captions and decorative-role decisions still require human visual review.
 
@@ -26,15 +26,15 @@ No hard-coded 'Page N' cross-references were found; live Word PAGE fields are us
 
 | Book | EPUB XHTML | Images | Missing alt | Missing lang | dc:language=en | Nav links | HTML lang=en | HTML headings | HTML tables | HTML images missing alt |
 |---|---:|---:|---:|---:|---|---:|---|---:|---:|---:|
-| Student | 65 | 16 | 0 | 0 | yes | 23 | yes | 793 | 105 | 0 |
-| Teacher | 37 | 0 | 0 | 0 | yes | 37 | yes | 288 | 93 | 0 |
+| Student | 69 | 16 | 0 | 0 | yes | 23 | yes | 789 | 110 | 0 |
+| Teacher | 44 | 0 | 0 | 0 | yes | 37 | yes | 295 | 102 | 0 |
 
 Semantic Word headings, EPUB navigation, image alt text, declared language and HTML headings support screen-reader-friendly structure. They do not establish full WCAG conformance; test real devices, reading order, tables, links, captions and focus order.
 
 ## Visual preview
 
-- Student: `proof/visual-preview/master-student-final-qa-contact-sheet.jpg` — pages 1, 15, 29, 42, 56, 70, 84, 98, 112, 125, 139, 153; 681x1368 px.
-- Teacher: `proof/visual-preview/master-teacher-final-qa-contact-sheet.jpg` — pages 1, 12, 23, 34, 45, 56, 66, 77, 88, 99, 110, 121; 681x1368 px.
+- Student: `proof/visual-preview/master-student-final-qa-contact-sheet.jpg` — pages 1, 15, 30, 44, 58, 73, 87, 102, 116, 130, 145, 159; 681x1368 px.
+- Teacher: `proof/visual-preview/master-teacher-final-qa-contact-sheet.jpg` — pages 1, 15, 28, 42, 56, 70, 83, 97, 111, 125, 138, 152; 681x1368 px.
 
 Representative contact sheets were generated for visual inspection; observations are recorded in the final implementation report. A complete all-page printer proof and device test remain human/external review requirements.
 

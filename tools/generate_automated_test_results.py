@@ -28,6 +28,7 @@ COMMANDS = [
     ("Render data validator", [PY, "build_master/render_curriculum.py"]),
     ("Student Book rebuild (DOCX/PDF/EPUB/HTML)", [PY, "tools/build_master_publication.py"]),
     ("Teacher Book rebuild (DOCX/PDF/EPUB/HTML)", [PY, "tools/build_master_teacher_publication.py"]),
+    ("Confirmed 48 x 70-minute delivery model validator", [PY, "tools/validate_delivery_model.py"]),
     ("Rendered visual and accessibility QA", [PY, "tools/render_visual_qa.py"]),
     ("Editorial QA report generation", [PY, "tools/generate_editorial_report.py"]),
     ("LibreOffice PDF heading regression test", [PY, "tools/test_pdf_heading_normalisation.py"]),
@@ -86,6 +87,7 @@ def main():
         lines.append(f"| {i} | **{label}**<br>`{command.replace('|', '/')}` | "
                      f"{code} | {duration:.1f} | {summary} |")
     lines += ["", "## Generated evidence files", "",
+              "- `docs/master-speaking-delivery-model-validation.md`",
               "- `docs/master-speaking-final-qa-results.md`",
               "- `docs/master-speaking-automated-validation.md`",
               "- `docs/master-speaking-editorial-qa.md`",

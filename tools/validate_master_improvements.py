@@ -28,6 +28,7 @@ import curriculum_framework as CF  # noqa: E402
 import speaking_enrichment as SE  # noqa: E402
 import render_curriculum as RC  # noqa: E402
 import final_curriculum as FQ  # noqa: E402
+import delivery_model as DM  # noqa: E402
 import final_editorial_pass as EP  # noqa: E402
 
 STUDENT = ROOT / "proof" / "Master Speaking (TOEFL House)"
@@ -52,6 +53,11 @@ class Checks:
 def docx_text(doc):
     return ("\n".join(p.text for p in doc.paragraphs) + "\n" +
             "\n".join(c.text for t in doc.tables for r in t.rows for c in r.cells))
+
+
+def norm(text):
+    """Whitespace/case-normalized text for the delivery-model checks."""
+    return re.sub(r"\s+", " ", text).casefold()
 
 
 def epub_links(path):
@@ -242,6 +248,10 @@ def main():
                    "LISTENING RESOURCE INVENTORY",
                    "GRAMMAR INTEGRATION MAP",
                    "CULTURAL AND CONTEXTUAL GUIDANCE",
+                   "TWO-MONTH DELIVERY CALENDAR",
+                   "70-MINUTE SESSION TIMING TEMPLATES",
+                   "ASSESSMENT AND PROGRESS SCHEDULE",
+                   "48-SESSION ACTIVE STUDENT TALK VERIFICATION",
                    "IMPLEMENTATION, PLACEMENT AND PACING",
                    "PARALLEL ASSESSMENT FORMS AND MODERATION",
                    "SOURCE AND CLAIMS VERIFICATION",
@@ -266,6 +276,9 @@ def main():
                           ("Assessment guidance", 48),
                           ("Homework instructions", 48),
                           ("Suggested teacher language", 48),
+                          ("Talk min", 48),
+                          ("Talk evidence by stage", 48),
+                          ("Active student speaking time", 48),
                           ("LESSON PLANS AND TEACHING PROCEDURE", 8),
                           ("Speaking Studio — teacher guidance", 8),
                           ("pronunciation workshop — teacher notes", 8)):
@@ -309,6 +322,44 @@ def main():
             all(EP.normalize_text(CF.UNIT_CURRICULUM[n]["outcomes"][0]) in s_text and
                 EP.normalize_text(CF.UNIT_CURRICULUM[n]["outcomes"][0]) in t_text
                 for n in range(1, 9)))
+
+    # ---- Confirmed 48 x 70-minute delivery model ----
+    c.check("Exactly one confirmed delivery model",
+            len(FQ.IMPLEMENTATION["scenarios"]) == 1 and DM.validate_delivery_model())
+    scenario = FQ.IMPLEMENTATION["scenarios"][0]
+    pacing_doc = (ROOT / "docs" / "master-speaking-implementation-pacing.md").read_text(encoding="utf-8")
+    c.check(f"Confirmed delivery model {scenario['name']} in both books and guide",
+            all(norm(scenario["name"]) in norm(text) for text in
+                (s_text, t_text, pacing_doc)),
+            scenario["duration"])
+    c.check("Exact 48 x 70-minute / 56-hour calculation in both books and guide",
+            all(norm("48 sessions x 70 minutes = 3,360 minutes = 56 instructional hours") in norm(text)
+                for text in (s_text, t_text, pacing_doc)),
+            "3,360 minutes / 56.0 hours")
+    c.check("40 core lessons + 8 integrated Studios stated consistently",
+            all(norm("40 core lessons + 8 assessed speaking studios") in norm(text) or
+                norm("40 core lessons + 8 speaking studios") in norm(text)
+                for text in (s_text, t_text, pacing_doc)),
+            "48 taught sessions")
+    c.check("Source model has 48 sessions, 70 minutes and 56 hours",
+            DM.SESSION_COUNT == 48 and DM.SESSION_MINUTES == 70 and
+            DM.TOTAL_MINUTES == 3360 and DM.TOTAL_HOURS == 56.0)
+    c.check("All 48 numbered session plans appear in the Teacher Book",
+            all(norm(f"Session {i} — Unit {((i - 1) // 6) + 1}") in norm(t_text)
+                for i in range(1, 49)),
+            "Sessions 1–48")
+    c.check("All 48 plans carry explicit stage talk minutes and evidence",
+            t_text.count("Talk min") >= 48 and
+            t_text.count("Talk evidence by stage") >= 48 and
+            t_text.count("Active student speaking time") >= 48,
+            "8 stages per plan, >=42 min talk per session")
+    for label, text in (("Student DOCX", s_text), ("Teacher DOCX", t_text)):
+        residuals = [phrase for phrase in FQ.VALIDATION_BANNED_PHRASES
+                     if norm(phrase) in norm(text)]
+        residuals += [pattern for pattern in FQ.STYLE_RESIDUAL_PATTERNS
+                      if re.search(pattern, text, flags=re.IGNORECASE)]
+        c.check(f"No retired delivery wording in {label}", not residuals,
+                f"{len(residuals)} residuals")
 
     # ---- PDF editions ----
     with pymupdf.open(str(STUDENT) + ".pdf") as pdf:
@@ -513,6 +564,7 @@ def main():
         "master-speaking-final-qa-results.md",
         "master-speaking-automated-test-results.md",
         "master-speaking-ci-failure-diagnosis.md",
+        "master-speaking-delivery-model-validation.md",
     ]
     for name in required_docs:
         c.check(f"Documentation exists: {name}", (ROOT / "docs" / name).is_file())

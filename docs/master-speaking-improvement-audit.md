@@ -7,7 +7,7 @@
 
 > **Evidence convention.** **[V]** = verified in this workspace by reading files or running a command on 14 December 2026. **[A]** = an assumption or professional judgement that still needs human/classroom verification. No external media link, copyright permission, CEFR certificate, expert review or classroom outcome is claimed as verified.
 >
-> **Status note (final QA):** this is a historical pre-implementation audit. Its early pacing assumption has been superseded by `docs/master-speaking-implementation-pacing.md` and both revised books: 48 contact sessions = 40 lessons + 8 assessed Studios. Do not use this document's earlier timing estimate for delivery.
+> **Status note (final delivery alignment):** this is a historical pre-implementation audit. Its early pacing assumption is superseded by `docs/master-speaking-implementation-pacing.md` and both revised books. The confirmed institutional model is 2 months, 6 days per week, 48 sessions x 70 minutes = 56 instructional hours, with 40 core lessons and 8 integrated assessed Studios. The 60-minute and alternative-weekly-schedule references below are preserved only as historical audit evidence; they are not operative delivery guidance.
 
 ---
 

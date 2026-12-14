@@ -15,6 +15,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import curriculum_framework as CF
 import speaking_enrichment as SE
+import delivery_model as DM
 from offline_listening import OFFLINE
 
 AUDIT_DATE = "14 December 2026"
@@ -315,11 +316,24 @@ CLAIMS = [
 ]
 
 IMPLEMENTATION = {
-    "institutional_evidence": "No TOEFL House Special Speaking timetable, term calendar, class-length policy or contact-hour record was found in the repository. The schedules below are explicit planning assumptions, not recovered institutional facts.",
-    "structure": "Eight units x (five 60-minute lessons + one 60-minute assessed Studio) = 40 lessons + 8 Studios = 48 contact sessions. Placement takes 20–25 minutes before Unit 1 or short individual interviews; moderation and feedback are built into Studio sessions.",
+    "institutional_evidence": "The course leader confirmed the delivery model on 14 December 2026: 2 months, 6 days per week, 48 sessions, 70 minutes per session, 56 instructional hours. Earlier alternative pacing assumptions are retired and must not be used for delivery.",
+    "structure": "40 core lessons + 8 assessed Speaking Studios = 48 taught sessions x 70 minutes = 3,360 minutes = 56 instructional hours. One unit is delivered each week: five core lessons on Days 1–5 and one Studio on Day 6.",
+    "duration": DM.DELIVERY_MODEL["duration"],
+    "schedule": DM.DELIVERY_MODEL["schedule"],
+    "sessions": DM.SESSION_COUNT,
+    "minutes_per_session": DM.SESSION_MINUTES,
+    "total_minutes": DM.TOTAL_MINUTES,
+    "total_hours": DM.TOTAL_HOURS,
+    "calendar": DM.DELIVERY_MODEL["calendar"],
+    "calculation": DM.DELIVERY_MODEL["calculation"],
+    "placement": DM.DELIVERY_MODEL["placement"],
+    "assessment_fit": "Placement is before Session 1 and is not a counted hour. Baseline Form A is inside Session 1; unit Studios and progress records occur in Sessions 6, 12, 18, 24, 30, 36, 42 and 48; mid-course moderation is in Session 24; final Form B is inside Session 47; the Unit 8 capstone and completed progress record are in Session 48.",
+    "grammar": DM.DELIVERY_MODEL["grammar"],
     "essential": [
-        "A measurable spoken outcome in every lesson and every Studio.",
-        "At least 60% planned student talking time, including follow-up questions, paraphrasing, meaning negotiation, spontaneous response, improved repeats and reflection.",
+        "A measurable spoken outcome in every one of the 48 sessions.",
+        "Exactly 70 minutes of planned activity per session and 56 instructional hours in total.",
+        "At least 42 minutes (60%) of active student speaking in every session, verified by explicit stage talk allocations.",
+        "Eight timed stages in every plan: warm-up/retrieval, listening/model input, vocabulary/useful expressions, guided speaking, pair/group interaction, main performance, feedback/correction, and exit task/homework.",
         "Two listens to an original offline passage, with a matched answer key and an oral follow-up.",
         "The six-criterion /24 rubric, criterion-level evidence and one next action.",
         "The unscripted Studio twist, assessed performance, feedback and repeat-and-improve step.",
@@ -328,31 +342,22 @@ IMPLEMENTATION = {
     "optional": [
         "Third-party videos, only after local playback/caption/rights checks; never graded.",
         "Extra C1-oriented objections, alternative interpretations and peer-facilitator roles.",
-        "A short optional Grammar for Special Speaking pattern focus of 5–10 minutes.",
+        "A short optional Grammar for Special Speaking pattern focus of 5–10 minutes; it never becomes a session.",
         "Extra research sources or a second recording for a learner's portfolio.",
-        "Vocabulary pre-reading moved to homework in Intensive B.",
     ],
     "scenarios": [
         {
-            "name": "Standard A", "frequency": "3 sessions per week", "length": "60–75 minutes",
-            "duration": "16 teaching weeks (48 sessions), plus placement and optional moderation",
-            "pattern": "Weeks 1–2 per unit: Lessons 1–3 in week 1; Lessons 4–5 and the assessed Studio in week 2.",
-            "adjustment": "For a slower class, keep 3 sessions but use 75 minutes and repeat the Fluency Development stage; do not delete the Studio.",
-        },
-        {
-            "name": "Intensive B", "frequency": "4 sessions per week", "length": "60–75 minutes",
-            "duration": "12 teaching weeks (48 sessions), plus placement and optional moderation",
-            "pattern": "Three units every 4.5 weeks on average; combine Chapter 1 vocabulary preview with homework and Chapter 2 prediction with the warm-up.",
-            "adjustment": "Compress teacher explanation and reading preparation only. Keep all pair turns, listening retells, follow-up questions, assessed performances and improved repeats.",
-        },
-        {
-            "name": "Supported A+", "frequency": "2 sessions per week", "length": "75–90 minutes",
-            "duration": "24 teaching weeks (48 sessions)",
-            "pattern": "One unit every three weeks; use B1+ frames and extra preparation in Units 1–2, then withdraw them.",
-            "adjustment": "Add a short repeat-and-improve cycle rather than extra teacher talk; fast progress moves the learner to C1 extension cards.",
+            "name": "Confirmed TOEFL House delivery model",
+            "frequency": "6 sessions per week",
+            "length": "70 minutes",
+            "duration": "2 months / 8 teaching weeks / 48 sessions / 56 hours",
+            "pattern": "Weeks 1–8: one unit per week. Days 1–5 are core lessons; Day 6 is the assessed Speaking Studio. Month 1 = Units 1–4 / Sessions 1–24; Month 2 = Units 5–8 / Sessions 25–48.",
+            "adjustment": "No alternative pacing is authorized. If time is lost, shorten reading preparation or move vocabulary review to homework; never cancel a Studio, assessed performance, feedback, follow-up questions or repeat-and-improve stage.",
         },
     ],
     "decision_rules": [
+        "Protect the exact 48-session sequence: no duplicated, missing or extra sessions.",
+        "Keep every session at 70 minutes and every stage at its authored timing; never substitute a shorter plan.",
         "If a class falls behind, combine reading and vocabulary preparation as homework; never cancel the Studio or assessed speaking.",
         "If a learner cannot sustain a 30-second turn, use frames, extra keyword preparation and a fictional example, then repeat the same task.",
         "If a learner already sustains two minutes, add an unscripted objection, an alternative interpretation or a peer-facilitator role.",
@@ -361,18 +366,20 @@ IMPLEMENTATION = {
     ],
 }
 
+ASSESSMENT_SCHEDULE = list(DM.ASSESSMENT_EVENTS)
+
 PARALLEL_FORMS = {
     "principle": "Forms A and B are parallel progress-comparison tasks. They use different fictional prompts but the same task type, preparation, timing, interaction moves, cognitive load, six criteria and /24 scale. They are not claimed to be statistically equivalent or validated for reliability.",
     "conditions": "2 minutes of keyword preparation (no script); 60-second individual response; one unscripted examiner follow-up; one clarification question from the learner; up to 30 seconds for the examiner interaction; same recording/observation conditions; all six criteria scored 1–4.",
     "forms": [
         {
-            "form": "A — Baseline", "when": "Before Unit 1",
+            "form": "A — Baseline", "when": "Session 1, integrated into the 70-minute lesson (placement occurs before Session 1)",
             "prompt": "A learning center has one free hour each week. Recommend one way to use it so that a mixed-level speaking class can help every learner practice. Give a reason, one concrete or fictional example, one alternative you considered, and one question you would ask the learners before deciding.",
             "examiner_followup": "What would you change if half the class could not attend?",
             "required_moves": "Recommendation, reason, example, alternative, decision, one clarification question, one spontaneous response.",
         },
         {
-            "form": "B — Final", "when": "After Unit 8, before the capstone or in a separate comparison slot",
+            "form": "B — Final", "when": "Session 47, inside the 70-minute lesson and before the Session 48 capstone",
             "prompt": "A community library has one free hour each week. Recommend one way to use it so that a mixed-level conversation group can help every member speak. Give a reason, one concrete or fictional example, one alternative you considered, and one question you would ask the members before deciding.",
             "examiner_followup": "What would you change if half the group could not attend?",
             "required_moves": "Recommendation, reason, example, alternative, decision, one clarification question, one spontaneous response.",
@@ -388,7 +395,7 @@ PARALLEL_FORMS = {
         ["Criteria", "Six criteria, 1–4 each, /24", "Six criteria, 1–4 each, /24", "Matched"],
         ["Content", "Fictional; no private disclosure", "Fictional; no private disclosure", "Matched"],
     ],
-    "capstone": "The Unit 8 capstone remains a richer 90-second argument with two unscripted questions. It uses the same six criteria but is not the parallel Form B progress comparison; do not compare its raw total directly with Form A.",
+    "capstone": "The Unit 8 capstone is the Session 48 assessed Speaking Studio: a richer 90-second argument with two unscripted questions. It uses the same six criteria but is not the parallel Form B progress comparison; do not compare its raw total directly with Form A.",
 }
 
 ASSESSMENT_ADMIN = {
@@ -562,7 +569,7 @@ ACTIVITY_GUIDANCE = [
         "guidance": "Set one speaking purpose before reading. Pre-teach no more than four blocking words. After reading, require a 30–45-second oral answer with a reason and an example; do not read the passage aloud line by line.",
         "answers": "For closed items, derive the answer from the printed passage and ask learners to quote or point to the line. Discussion answers are illustrative and non-exclusive.",
         "grouping": "Individual keyword notes, then simultaneous pairs; one short volunteer model.",
-        "timing": "Within Chapter 1 and Lesson 1; at least 36 of 60 minutes are planned learner talk.",
+        "timing": "Within Chapter 1 and Session 1 of each unit; 46 of 70 minutes are planned learner talk.",
         "differentiation": "B1+ support: a three-part frame and one extra minute of keyword preparation. C1 extension: challenge one assumption and qualify the claim.",
     },
     {
@@ -571,7 +578,7 @@ ACTIVITY_GUIDANCE = [
         "guidance": "Use the two-reading procedure in the Teacher Listening Guide. Keep the script hidden until feedback. Follow every answer with a paraphrase, a follow-up question and an improved oral retell.",
         "answers": "Complete short-answer keys for all eight units are printed in the Teacher's Book. Equivalent wording is acceptable; suggested discussion answers are illustrative.",
         "grouping": "Whole-class listening, individual answers, pairs for evidence check, groups of three for transfer.",
-        "timing": "Within Chapter 2 and Lesson 2; at least 38 of 60 minutes are planned learner talk.",
+        "timing": "Within Chapter 2 and Session 2 of each unit; 44 of 70 minutes are planned learner talk.",
         "differentiation": "B1+ support: keywords on the board and one repeated sentence. C1 extension: challenge a generalization and retell from another viewpoint.",
     },
     {
@@ -580,7 +587,7 @@ ACTIVITY_GUIDANCE = [
         "guidance": "Learners choose phrases they can actually say, not copy all ten. Require at least three genuine follow-up questions and one paraphrase before a vote or decision.",
         "answers": "No single correct opinion. Assess observable reason, example, response to a partner and repair; model alternative wording in under 20 seconds.",
         "grouping": "Rotating pairs, then groups of three or four with a rotating observer.",
-        "timing": "Within Chapter 3 and Lesson 3; at least 42 of 60 minutes are planned learner talk.",
+        "timing": "Within Chapter 3 and Session 3 of each unit; 46 of 70 minutes are planned learner talk.",
         "differentiation": "B1+ support: agree/disagree stems. C1 extension: facilitate, invite a quieter member and summarize two opposing views.",
     },
     {
@@ -589,16 +596,16 @@ ACTIVITY_GUIDANCE = [
         "guidance": "Model for no more than 60–90 seconds. Practice intelligibility, not accent imitation. Require keyword notes only, a first talk, two audience questions and an improved repeat.",
         "answers": "Research claims must name author, date and source. Presentation feedback uses two rubric criteria and one observable comment; peer comments are illustrative.",
         "grouping": "Pairs for rehearsal; groups of four as audience and questioners.",
-        "timing": "Within Chapter 4 and Lesson 4; at least 40 of 60 minutes are planned learner talk.",
+        "timing": "Within Chapter 4 and Session 4 of each unit; 46 of 70 minutes are planned learner talk.",
         "differentiation": "B1+ support: a five-keyword outline and one signposting frame. C1 extension: an unscripted condition change and a revised conclusion.",
     },
     {
         "family": "Unit learning framework and homework",
-        "student_activities": "Unit outcomes, Five-lesson roadmap plus Studio, Language model, Homework, Self-check",
+        "student_activities": "Unit outcomes, six-session roadmap, Language model, Homework, Self-check",
         "guidance": "Read outcomes as observable actions, not as a lecture. Assign homework as a short spoken recording or a real-life transfer action; never as a full script to read aloud.",
         "answers": "Self-checks have no single correct answer; accept any specific, observable improvement.",
         "grouping": "Individual goal setting, then a 30-second pair check.",
-        "timing": "10 minutes at the start of a unit plus 1–3 minutes at the end of each lesson.",
+        "timing": "Inside the 70-minute Session 1 warm-up plus 1–3 minutes at the end of each session.",
         "differentiation": "B1+ support: choose one outcome and one phrase. C1 extension: add an alternative interpretation to the homework recording.",
     },
     {
@@ -607,7 +614,7 @@ ACTIVITY_GUIDANCE = [
         "guidance": "Use the seven-part unit workshop. Keep explanation brief; move quickly to spoken examples, a communicative task and one intelligibility repair.",
         "answers": "Teacher models are examples, not the only acceptable pronunciation. Score intelligibility and repair, not accent identity.",
         "grouping": "Whole-class model, simultaneous pairs, one recorded sentence for self/peer feedback.",
-        "timing": "5–7 minutes inside each of the five lessons; revisited in the Studio session.",
+        "timing": "5–7 minutes inside each of the five core lessons; revisited in the Day 6 Studio.",
         "differentiation": "B1+ support: two clear thought groups. C1 extension: apply the feature to an unscripted objection.",
     },
     {
@@ -616,7 +623,7 @@ ACTIVITY_GUIDANCE = [
         "guidance": "Use a visible timer, keywords only and a new partner for the improved repeat. Increase the communicative load, not just the number of seconds.",
         "answers": "Evidence is a delivered message, a follow-up and an observable change between attempts; there is no model answer to memorize.",
         "grouping": "Simultaneous pairs with rotating roles; one observer records two successful interaction moves.",
-        "timing": "8–12 minutes per lesson; progression from 30 seconds to two minutes across eight units.",
+        "timing": "8–12 minutes per 70-minute session; progression from 30 seconds to two minutes across eight units.",
         "differentiation": "B1+ support: one extra keyword and a repeated frame. C1 extension: an unscripted twist and a second viewpoint.",
     },
     {
@@ -625,16 +632,16 @@ ACTIVITY_GUIDANCE = [
         "guidance": "Assign A/B roles, allow fictional examples, and require a first attempt and a repeat with one improvement. Do not turn role play into reading a model dialogue aloud.",
         "answers": "Model exchanges are illustrative. Accept any specific, realistic agreement or decision that satisfies the role-card goal.",
         "grouping": "A/B pairs for attempt 1; new pairs for attempt 2; groups of three for the twist.",
-        "timing": "Lesson 5, 60 minutes, at least 40 minutes planned learner talk.",
+        "timing": "Session 5 of each unit, 70 minutes, 47 minutes planned learner talk.",
         "differentiation": "B1+ support: three-turn frame and one question stem. C1 extension: accurate paraphrase of a disagreed-with position.",
     },
     {
         "family": "Assessed Studio performance",
         "student_activities": "Timed assessed performance, unscripted question, criterion feedback, improved repeat, transfer",
-        "guidance": "Administer the separate 60-minute Studio session with the stated preparation and timing. Record six criterion levels and written evidence; use the borderline procedure where needed.",
+        "guidance": "Administer the integrated Day 6 / 70-minute Studio session with the stated preparation and timing. Record six criterion levels and written evidence; use the borderline procedure where needed.",
         "answers": "No scripted answer. Score observable evidence against the six descriptors; peer feedback is illustrative and non-exclusive.",
         "grouping": "Timed individual turns inside simultaneous assessed pairs; other learners act as listeners/evidence recorders.",
-        "timing": "Studio session, 60 minutes, at least 40 minutes planned learner talk.",
+        "timing": "Studio session, 70 minutes, 46 minutes planned learner talk.",
         "differentiation": "B1+ support is allowed before timing starts; C1 extension is an additional unscripted challenge, not extra marks.",
     },
     {
@@ -643,7 +650,7 @@ ACTIVITY_GUIDANCE = [
         "guidance": "Keep administration conditions constant for Forms A and B. Record evidence before scores, moderate borderline decisions, and ask for one transfer action after feedback.",
         "answers": "Rubric descriptors are authoritative; sample evidence is illustrative. /24 is internal evidence, not a CEFR level or certification.",
         "grouping": "Individual performance; paired self-check; teacher or second-rater moderation.",
-        "timing": "Baseline before Unit 1; mid-course after Unit 4; Form B and capstone after Unit 8; one row after every assessed performance.",
+        "timing": "Baseline Form A in Session 1; mid-course moderation in Session 24; final Form B in Session 47; capstone in Session 48; one row after every assessed performance.",
         "differentiation": "Support and extension change task conditions only when recorded; do not compare a modified administration as if it were parallel.",
     },
     {
@@ -673,21 +680,16 @@ LESSON_ACTIVITY_COVERAGE = {
                            "Assessment, progress and reflection"],
 }
 
-# Conservative stage weights for a planned student-talking-time audit. A weight
-# is the minimum fraction of that stage in which learners are producing spoken
-# language; teacher modeling, silent reading and written reflection are not
-# counted as learner talk.
+# The 70-minute plans carry explicit active learner-talk minutes in each of
+# their eight stages. These are actual timings, not metadata or a proxy weight.
+# Teacher modeling, silent reading and written reflection are not counted.
 STT_STAGE_WEIGHTS = {
-    "Speaking Warm-up": 1.0,
-    "Vocabulary and Useful Expressions": 0.5,
-    "Listening and Language Modeling": 0.2,
-    "Pronunciation Workshop": 0.5,
-    "Controlled Speaking Practice": 1.0,
-    "Fluency Development": 1.0,
-    "Pair and Group Communication": 1.0,
-    "Speaking Challenge": 1.0,
-    "Presentation and Feedback": 0.5,
-    "Reflection and Homework": 0.0,
+    stage: round(
+        sum(timing[2] for timing in
+            next(iter(DM.SESSION_TIMINGS.values())) if timing[0] == stage) /
+        sum(timing[1] for timing in
+            next(iter(DM.SESSION_TIMINGS.values())) if timing[0] == stage), 2)
+    for stage in DM.SESSION_ARCHITECTURE
 }
 
 STT_EVIDENCE_CATEGORIES = [
@@ -701,16 +703,15 @@ STT_EVIDENCE_CATEGORIES = [
 def stt_rows():
     rows = []
     for blueprint in [*CF.CHAPTER_BLUEPRINTS, CF.STUDIO_SESSION_BLUEPRINT]:
-        weighted = sum(stage[1] * STT_STAGE_WEIGHTS[stage[0]]
-                       for stage in blueprint["stages"])
+        talk = sum(stage[4] for stage in blueprint["stages"])
+        assert talk == blueprint["student_talk_minutes"]
         rows.append({
             "session": blueprint["lesson_label"],
             "minutes": blueprint["minutes"],
             "claimed": blueprint["student_talk_minutes"],
-            "conservative": round(weighted, 1),
-            "percent": round(100 * weighted / blueprint["minutes"], 1),
-            "evidence": ", ".join(STT_EVIDENCE_CATEGORIES[:4]) +
-                        "; " + ", ".join(STT_EVIDENCE_CATEGORIES[4:]),
+            "conservative": talk,
+            "percent": round(100 * talk / blueprint["minutes"], 1),
+            "evidence": "; ".join(DM.STAGE_TALK_EVIDENCE.values()),
         })
     return rows
 
@@ -731,8 +732,8 @@ def grammar_map_rows():
                 "lesson": lesson, "title": title, "unit": unit,
                 "theme": CF.UNIT_CURRICULUM[unit]["theme"],
                 "function": functions[unit],
-                "timing": "5–8 min after attempt 1" if index == 0
-                          else "5–10 min optional extension or homework",
+                "timing": "5–8 min after attempt 1, inside a 70-minute session" if index == 0
+                          else "5–10 min optional extension or homework; no extra session",
                 "task": data["use"],
                 "status": "Reinforcement — non-blocking" if index == 0
                           else "Optional extension — non-blocking",
@@ -764,6 +765,16 @@ VALIDATION_BANNED_PHRASES = [
     "separate from the earlier video questions",
     "You will work with an authentic video or speech connected to the topic.",
     "Watch the video again.", "Before watching, predict the answers.",
+    # Retired alternative pacing from the earlier planning-only implementation
+    "60-minute lessons", "five 60-minute lessons", "60-minute plan",
+    "60-minute studio", "60–75 minutes", "75–90 minutes",
+    "ten-stage", "five-lesson", "five taught lessons", "48 teaching hours",
+    "48 contact sessions", "12–16 weeks at three sessions per week",
+    "16 teaching weeks", "12 teaching weeks", "24 teaching weeks",
+    "3 sessions per week", "4 sessions per week", "2 sessions per week",
+    "Standard A", "Intensive B", "Supported A+",
+    "No institutional timetable is present in the repository",
+    "The schedules below are explicit planning assumptions",
 ]
 
 # Whole-word checks avoid false positives such as "programmed" containing
@@ -778,6 +789,9 @@ STYLE_RESIDUAL_PATTERNS = [
     r"\bcentred\b", r"\btowards\b", r"\bprogrammes?\b",
     r"\bcolours?\b", r"\bfavou?rites?\b", r"\bfavours?\b", r"\blabour\b",
     r"\brole plays?\b",
+    # Retired session lengths. The digit guard prevents a false positive on
+    # the confirmed total "3,360 minutes".
+    r"(?<!\d)60 minutes\b", r"(?<!\d)60-minute\b",
 ]
 
 VALIDATION_BANNED_STRINGS = VALIDATION_BANNED_PHRASES + STYLE_RESIDUAL_PATTERNS
@@ -852,7 +866,7 @@ def validate_final_curriculum():
     assert len(PARALLEL_FORMS["forms"]) == 2
     assert PARALLEL_FORMS["forms"][0]["required_moves"] == \
            PARALLEL_FORMS["forms"][1]["required_moves"]
-    assert len(IMPLEMENTATION["scenarios"]) >= 2
+    assert len(IMPLEMENTATION["scenarios"]) == 1
     assert len(CULTURAL_UNIT_REVIEW) == 8
     assert [r[0] for r in CULTURAL_UNIT_REVIEW] == list(range(1, 9))
     assert len(grammar_map_rows()) == 16
@@ -863,6 +877,12 @@ def validate_final_curriculum():
                [(0, "Reading"), (1, "Original offline listening")])
     assert len(stt_rows()) == 6
     assert all(row["percent"] >= 60 for row in stt_rows())
+    assert DM.validate_delivery_model()
+    assert len(DM.session_plans()) == 48
+    assert IMPLEMENTATION["sessions"] == 48
+    assert IMPLEMENTATION["minutes_per_session"] == 70
+    assert IMPLEMENTATION["total_hours"] == 56.0
+    assert len(IMPLEMENTATION["scenarios"]) == 1
     assert all(old not in new for old, new in EDITORIAL_EXACT_EDITS.items())
     assert all(re.compile(pattern).groups == 0
                for pattern, _ in STYLE_REPLACEMENTS)
@@ -874,4 +894,5 @@ if __name__ == "__main__":
     print("FINAL CURRICULUM OK: 8 offline listening routes, "
           f"{len(CLAIMS)} claims, {len(RESEARCH_SOURCES)} sources, "
           f"{len(grammar_map_rows())} grammar links, "
-          f"{len(stt_rows())} talking-time audited session types")
+          f"{len(stt_rows())} talking-time audited session types, "
+          "48 x 70-minute sessions = 56 hours")

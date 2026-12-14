@@ -115,6 +115,8 @@ def main():
         failures.append("Retired video-dependent 450-couples item is still present")
     retired_video_markers = [phrase for phrase in FQ.VALIDATION_BANNED_PHRASES
                              if phrase in working_text]
+    retired_video_markers += [pattern for pattern in FQ.STYLE_RESIDUAL_PATTERNS
+                              if re.search(pattern, working_text, flags=re.IGNORECASE)]
     if retired_video_markers:
         failures.append("Obsolete research/video wording remains: " +
                         "; ".join(retired_video_markers[:4]))

@@ -48,6 +48,8 @@ jobs:
         run: python tools/build_master_publication.py
       - name: Build and validate the aligned eight-unit Teacher's Book
         run: python tools/build_master_teacher_publication.py
+      - name: Validate confirmed 48 x 70-minute / 56-hour delivery model
+        run: python tools/validate_delivery_model.py
       - name: Enforce twenty-lens structural audit and record expert review gaps
         run: python tools/quality_audit_20.py
       - name: Render visual and accessibility QA evidence
@@ -93,6 +95,7 @@ jobs:
             docs/master-speaking-student-talking-time-audit.md
             docs/master-speaking-editorial-qa.md
             docs/master-speaking-accessibility-publication-qa.md
+            docs/master-speaking-delivery-model-validation.md
             docs/master-speaking-final-qa-results.md
             docs/master-speaking-automated-test-results.md
             docs/master-speaking-ci-failure-diagnosis.md

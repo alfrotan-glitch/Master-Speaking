@@ -10,18 +10,18 @@ International English with consistent US spelling, sentence case for instruction
 
 ## Sections and material reviewed
 
-- Student Book: 4,563 nonempty text blocks, including all front matter, eight original thematic units, all chapter readings, vocabulary work, eight replaced listening sections, phrase banks, guided discussions, pronunciation clinics, research/presentation tasks, eight Speaking Studios, assessment material, progress record, research notes and final QA appendices.
-- Teacher's Book: 4,955 nonempty text blocks, including all course sections, 40 lesson plans plus 8 assessed Studio plans, eight unit guides, eight original offline listening scripts and keys, answer guidance, assessment/moderation procedures, cultural review and activity guidance index.
+- Student Book: 5,124 nonempty text blocks, including all front matter, eight original thematic units, all chapter readings, vocabulary work, eight replaced listening sections, phrase banks, guided discussions, pronunciation clinics, research/presentation tasks, eight Speaking Studios, assessment material, progress record, research notes and final QA appendices.
+- Teacher's Book: 6,655 nonempty text blocks, including all course sections, 40 lesson plans plus 8 assessed Studio plans, eight unit guides, eight original offline listening scripts and keys, answer guidance, assessment/moderation procedures, cultural review and activity guidance index.
 - All generated DOCX, PDF, EPUB and HTML editions were scanned for residual obsolete wording and mixed spelling.
 
 ## Automated pass results
 
 | Measure | Student | Teacher |
 |---|---:|---:|
-| Paragraph elements scanned | 5,378 | 5,073 |
+| Paragraph elements scanned | 5,944 | 6,782 |
 | Exact content/cultural corrections | 63 | 2 |
-| Style normalizations | 58 | 93 |
-| Whitespace nodes normalized | 497 | 1150 |
+| Style normalizations | 53 | 93 |
+| Whitespace nodes normalized | 506 | 1405 |
 | Residual banned markers | 0 | 0 |
 | Editorial validator | 0 residuals | 0 residuals |
 
@@ -92,9 +92,9 @@ Cross-format residual scan:
 
 ## Advisory spellcheck
 
-`pyspellchecker` reported 388 unknown word types after a course-specific whitelist. This is an advisory list of proper nouns, ELT terms, invented names and possible typos; it is not a proof of correctness and did not gate the build.
+`pyspellchecker` reported 393 unknown word types after a course-specific whitelist. This is an advisory list of proper nouns, ELT terms, invented names and possible typos; it is not a proof of correctness and did not gate the build.
 
-Most frequent unknown types: follow-up (271), warm-up (67), two-minute (55), unit-specific (40), short-answer (35), six-criterion (35), third-person (34), one-minute (32), https (31), third-party (30), criterion-based (29), well-being (28), long-term (27), repeat-and-improve (26), three-turn (26), teacher-read (25), trade-off (25), www (23), real-life (19), pre-teach (18).
+Most frequent unknown types: follow-up (321), warm-up (225), learner-talk (66), two-minute (53), unit-specific (49), six-criterion (39), short-answer (35), third-person (34), criterion-level (32), https (31), one-minute (31), third-party (30), criterion-based (28), well-being (28), long-term (27), repeat-and-improve (27), three-turn (26), teacher-read (25), trade-off (24), www (23).
 
 ## Remaining uncertainties and human-review requirements
 

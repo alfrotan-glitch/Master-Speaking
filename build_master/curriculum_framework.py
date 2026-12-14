@@ -7,6 +7,11 @@ classroom: support and extension are teacher options, never learner labels.
 """
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import delivery_model as DM
+
 # ---------------------------------------------------------------------------
 # 1. Level, entry profile and progression (evidence-led, not a certificate)
 # ---------------------------------------------------------------------------
@@ -24,8 +29,9 @@ LEVEL_PROFILE = {
         "two-minute individual talks are set as listening and speaking input.",
         "The authored Speaking Studios provide sentence frames and role cards that "
         "a strong B1 learner can use with teacher support.",
-        "The Teacher's Book already assumes one 60-minute studio per unit and a "
-        "single shared class, not separate proficiency tracks.",
+        "The confirmed course model gives every unit one 70-minute assessed "
+        "Studio session in a six-day week, with a single shared class rather "
+        "than separate proficiency tracks.",
     ],
     "prerequisites": [
         "Can ask and answer simple questions about familiar situations.",
@@ -72,13 +78,13 @@ LEVEL_PROFILE = {
         "caution": "Placement is a teaching decision. It is not a CEFR certificate, "
             "a TOEFL score or a fixed ability group.",
     },
-    "pacing": "Assumption (no institutional timetable is present in the "
-        "repository): 48 contact sessions of 60–75 minutes — five taught "
-        "lessons plus one assessed Speaking Studio in each of eight units, "
-        "i.e. 40 lessons + 8 Studios. Standard A: three sessions per week for "
-        "16 weeks. Intensive B: four sessions per week for 12 weeks. Shorten "
-        "only by combining reading and vocabulary preparation as homework; "
-        "never remove a Studio, assessed performance, follow-up questions, "
+    "pacing": "Confirmed TOEFL House delivery model: 2 months, 6 sessions per "
+        "week, exactly 48 sessions of 70 minutes each, 56 instructional hours. "
+        "Each week delivers one thematic unit: five core lessons on Days 1–5 "
+        "and one assessed Speaking Studio on Day 6. Month 1 covers Units 1–4 "
+        "(Sessions 1–24); Month 2 covers Units 5–8 (Sessions 25–48). "
+        "Placement happens before Session 1 and is not a counted session. "
+        "Never remove a Studio, assessed performance, follow-up questions, "
         "feedback or the repeat-and-improve step.",
     "classroom_management": [
         "Aim for at least 60% student talking time in every lesson; the teacher "
@@ -147,21 +153,10 @@ FUNCTION_COVERAGE = {
 }
 
 # ---------------------------------------------------------------------------
-# 2. Ten-stage lesson architecture (a framework, not a rigid worksheet)
+# 2. Eight-stage, 70-minute lesson architecture (confirmed delivery model)
 # ---------------------------------------------------------------------------
 
-LESSON_ARCHITECTURE = [
-    "Speaking Warm-up",
-    "Vocabulary and Useful Expressions",
-    "Listening and Language Modeling",
-    "Pronunciation Workshop",
-    "Controlled Speaking Practice",
-    "Fluency Development",
-    "Pair and Group Communication",
-    "Speaking Challenge",
-    "Presentation and Feedback",
-    "Reflection and Homework",
-]
+LESSON_ARCHITECTURE = list(DM.SESSION_ARCHITECTURE)
 
 CHAPTER_BLUEPRINTS = [
     {
@@ -501,9 +496,18 @@ for _blueprint in CHAPTER_BLUEPRINTS:
                           f"Lesson {CHAPTER_BLUEPRINTS.index(_blueprint) + 1} — "
                           f"{_blueprint['code']}")
 
-# Separate 60-minute assessed Studio session. It repeats the ten-stage
-# architecture but concentrates on the evaluated performance, feedback and an
-# improved repeat. It is not a grammar lesson or a teacher-led lecture.
+# Convert the original authored stage text into the confirmed eight-category,
+# 70-minute plans. Every stage carries explicit active learner-talk minutes.
+for _blueprint in CHAPTER_BLUEPRINTS:
+    _blueprint["stages"] = DM.rebuilt_blueprint_stages(
+        _blueprint, _blueprint["code"])
+    _blueprint["minutes"] = DM.SESSION_MINUTES
+    _blueprint["student_talk_minutes"] = DM.blueprint_talk_minutes(
+        _blueprint["code"])
+
+# Separate 70-minute assessed Studio session. The original authored stage
+# text is rebuilt into the same eight-stage architecture, with a longer main
+# performance and feedback stage. It is not a grammar lesson or a lecture.
 STUDIO_SESSION_BLUEPRINT = {
     **CHAPTER_BLUEPRINTS[4],
     "code": "Studio performance",
@@ -547,6 +551,12 @@ STUDIO_SESSION_BLUEPRINT = {
     ],
     "student_talk_minutes": 40,
 }
+
+STUDIO_SESSION_BLUEPRINT["stages"] = DM.rebuilt_blueprint_stages(
+    STUDIO_SESSION_BLUEPRINT, STUDIO_SESSION_BLUEPRINT["code"])
+STUDIO_SESSION_BLUEPRINT["minutes"] = DM.SESSION_MINUTES
+STUDIO_SESSION_BLUEPRINT["student_talk_minutes"] = DM.blueprint_talk_minutes(
+    STUDIO_SESSION_BLUEPRINT["code"])
 
 # ---------------------------------------------------------------------------
 # 3. Unit-level measurable outcomes and lesson-specific content
@@ -918,9 +928,15 @@ def validate_framework():
                     "lesson_homework"):
             assert len(data[key]) == 4, (unit, key)
     for blueprint in [*CHAPTER_BLUEPRINTS, STUDIO_SESSION_BLUEPRINT]:
-        assert sum(stage[1] for stage in blueprint["stages"]) == blueprint["minutes"], blueprint["code"]
+        assert blueprint["minutes"] == DM.SESSION_MINUTES
+        assert len(blueprint["stages"]) == 8
         assert [s[0] for s in blueprint["stages"]] == LESSON_ARCHITECTURE
-        assert blueprint["student_talk_minutes"] >= blueprint["minutes"] * 0.6
+        assert all(len(stage) == 5 for stage in blueprint["stages"])
+        assert sum(stage[1] for stage in blueprint["stages"]) == blueprint["minutes"], blueprint["code"]
+        talk = sum(stage[4] for stage in blueprint["stages"])
+        assert talk == blueprint["student_talk_minutes"], blueprint["code"]
+        assert talk >= DM.MIN_STUDENT_TALK_MINUTES, (blueprint["code"], talk)
+        assert all(0 <= stage[4] <= stage[1] for stage in blueprint["stages"])
         assert blueprint["grouping"] and blueprint["lesson_label"]
     assert len(CHAPTER_BLUEPRINTS) == 5
     for unit, indices in FUNCTION_COVERAGE.items():
@@ -933,5 +949,6 @@ def validate_framework():
 
 if __name__ == "__main__":
     validate_framework()
-    print("CURRICULUM FRAMEWORK OK: 8 units, 5 lesson blueprints + 1 Studio "
-          "blueprint, 12 speaking functions, 9 course outcomes")
+    print("CURRICULUM FRAMEWORK OK: 8 units, 5 core-lesson blueprints + 1 "
+          "Studio blueprint, 8 x 70-minute stages, 12 speaking functions, "
+          "9 course outcomes")

@@ -5,7 +5,13 @@ reportlab>=4.2.0
 EbookLib>=0.18
 lxml>=5.0.0
 PyMuPDF>=1.24.0
+# Local QA report generation uses PyYAML for workflow parsing and Pillow for
+# rendered contact sheets; both are installed in CI from the same pins.
+PyYAML>=6.0
+Pillow>=10.0.0
 # Portable Pandoc binary for environments without a system pandoc package.
-# 1.15 bundles Pandoc 3.6.1, which preserves all 24 DOCX images in EPUB;
-# Pandoc 3.9 (pypandoc-binary 1.16+) drops two images from this manuscript.
+# 1.15 bundles Pandoc 3.6.1. Pandoc 3.9 dropped two of the then-24 convertible
+# source illustrations in testing. After final QA intentionally retired eight
+# third-party video stills with their unverified questions, all 16 remaining
+# source illustrations are preserved by the pinned 3.6.1 wheel.
 pypandoc-binary==1.15

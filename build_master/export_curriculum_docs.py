@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import curriculum_framework as CF
 import speaking_enrichment as SE
 import final_curriculum as FQ
+import delivery_model as DM
 from final_editorial_pass import normalize_text
 from offline_listening import OFFLINE
 
@@ -27,12 +28,14 @@ def _write(name: str, text: str):
 
 def learning_outcomes():
     p = CF.LEVEL_PROFILE
+    all_plans = DM.session_plans()
     lines = [
         "# Master Speaking — course-level and unit-level learning outcomes",
         "",
-        "> Generated from `build_master/curriculum_framework.py`. The same data "
-        "is rendered into the Student Book and the Teacher's Book. This is an "
-        "authored curriculum alignment, **not a certified CEFR award**.",
+        "> Generated from `build_master/curriculum_framework.py` and "
+        "`build_master/delivery_model.py`. The same data is rendered into the "
+        "Student Book and the Teacher's Book. This is an authored curriculum "
+        "alignment, **not a certified CEFR award**.",
         "",
         "## Recommended learner profile",
         "",
@@ -56,37 +59,56 @@ def learning_outcomes():
               "## Placement and progression guidance", ""]
     for key in ("when", "task", "decision", "recording", "caution"):
         lines.append(f"- **{key.title()}:** {p['placement'][key]}")
-    lines += ["", f"**Pacing:** {p['pacing']}", "",
+    lines += ["", f"**Confirmed pacing:** {p['pacing']}", "",
               "## Course completion outcomes (measurable)", ""]
     lines += [f"{i}. {o}" for i, o in enumerate(CF.COURSE_OUTCOMES, 1)]
-    lines += ["", "## Ten-stage lesson architecture", ""]
-    lines += [f"{i}. {s}" for i, s in enumerate(CF.LESSON_ARCHITECTURE, 1)]
-    lines += ["", "| Session type | Minutes | Minimum learner talk | Objective |",
-              "|---|---:|---:|---|"]
+    lines += ["", "## Confirmed 48-session / 70-minute delivery model", "",
+              FQ.IMPLEMENTATION["institutional_evidence"], "",
+              FQ.IMPLEMENTATION["structure"], "",
+              FQ.IMPLEMENTATION["calendar"], "",
+              FQ.IMPLEMENTATION["calculation"], "",
+              FQ.IMPLEMENTATION["placement"], "",
+              FQ.IMPLEMENTATION["grammar"], "",
+              "### Eight required timing categories", ""]
+    lines += [f"{i}. {stage}" for i, stage in enumerate(DM.SESSION_ARCHITECTURE, 1)]
+    lines += ["", "| Session type | Minutes | Active learner talk | Talk % | Objective |",
+              "|---|---:|---:|---:|---|"]
     for b in [*CF.CHAPTER_BLUEPRINTS, CF.STUDIO_SESSION_BLUEPRINT]:
         lines.append(f"| {b['lesson_label']} — {b['name']} | {b['minutes']} | "
-                     f"{b['student_talk_minutes']} | {b['objective']} |")
-    lines += ["", "## Unit-level measurable speaking outcomes", ""]
+                     f"{b['student_talk_minutes']} | "
+                     f"{round(100 * b['student_talk_minutes'] / b['minutes'], 1)}% | "
+                     f"{b['objective']} |")
+    lines += ["", "### Exact two-month calendar", "",
+              "| Month | Week | Day | Session | Unit | Focus | Minutes | Talk min | Cum. h | Assessment |",
+              "|---:|---:|---:|---:|---:|---|---:|---:|---:|---|"]
+    for r in DM.session_sequence():
+        lines.append(
+            f"| {r['month']} | {r['week']} | {r['day']} | {r['session']} | "
+            f"Unit {r['unit']} | {r['label']} | {r['minutes']} | "
+            f"{r['student_talk_minutes']} | {r['cumulative_hours']:g} | "
+            f"{r['assessment']} |")
+    lines += ["", "The calendar has no duplicated or missing session numbers. "
+              "Sessions 1–24 are Month 1 / Weeks 1–4 / Units 1–4; Sessions 25–48 "
+              "are Month 2 / Weeks 5–8 / Units 5–8. Days 1–5 are core lessons; "
+              "Day 6 is the assessed Studio. Placement is before Session 1 and "
+              "is not a counted session.", "",
+              "## Unit-level measurable speaking outcomes", ""]
     for n in range(1, 9):
         u = CF.UNIT_CURRICULUM[n]
         lines += [f"### Unit {n} — {u['theme']} ({u['band']})", "",
                   f"Original unit: {u['original_title']}.", ""]
         lines += [f"- {o}" for o in u["outcomes"]]
-        lines += ["", "**Five lessons plus one assessed Studio (objective → measurable output → homework)**", "",
-                  "| Session | Objective | Output | Homework |", "|---|---|---|---|"]
-        for i, b in enumerate(CF.CHAPTER_BLUEPRINTS):
-            objective = (u["lesson_objectives"][i] if i < 4
-                         else "Prepare the studio negotiation, the unscripted "
-                              "twist and the assessed speaking performance.")
-            output = (u["lesson_outputs"][i] if i < 4
-                      else "A first and improved studio attempt with one clearer repair.")
-            homework = (u["lesson_homework"][i] if i < 4
-                        else SE.STUDIO_UPGRADES[n]["homework"])
-            lines.append(f"| {b['lesson_label']} | {objective} | {output} | {homework} |")
-        lines.append(f"| Studio session — assessed performance | "
-                     f"{CF.STUDIO_SESSION_BLUEPRINT['objective']} | "
-                     f"{SE.FLUENCY_LADDER[n]['assessed']['task']} | "
-                     f"{SE.STUDIO_UPGRADES[n]['homework']} |")
+        lines += ["", "**Six 70-minute sessions (objective → measurable output → homework)**", "",
+                  "| Session / calendar | Focus | Objective and measurable output | Homework | Stage talk min |",
+                  "|---|---|---|---|---|"]
+        for plan in [x for x in all_plans if x["unit"] == n]:
+            stage_talk = "; ".join(f"{s['stage']} {s['student_talk_minutes']}"
+                                   for s in plan["stages"])
+            lines.append(
+                f"| Session {plan['session']} — M{plan['month']} / W{plan['week']} "
+                f"/ D{plan['day']}; 70 min; {plan['verified_student_talk_minutes']} min talk | "
+                f"{plan['label']} | {plan['objective']} Output: "
+                f"{plan['expected_output']} | {plan['homework']} | {stage_talk} |")
         lines += ["", "**Interaction focus:** " + ", ".join(
             CF.SPEAKING_FUNCTIONS[i - 1] for i in CF.FUNCTION_COVERAGE[n]) + ".", ""]
     lines += ["## Twelve-ability coverage matrix", "",
@@ -132,7 +154,16 @@ def assessment_rubric():
                   f"- **Timing:** {item['timing']}",
                   f"- **Scoring:** {item['scoring']}",
                   f"- **Record:** {item['record']}", ""]
-    lines += ["## Student progress record fields", ""]
+    lines += ["## Fit with the confirmed 48-session calendar", "",
+              FQ.IMPLEMENTATION["assessment_fit"], "",
+              "| Session | Assessment / record | How it fits |",
+              "|---:|---|---|"]
+    for event in DM.ASSESSMENT_EVENTS:
+        label = "Before Session 1" if event["session"] == 0 else str(event["session"])
+        lines.append(f"| {label} | {event['event']} | {event['detail']} |")
+    lines += ["", "No assessment event adds a session or hour. Grammar for "
+              "Special Speaking remains a separate complementary course.", "",
+              "## Student progress record fields", ""]
     lines += [f"- {f}" for f in a["progress_record"]]
     lines += ["", "## Teacher feedback guidance", ""]
     lines += [f"{i}. {s}" for i, s in enumerate(a["feedback_guidance"], 1)]
@@ -191,6 +222,11 @@ def grammar_map():
         "not a second syllabus.",
         "",
         g["principle"],
+        "",
+        "The confirmed Master Speaking model is fixed at 48 sessions x 70 "
+        "minutes = 56 hours. A brief grammar reference is used only inside an "
+        "existing speaking session; it adds no session, replaces no speaking "
+        "task and is not a prerequisite.",
         "",
         "| Grammar lesson | Master Speaking unit | Communicative function | "
         "Timing | Practical speaking task | Status |",
@@ -310,25 +346,65 @@ def listening_audit():
 
 def implementation_pacing():
     lines = [
-        "# Master Speaking — implementation and pacing guide",
+        "# Master Speaking — confirmed implementation and pacing guide",
         "",
         f"**Audit date:** {FQ.AUDIT_DATE}. Generated from "
-        "`build_master/final_curriculum.py`; the same data is printed in both books.",
+        "`build_master/final_curriculum.py` and `build_master/delivery_model.py`; "
+        "the same data is printed in both books.",
         "",
-        "## Institutional evidence and assumption",
+        "## Confirmed institutional delivery model",
         "",
-        FQ.IMPLEMENTATION["institutional_evidence"],
-        "",
-        FQ.IMPLEMENTATION["structure"],
-        "",
-        "## Delivery scenarios",
-        "",
-        "| Scenario | Frequency | Session length | Duration | Pattern | Adjustment |",
+        FQ.IMPLEMENTATION["institutional_evidence"], "",
+        FQ.IMPLEMENTATION["structure"], "",
+        FQ.IMPLEMENTATION["calendar"], "",
+        FQ.IMPLEMENTATION["calculation"], "",
+        FQ.IMPLEMENTATION["placement"], "",
+        FQ.IMPLEMENTATION["grammar"], "",
+        "| Confirmed model | Frequency | Session length | Duration | Pattern | Adjustment |",
         "|---|---|---|---|---|---|",
     ]
     for s in FQ.IMPLEMENTATION["scenarios"]:
         lines.append(f"| {s['name']} | {s['frequency']} | {s['length']} | "
                      f"{s['duration']} | {s['pattern']} | {s['adjustment']} |")
+    lines += ["", "There is one confirmed model. Earlier alternative pacing "
+              "assumptions are retired and must not be used for delivery.", "",
+              "## Exact two-month / six-day-week calendar", "",
+              "| Month | Week | Day | Session | Unit | Focus | Minutes | Talk min | Cum. h | Assessment |",
+              "|---:|---:|---:|---:|---:|---|---:|---:|---:|---|"]
+    for r in DM.session_sequence():
+        lines.append(
+            f"| {r['month']} | {r['week']} | {r['day']} | {r['session']} | "
+            f"Unit {r['unit']} | {r['label']} | {r['minutes']} | "
+            f"{r['student_talk_minutes']} | {r['cumulative_hours']:g} | "
+            f"{r['assessment']} |")
+    lines += ["", "Sessions 1–24 are Month 1 / Weeks 1–4 / Units 1–4; "
+              "Sessions 25–48 are Month 2 / Weeks 5–8 / Units 5–8. The final "
+              "cumulative total is exactly 56 instructional hours. There are "
+              "40 core lessons and 8 integrated assessed Studios, with no "
+              "duplicated, missing or unexplained session.", "",
+              "## Eight-stage / 70-minute timing templates", "",
+              "Each value is `planned minutes / conservative active learner-talk minutes`. "
+              "L1–L5 are the five core lessons; Studio is the assessed Day 6 session.", "",
+              "| Required timing category | L1 | L2 | L3 | L4 | L5 | Studio |",
+              "|---|---|---|---|---|---|---|"]
+    codes = ["Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4",
+             "Speaking Studio", "Studio performance"]
+    for i, stage in enumerate(DM.SESSION_ARCHITECTURE):
+        cells = []
+        for code in codes:
+            minutes, talk = DM.SESSION_TIMINGS[code][i][1], DM.SESSION_TIMINGS[code][i][2]
+            cells.append(f"{minutes} / {talk}")
+        lines.append(f"| {stage} | " + " | ".join(cells) + " |")
+    totals = [f"{sum(t[1] for t in DM.SESSION_TIMINGS[c])} / "
+              f"{sum(t[2] for t in DM.SESSION_TIMINGS[c])}" for c in codes]
+    lines.append("| **TOTAL** | " + " | ".join(totals) + " |")
+    lines += ["", "## Assessment and progress schedule", "",
+              FQ.IMPLEMENTATION["assessment_fit"], "",
+              "| Session | Assessment / record | How it fits |",
+              "|---:|---|---|"]
+    for event in DM.ASSESSMENT_EVENTS:
+        label = "Before Session 1" if event["session"] == 0 else str(event["session"])
+        lines.append(f"| {label} | {event['event']} | {event['detail']} |")
     lines += ["", "## Essential speaking work (never removed)", ""]
     lines += [f"- {item}" for item in FQ.IMPLEMENTATION["essential"]]
     lines += ["", "## Optional extensions only", ""]
@@ -412,7 +488,14 @@ def parallel_assessments():
                   f"- **Prompt:** {form['prompt']}",
                   f"- **Examiner follow-up:** {form['examiner_followup']}",
                   f"- **Required moves:** {form['required_moves']}", ""]
-    lines += ["## Equivalence map", ""]
+    lines += ["## Fit with the confirmed 48-session calendar", "",
+              "Placement is before Session 1 and is not a taught session. "
+              "Form A is integrated into Session 1; moderation and unit "
+              "Studios are inside Sessions 6, 12, 18, 24, 30, 36, 42 and 48; "
+              "Form B is integrated into Session 47; the Unit 8 capstone and "
+              "completed progress record are in Session 48. No assessment "
+              "event adds a session or hour.", "",
+              "## Equivalence map", ""]
     for row in FQ.PARALLEL_FORMS["equivalence"]:
         lines.append("| " + " | ".join(row) + " |")
         if row[0] == "Feature":
@@ -478,16 +561,21 @@ def cultural_suitability():
 
 
 def student_talking_time():
+    plans = DM.session_plans()
     lines = [
-        "# Master Speaking — planned student talking time audit",
+        "# Master Speaking — active student talking time audit",
         "",
-        "> Generated from `build_master/final_curriculum.py` and "
-        "`build_master/curriculum_framework.py`. This is a conservative plan, "
-        "not an observed classroom measurement.",
+        "> Generated from `build_master/delivery_model.py`, "
+        "`build_master/final_curriculum.py` and "
+        "`build_master/curriculum_framework.py`. This is a conservative plan "
+        "based on explicit stage timings, not an observed classroom measurement.",
         "",
         "Teacher modeling, silent reading, listening-only time and written "
-        "reflection are not counted as learner talk. Stage weights are explicit "
-        "in `STT_STAGE_WEIGHTS`; all six session types reach at least 60%.",
+        "reflection are not counted as learner talk. Each of the eight stages "
+        "in every 70-minute session carries an explicit learner-talk allocation. "
+        "The conservative total is the sum of those allocations, not a metadata "
+        "label or a stage weight. All six session templates reach at least 42 "
+        "minutes (60%).",
         "",
         "| Session type | Minutes | Claimed learner talk | Conservative estimate | "
         "Percent | Evidence categories |",
@@ -497,9 +585,29 @@ def student_talking_time():
         lines.append(f"| {row['session']} | {row['minutes']} | "
                      f"{row['claimed']} | {row['conservative']} | "
                      f"{row['percent']}% | {', '.join(FQ.STT_EVIDENCE_CATEGORIES)} |")
-    lines += ["", "## Evidence categories", ""]
-    lines += [f"- {item}" for item in FQ.STT_EVIDENCE_CATEGORIES]
-    lines += ["", "## Verification limits", "",
+    lines += ["", "## Stage talk evidence", ""]
+    for stage, evidence in DM.STAGE_TALK_EVIDENCE.items():
+        lines.append(f"- **{stage}:** {evidence}")
+    lines += ["", "## All 48 sessions verified from actual stage timings", "",
+              "| Session | Month / week / day | Unit / kind | Minutes | Talk min | "
+              "Talk % | Eight explicit stage talk allocations |",
+              "|---:|---|---|---:|---:|---:|---|"]
+    for plan in plans:
+        stage_talk = "; ".join(
+            f"{s['stage']} {s['student_talk_minutes']} min"
+            for s in plan["stages"])
+        lines.append(
+            f"| {plan['session']} | M{plan['month']} / W{plan['week']} / D{plan['day']} | "
+            f"Unit {plan['unit']} {plan['kind']} | {plan['total_minutes']} | "
+            f"{plan['verified_student_talk_minutes']} | {plan['talk_percent']}% | "
+            f"{stage_talk} |")
+    lines += ["", f"The 48 session totals are 3,360 planned minutes / "
+              f"{sum(p['verified_student_talk_minutes'] for p in plans)} "
+              "conservative active learner-talk minutes. Every row is 70 "
+              "minutes and at least 42 minutes of learner talk. The full "
+              "stage-by-stage teacher instructions and outputs appear in all "
+              "48 Teacher's Book lesson plans.", "",
+              "## Verification limits", "",
               "A green build proves that the authored stage allocations meet "
               "the threshold. It does not prove that a teacher delivered 60% "
               "learner talk. During a supervised pilot, sample two complete "
@@ -537,13 +645,14 @@ def pronunciation_fluency_map():
                   f"6. **Communicative application:** {w['communicative']}",
                   f"7. **Self/peer feedback:** {w['feedback']}", ""]
     lines += ["## Measurable fluency ladder", "",
-              "| Unit | Timed turn | Added demand | Impromptu / retell / "
+              "| Unit | Studio session | Added demand | Impromptu / retell / "
               "repeat | Assessed performance |", "|---:|---|---|---|---|"]
     for n in range(1, 9):
         f = SE.FLUENCY_LADDER[n]
         lines.append(f"| {n} | {f['duration']} | {f['load']} | "
                      f"{f['impromptu'][:70]} ... | {f['assessed']['task'][:110]} ... |")
-    lines += ["", "Timing grows from 30 seconds to two minutes; the final "
+    lines += ["", "Every assessed Studio is a 70-minute session. The timed "
+              "learner turn grows from 30 seconds to two minutes; the final "
               "capstone is shorter but adds two unscripted questions and a "
               "repair move. Every assessed performance has stated timing, "
               "preparation, rubric criteria and observable evidence.", ""]
@@ -554,6 +663,7 @@ def main():
     CF.validate_framework()
     SE.validate_enrichment()
     FQ.validate_final_curriculum()
+    assert DM.validate_delivery_model()
     learning_outcomes()
     assessment_rubric()
     parallel_assessments()

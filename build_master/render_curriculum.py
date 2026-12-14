@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import curriculum_framework as CF
 import speaking_enrichment as SE
 import final_curriculum as FQ
+import delivery_model as DM
 
 NAVY = RGBColor(27, 52, 76)
 TEAL = RGBColor(13, 105, 110)
@@ -154,6 +155,108 @@ def numbered(doc, items):
         body(doc, f"{i}. {item}")
 
 
+def render_delivery_calendar(doc):
+    """Render the confirmed 48-session / two-month / six-day-week calendar."""
+    section(doc, "TWO-MONTH DELIVERY CALENDAR", page_break=True)
+    body(doc, FQ.IMPLEMENTATION["institutional_evidence"])
+    body(doc, FQ.IMPLEMENTATION["structure"] + " " +
+        FQ.IMPLEMENTATION["calendar"], "Course Note")
+    body(doc, FQ.IMPLEMENTATION["calculation"] + " " +
+        FQ.IMPLEMENTATION["placement"], "Course Note")
+    rows = []
+    for r in DM.session_sequence():
+        rows.append([
+            str(r["month"]), str(r["week"]), str(r["day"]), str(r["session"]),
+            f"Unit {r['unit']}", r["label"],
+            f"{r['minutes']} / {r['student_talk_minutes']}",
+            f"{r['cumulative_hours']:g}",
+        ])
+    table(doc, ["Month", "Week", "Day", "Session", "Unit", "Session focus",
+                "Min / talk", "Cum. h"], rows,
+          [0.45, 0.45, 0.4, 0.55, 0.6, 2.65, 0.8, 0.6])
+    body(doc, "Min / talk = 70 planned minutes / conservative active learner-talk "
+        "minutes. Cumulative hours reach exactly 56 after Session 48. There are "
+        "six sessions in every week and 24 sessions in each instructional month.",
+        "Course Note")
+
+
+def render_session_timing_templates(doc):
+    """Render the eight required timing categories for all six session types."""
+    section(doc, "70-MINUTE SESSION TIMING TEMPLATES", page_break=True)
+    body(doc, "Every one of the 48 sessions uses the same eight timed categories. "
+        "The minutes below are actual activity timings; the second value in each "
+        "cell is the conservative active learner-talk allocation. All six templates "
+        "total 70 minutes and at least 42 minutes of learner talk.")
+    codes = ["Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4",
+             "Speaking Studio", "Studio performance"]
+    rows = []
+    for i, stage in enumerate(DM.SESSION_ARCHITECTURE):
+        row = [stage]
+        for code in codes:
+            minutes, talk = DM.SESSION_TIMINGS[code][i][1], DM.SESSION_TIMINGS[code][i][2]
+            row.append(f"{minutes} / {talk}")
+        rows.append(row)
+    table(doc, ["Required timing category", "L1", "L2", "L3", "L4", "L5", "Studio"],
+          rows, [2.1, 0.72, 0.72, 0.72, 0.72, 0.72, 0.72])
+    body(doc, "L1–L5 are the five core lessons; Studio is the assessed Day 6 "
+        "session. Warm-up, guided practice, pair/group work, main performance, "
+        "feedback and the oral exit task preserve substantial learner talk. "
+        "Listening, teacher modeling and written reflection are deliberately "
+        "allocated lower talk values.", "Course Note")
+    totals = ["TOTAL"] + [
+        f"{sum(t[1] for t in DM.SESSION_TIMINGS[c])} / "
+        f"{sum(t[2] for t in DM.SESSION_TIMINGS[c])}" for c in codes
+    ]
+    table(doc, ["Total", "L1", "L2", "L3", "L4", "L5", "Studio"], [totals],
+          [2.1, 0.72, 0.72, 0.72, 0.72, 0.72, 0.72])
+
+
+def render_assessment_schedule(doc):
+    """Render assessment/placement/progress fit inside the 48-session model."""
+    section(doc, "ASSESSMENT AND PROGRESS SCHEDULE", page_break=True)
+    body(doc, FQ.IMPLEMENTATION["assessment_fit"])
+    rows = []
+    for e in DM.ASSESSMENT_EVENTS:
+        session = "Before Session 1" if e["session"] == 0 else str(e["session"])
+        rows.append([session, e["event"], e["detail"]])
+    table(doc, ["Session", "Assessment / record", "How it fits the schedule"],
+          rows, [0.9, 1.7, 4.0])
+    body(doc, "Grammar for Special Speaking is a separate complementary course. "
+        "Its 16 lessons are optional non-blocking references; they do not add "
+        "sessions, replace speaking practice or change the 56-hour total.",
+        "Course Note")
+
+
+def render_session_talk_audit(doc):
+    """Verify >=42 learner-talk minutes from the actual timings of all 48 plans."""
+    section(doc, "48-SESSION ACTIVE STUDENT TALK VERIFICATION", page_break=True)
+    body(doc, "The verification below sums the explicit learner-talk allocation "
+        "in each of the eight timed stages of every session plan. It is not a "
+        "metadata label or a post-hoc weight. Every row totals 70 minutes and "
+        "at least 42 minutes (60%) of active student speaking.")
+    rows = []
+    for plan in DM.session_plans():
+        stage_talk = "; ".join(
+            f"{s['stage']}: {s['student_talk_minutes']} min"
+            for s in plan["stages"])
+        rows.append([
+            str(plan["session"]),
+            f"M{plan['month']} / W{plan['week']} / D{plan['day']}",
+            f"U{plan['unit']} {plan['kind']}",
+            str(plan["total_minutes"]),
+            str(plan["verified_student_talk_minutes"]),
+            f"{plan['talk_percent']}%",
+            stage_talk,
+        ])
+    table(doc, ["Session", "Calendar", "Unit / kind", "Min", "Talk min",
+                "Talk %", "Explicit stage talk allocations"], rows,
+          [0.45, 0.95, 1.15, 0.4, 0.55, 0.55, 2.55])
+    body(doc, "The full stage-by-stage teacher instructions, expected outputs "
+        "and talk evidence for each of these 48 sessions appear in the unit "
+        "lesson-plan sections of this Teacher's Book. Classroom observation is "
+        "still required to verify delivered talk time.", "Course Note")
+
+
 # ---------------------------------------------------------------------------
 # Student Book — front matter
 # ---------------------------------------------------------------------------
@@ -184,35 +287,37 @@ def student_front_matter(doc):
     numbered(doc, CF.COURSE_OUTCOMES)
 
     section(doc, "How each unit is built", 2)
-    body(doc, "Each of the eight thematic units keeps its original four chapters "
-        "and the authored Speaking Studio. The Teacher's Book schedules five "
-        "60-minute lessons plus one separate 60-minute assessed Studio per unit: "
-        "40 lessons and eight Studios in total. A ten-stage framework runs "
-        "through all six sessions; the amount of reading, listening or "
-        "pronunciation changes with the purpose of the session. The fifth "
-        "lesson prepares the Studio; the sixth session assesses, gives feedback "
-        "and repeats one improved performance.")
-    table(doc, ["Stage", "Purpose in speaking lessons"],
+    body(doc, "The confirmed TOEFL House delivery model is two instructional "
+        "months, six sessions per week, exactly 48 sessions of exactly 70 "
+        "minutes, and 56 instructional hours. Each of the eight thematic units "
+        "uses five 70-minute core lessons on Days 1–5 and one integrated "
+        "70-minute assessed Speaking Studio on Day 6. The Studios are part of "
+        "the 48-session sequence, not extra sessions. Grammar for Special "
+        "Speaking remains a separate complementary course.")
+    table(doc, ["Required 70-minute stage", "Purpose in every session"],
           [[name, purpose] for name, purpose in zip(
-              CF.LESSON_ARCHITECTURE,
+              DM.SESSION_ARCHITECTURE,
               [
-                  "Start with a short, low-risk spoken turn.",
-                  "Choose phrases you can actually say in the task.",
-                  "Hear a model and notice how the message is built.",
-                  "Practise stress, rhythm and intelligibility for this unit.",
-                  "Build a short accurate answer with a clear frame.",
-                  "Repeat the answer longer, with less preparation.",
-                  "Negotiate, question and repair with other learners.",
-                  "Respond to an unexpected question or condition.",
-                  "Give a short structured talk and get criterion-based feedback.",
-                  "Record one improvement and transfer it outside class.",
-              ])], [2.0, 4.6])
-    body(doc, "Lesson plans in the Teacher's Book protect at least 60% planned "
-        "student talking time in all 48 sessions. A lesson is not successful "
-        "because the class finished a reading; it is successful because every "
-        "learner spoke, responded, asked a follow-up question and improved one "
-        "attempt. Classroom observation is still needed to verify delivery.")
+                  "Retrieve the previous spoken move in a short learner turn.",
+                  "Hear an original passage or a concise teacher model; predict and paraphrase orally.",
+                  "Choose and speak useful phrases in meaningful sentences.",
+                  "Rehearse a short, intelligible answer with a frame and improved repeat.",
+                  "Negotiate, ask follow-up questions, clarify and repair with partners.",
+                  "Deliver the timed individual/pair speaking performance and respond spontaneously.",
+                  "Give peer comments, self-correct and repeat one improved communicative move.",
+                  "State the transfer action orally and receive a short spoken homework task.",
+              ])], [2.3, 4.3])
+    body(doc, "Every stage has an explicit active learner-talk allocation. "
+        "Lesson plans in the Teacher's Book protect at least 42 minutes (60%) "
+        "of learner talk in every 70-minute session, verified from the stage "
+        "timings. A lesson is not successful because the class finished a "
+        "reading; it is successful because every learner spoke, responded, "
+        "asked a follow-up question and improved one attempt. Classroom "
+        "observation is still needed to verify delivery.")
     labelled(doc, "Recommended pacing", CF.LEVEL_PROFILE["pacing"])
+    render_delivery_calendar(doc)
+    render_session_timing_templates(doc)
+    render_assessment_schedule(doc)
 
     section(doc, "Unit outcomes at a glance", 2)
     rows = []
@@ -240,11 +345,12 @@ def student_front_matter(doc):
         f = SE.FLUENCY_LADDER[n]
         rows.append([f"Unit {n}", f["duration"], f["load"],
                      f["assessed"]["task"][:120] + " ..."])
-    table(doc, ["Unit", "Timed turn", "Added demand", "Assessed performance"],
+    table(doc, ["Unit", "Studio session", "Added demand", "Assessed performance"],
           rows, [0.8, 1.5, 2.0, 2.4])
-    body(doc, "Timing increases from a 30-second answer to a two-minute "
-        "structured turn. The final capstone is shorter but harder because it "
-        "includes two unscripted questions and a repair move.", "Course Note")
+    body(doc, "Every assessed Studio is a 70-minute session. The timed "
+        "learner turn increases from 30 seconds to a two-minute structured "
+        "turn; the final capstone is shorter but harder because it includes "
+        "two unscripted questions and a repair move.", "Course Note")
 
     section(doc, "Baseline speaking assessment", 2)
     a = SE.ASSESSMENT_SYSTEM["baseline"]
@@ -384,7 +490,7 @@ def student_back_matter(doc):
 # ---------------------------------------------------------------------------
 
 def student_unit_frame(doc, unit):
-    """Insert before the Speaking Studio: outcomes and a five-lesson roadmap."""
+    """Insert the unit outcomes and its exact six-session / 70-minute roadmap."""
     ensure_course_styles(doc)
     u = CF.UNIT_CURRICULUM[unit]
     section(doc, f"UNIT {unit} LEARNING FRAMEWORK  |  {u['theme'].upper()}",
@@ -396,37 +502,29 @@ def student_unit_frame(doc, unit):
     section(doc, "Interaction focus in this unit", 2)
     body(doc, ", ".join(CF.SPEAKING_FUNCTIONS[i - 1]
                         for i in CF.FUNCTION_COVERAGE[unit]) + ".")
-    section(doc, "Five lessons plus one assessed Studio", 2)
+    section(doc, "Six-session unit roadmap", 2)
+    body(doc, f"Unit {unit} is Week {unit}, with six 70-minute sessions: "
+        "five core lessons on Days 1–5 and the assessed Speaking Studio on "
+        "Day 6. All six sessions are part of the confirmed 48-session / "
+        "56-hour course. The 'Talk' column is the sum of explicit stage "
+        "learner-talk minutes, not a metadata estimate.")
     rows = []
-    for i, blueprint in enumerate(CF.CHAPTER_BLUEPRINTS):
-        chapter = blueprint["code"]
-        if chapter == "Speaking Studio":
-            objective = SE.STUDIO_UPGRADES[unit]["criteria"][0]
-        else:
-            objective = u["lesson_objectives"][i]
+    for plan in DM.session_plans():
+        if plan["unit"] != unit:
+            continue
         rows.append([
-            f"{blueprint['lesson_label']}\n{blueprint['minutes']} min\n≥ {blueprint['student_talk_minutes']} min student talk",
-            objective + "  Measurable output: " + u["lesson_outputs"][i]
-            if i < 4 else objective,
-            u["lesson_homework"][i] if i < 4
-            else SE.STUDIO_UPGRADES[unit]["homework"],
+            f"Session {plan['session']}\nDay {plan['day']} · {plan['kind']}\n"
+            f"70 min · ≥ {plan['verified_student_talk_minutes']} min student talk",
+            plan["label"],
+            plan["objective"] + "  Measurable output: " + plan["expected_output"],
+            plan["homework"],
         ])
-    studio = CF.STUDIO_SESSION_BLUEPRINT
-    rows.append([
-        f"Studio session\n{studio['minutes']} min\n≥ {studio['student_talk_minutes']} min student talk",
-        "Assessed performance: " + SE.FLUENCY_LADDER[unit]["assessed"]["task"],
-        SE.STUDIO_UPGRADES[unit]["homework"],
-    ])
-    table(doc, ["Session", "Objective and measurable spoken output", "Homework / transfer"],
-          rows, [1.35, 3.5, 1.85])
-    section(doc, "Language model for this unit", 2)
-    numbered(doc, u["lesson_examples"])
-    labelled(doc, "Optional grammar support",
-             SE.GRAMMAR_INTEGRATION[unit]["student_reference"] + " " +
-             SE.GRAMMAR_INTEGRATION[unit]["use"])
-    body(doc, "Reading and listening in this unit are input for speaking. If a "
-        "task takes time away from speaking, shorten the reading rather than "
-        "removing the spoken output, feedback or second attempt.", "Course Note")
+    table(doc, ["Session / timing", "Focus", "Objective and measurable output",
+                "Homework / transfer"], rows, [1.25, 1.2, 2.65, 1.5])
+    body(doc, "The Teacher's Book gives all eight timed stages, teacher "
+        "language, expected output, talk minutes and talk evidence for each "
+        "of these six sessions. The Day 6 Studio is assessed inside its "
+        "70-minute session.", "Course Note")
 
 
 def studio_preparation_block(doc, unit):
@@ -530,6 +628,9 @@ def teacher_front_matter(doc):
         labelled(doc, key.title(), CF.LEVEL_PROFILE["placement"][key])
     section(doc, "Recommended course pacing", 2)
     body(doc, CF.LEVEL_PROFILE["pacing"])
+    render_delivery_calendar(doc)
+    render_session_timing_templates(doc)
+    render_assessment_schedule(doc)
     section(doc, "Classroom management for speaking time", 2)
     bullets(doc, CF.LEVEL_PROFILE["classroom_management"])
 
@@ -553,12 +654,15 @@ def teacher_front_matter(doc):
         "not evidence of learner mastery.", "Course Note")
 
     section(doc, "LESSON ARCHITECTURE AND TIMING", page_break=True)
-    body(doc, "The ten-stage architecture below is a framework, not a rigid "
-        "template. Each of the five lessons and each separate assessed Studio "
-        "per unit has its own objective, materials, preparation, procedure, "
-        "teacher language, expected output, pair/group organization, "
+    body(doc, "The confirmed eight-stage / 70-minute architecture is used in "
+        "all 48 sessions. The six templates below give the exact stage minutes "
+        "and conservative active learner-talk minutes for each session slot. "
+        "The unit lesson-plan sections then apply these timings to every "
+        "session with unit-specific objectives, materials, preparation, "
+        "procedure, teacher language, expected output, pair/group organization, "
         "difficulties, correction, differentiation, assessment, homework and "
-        "transfer in the 48 session plans that follow.")
+        "transfer.")
+    render_session_timing_templates(doc)
     for blueprint in [*CF.CHAPTER_BLUEPRINTS, CF.STUDIO_SESSION_BLUEPRINT]:
         section(doc, f"{blueprint['lesson_label']} — {blueprint['name']} "
                 f"({blueprint['minutes']} min; ≥ {blueprint['student_talk_minutes']} "
@@ -567,9 +671,15 @@ def teacher_front_matter(doc):
         labelled(doc, "Materials", blueprint["materials"])
         labelled(doc, "Preparation", blueprint["preparation"])
         labelled(doc, "Pair/group organization", blueprint["grouping"])
-        table(doc, ["Stage", "Min", "Suggested teacher language", "Expected output"],
-              [[s[0], str(s[1]), s[2], s[3]] for s in blueprint["stages"]],
-              [1.3, 0.4, 3.1, 1.8])
+        table(doc, ["Stage", "Min", "Talk min", "Suggested teacher language",
+                    "Expected output"],
+              [[stage[0], str(stage[1]), str(stage[4]), stage[2], stage[3]]
+               for stage in blueprint["stages"]],
+              [1.25, 0.4, 0.5, 2.35, 2.1])
+        labelled(doc, "Talk evidence by stage", "; ".join(
+            f"{stage[0]}: {stage[4]} min — "
+            f"{DM.STAGE_TALK_EVIDENCE[stage[0]]}"
+            for stage in blueprint["stages"]))
         labelled(doc, "Common learner difficulties", blueprint["difficulty"])
         labelled(doc, "Correction strategy", blueprint["correction"])
         labelled(doc, "Support for weaker learners", blueprint["support"])
@@ -628,7 +738,7 @@ def teacher_front_matter(doc):
         f = SE.FLUENCY_LADDER[n]
         rows.append([f"Unit {n}", f["duration"], f["load"],
                      f["assessed"]["time"]])
-    table(doc, ["Unit", "Timed turn", "Added demand", "Assessed conditions"],
+    table(doc, ["Unit", "Studio session", "Added demand", "Assessed conditions"],
           rows, [0.7, 1.5, 2.6, 1.8])
 
     section(doc, "LISTENING RESOURCE INVENTORY", page_break=True)
@@ -678,67 +788,62 @@ def teacher_front_matter(doc):
 # ---------------------------------------------------------------------------
 
 def teacher_unit_plans(doc, unit):
+    """Render all six complete 70-minute plans for one unit (48 in total)."""
     ensure_course_styles(doc)
     u = CF.UNIT_CURRICULUM[unit]
+    plans = [plan for plan in DM.session_plans() if plan["unit"] == unit]
+    assert len(plans) == 6
     section(doc, f"UNIT {unit} | LESSON PLANS AND TEACHING PROCEDURE")
     box(doc, "Unit speaking outcome", u["outcomes"][0])
-    for i, blueprint in enumerate(CF.CHAPTER_BLUEPRINTS):
-        section(doc, f"{blueprint['lesson_label']} — {blueprint['name']} "
-                f"({blueprint['minutes']} minutes)", 2)
-        labelled(doc, "Learning objective",
-                 u["lesson_objectives"][i] if i < 4
-                 else "Prepare the studio negotiation, the unscripted twist and "
-                      "the assessed speaking performance without rehearsing a script.")
-        labelled(doc, "Time allocation",
-                 f"{blueprint['minutes']} minutes total; at least "
-                 f"{blueprint['student_talk_minutes']} minutes of learner "
-                 f"talking time. Teacher modeling is limited to short turns.")
-        labelled(doc, "Required materials", blueprint["materials"])
-        labelled(doc, "Preparation", blueprint["preparation"])
-        labelled(doc, "Pair/group organization", blueprint["grouping"])
-        if i < 4:
-            labelled(doc, "Unit-specific example", u["lesson_examples"][i])
-        table(doc, ["Stage", "Min", "Suggested teacher language",
-                    "Expected student output"],
-              [[s[0], str(s[1]), s[2], s[3]] for s in blueprint["stages"]],
-              [1.3, 0.4, 3.1, 1.8])
-        labelled(doc, "Expected measurable output",
-                 u["lesson_outputs"][i] if i < 4
-                 else SE.FLUENCY_LADDER[unit]["assessed"]["task"])
-        labelled(doc, "Common learner difficulties", blueprint["difficulty"])
-        labelled(doc, "Correction strategies", blueprint["correction"])
-        labelled(doc, "Differentiation — support", blueprint["support"])
-        labelled(doc, "Differentiation — extension", blueprint["extension"])
-        labelled(doc, "Assessment guidance", blueprint["assessment"])
-        labelled(doc, "Homework instructions",
-                 u["lesson_homework"][i] if i < 4
-                 else SE.STUDIO_UPGRADES[unit]["homework"])
+    body(doc, f"Unit {unit} is Week {unit} of the two-month course. It contains "
+        "five 70-minute core lessons on Days 1–5 and one integrated 70-minute "
+        "assessed Speaking Studio on Day 6. Every plan below totals exactly "
+        "70 minutes and at least 42 minutes of active learner talk, verified "
+        "from the eight stage allocations.")
 
-    studio = CF.STUDIO_SESSION_BLUEPRINT
-    section(doc, f"Studio session — {studio['name']} "
-            f"({studio['minutes']} minutes)", 2)
-    labelled(doc, "Learning objective", studio["objective"])
-    labelled(doc, "Time allocation",
-             f"{studio['minutes']} minutes total; at least "
-             f"{studio['student_talk_minutes']} minutes of learner talking "
-             "time. Teacher modeling is limited to short turns.")
-    labelled(doc, "Required materials", studio["materials"])
-    labelled(doc, "Preparation", studio["preparation"])
-    labelled(doc, "Pair/group organization", studio["grouping"])
-    labelled(doc, "Unit-specific example", u["lesson_examples"][0])
-    table(doc, ["Stage", "Min", "Suggested teacher language",
-                "Expected student output"],
-          [[s[0], str(s[1]), s[2], s[3]] for s in studio["stages"]],
-          [1.3, 0.4, 3.1, 1.8])
-    labelled(doc, "Expected measurable output",
-             SE.FLUENCY_LADDER[unit]["assessed"]["task"])
-    labelled(doc, "Common learner difficulties", studio["difficulty"])
-    labelled(doc, "Correction strategies", studio["correction"])
-    labelled(doc, "Differentiation — support", studio["support"])
-    labelled(doc, "Differentiation — extension", studio["extension"])
-    labelled(doc, "Assessment guidance", studio["assessment"])
-    labelled(doc, "Homework instructions",
-             SE.STUDIO_UPGRADES[unit]["homework"])
+    for plan in plans:
+        section(doc, f"{plan['title']} (70 minutes; ≥ "
+                f"{plan['verified_student_talk_minutes']} min active learner talk)", 2)
+        labelled(doc, "Calendar position",
+                 f"Month {plan['month']}, Week {plan['week']}, Day {plan['day']}; "
+                 f"Unit {plan['unit']} — {plan['theme']}; {plan['kind']}.")
+        labelled(doc, "Session focus", plan["label"])
+        labelled(doc, "Learning objective", plan["objective"])
+        labelled(doc, "Time allocation",
+                 f"Exactly {plan['total_minutes']} minutes across eight timed "
+                 "stages: warm-up/retrieval, listening or model input, "
+                 "vocabulary/useful expressions, guided speaking practice, "
+                 "pair/group interaction, main speaking performance, "
+                 "feedback/correction, and exit task/homework. Do not shorten "
+                 "or replace the session.")
+        labelled(doc, "Active student speaking time",
+                 f"{plan['verified_student_talk_minutes']} of 70 minutes "
+                 f"({plan['talk_percent']}%), verified by summing the explicit "
+                 "learner-talk minutes in the eight stage rows below; minimum "
+                 "42 minutes (60%). Teacher modeling, silent listening and "
+                 "written reflection are not counted.")
+        labelled(doc, "Required materials", plan["materials"])
+        labelled(doc, "Preparation", plan["preparation"])
+        labelled(doc, "Pair/group organization", plan["grouping"])
+        labelled(doc, "Unit-specific example", plan["example"])
+        labelled(doc, "Assessment event", plan["assessment"])
+        table(doc, ["Stage", "Min", "Talk min", "Suggested teacher language",
+                    "Expected student output"],
+              [[stage["stage"], str(stage["minutes"]),
+                str(stage["student_talk_minutes"]),
+                stage["teacher_language"], stage["expected_output"]]
+               for stage in plan["stages"]],
+              [1.2, 0.4, 0.5, 2.35, 2.15])
+        labelled(doc, "Talk evidence by stage", "; ".join(
+            f"{stage['stage']}: {stage['student_talk_minutes']} min — "
+            f"{stage['talk_evidence']}" for stage in plan["stages"]))
+        labelled(doc, "Expected measurable output", plan["expected_output"])
+        labelled(doc, "Common learner difficulties", plan["difficulty"])
+        labelled(doc, "Correction strategies", plan["correction"])
+        labelled(doc, "Differentiation — support", plan["support"])
+        labelled(doc, "Differentiation — extension", plan["extension"])
+        labelled(doc, "Assessment guidance", plan["assessment_guidance"])
+        labelled(doc, "Homework instructions", plan["homework"])
 
     section(doc, f"Unit {unit} pronunciation workshop — teacher notes", 2)
     w = SE.PRONUNCIATION_WORKSHOPS[unit]
@@ -785,10 +890,17 @@ def student_final_qa_appendix(doc):
 
     section(doc, "IMPLEMENTATION AND PACING", page_break=True)
     body(doc, FQ.IMPLEMENTATION["institutional_evidence"])
-    body(doc, FQ.IMPLEMENTATION["structure"])
-    table(doc, ["Scenario", "Frequency", "Session length", "Duration", "Pattern"],
-          [[s["name"], s["frequency"], s["length"], s["duration"], s["pattern"]]
-           for s in FQ.IMPLEMENTATION["scenarios"]], [1.0, 1.0, 1.0, 1.5, 2.2])
+    body(doc, FQ.IMPLEMENTATION["structure"] + " " +
+        FQ.IMPLEMENTATION["calendar"])
+    table(doc, ["Confirmed model", "Frequency", "Session length", "Duration",
+                "Calculation"],
+          [[s["name"], s["frequency"], s["length"], s["duration"],
+            FQ.IMPLEMENTATION["calculation"]]
+           for s in FQ.IMPLEMENTATION["scenarios"]],
+          [1.25, 0.85, 0.85, 1.4, 2.25])
+    body(doc, FQ.IMPLEMENTATION["placement"] + " " +
+        FQ.IMPLEMENTATION["grammar"], "Course Note")
+    render_assessment_schedule(doc)
     section(doc, "Essential speaking work", 2)
     bullets(doc, FQ.IMPLEMENTATION["essential"])
     section(doc, "Optional extensions only", 2)
@@ -834,10 +946,13 @@ def teacher_final_qa_sections(doc):
     ensure_course_styles(doc)
     section(doc, "IMPLEMENTATION, PLACEMENT AND PACING", page_break=True)
     body(doc, FQ.IMPLEMENTATION["institutional_evidence"])
-    body(doc, FQ.IMPLEMENTATION["structure"])
-    table(doc, ["Scenario", "Frequency", "Length", "Duration", "Adjustment"],
+    body(doc, FQ.IMPLEMENTATION["structure"] + " " +
+        FQ.IMPLEMENTATION["calculation"])
+    table(doc, ["Confirmed model", "Frequency", "Length", "Duration", "Adjustment"],
           [[s["name"], s["frequency"], s["length"], s["duration"], s["adjustment"]]
            for s in FQ.IMPLEMENTATION["scenarios"]], [1.0, 1.0, 1.0, 1.5, 2.2])
+    render_delivery_calendar(doc)
+    render_assessment_schedule(doc)
     section(doc, "Essential work that must never be cut", 2)
     bullets(doc, FQ.IMPLEMENTATION["essential"])
     section(doc, "Optional extensions", 2)
@@ -901,16 +1016,17 @@ def teacher_final_qa_sections(doc):
         "retired claim.", "Course Note")
 
     section(doc, "STUDENT TALKING TIME AUDIT", page_break=True)
-    body(doc, "The table is a conservative plan based on stage outputs, not "
-        "an observed classroom measurement. Teacher modeling, silent reading, "
+    body(doc, "The six blueprints below are conservative plans, not observed "
+        "classroom measurements. Teacher modeling, silent reading, "
         "listening-only time and written reflection are not counted as learner "
-        "talk. Every session type still reaches at least 60%.")
+        "talk. Each 70-minute blueprint reaches at least 42 minutes (60%).")
     table(doc, ["Session type", "Minutes", "Claimed learner talk",
                 "Conservative estimate", "Percent", "Evidence categories"],
           [[r["session"], str(r["minutes"]), str(r["claimed"]),
             str(r["conservative"]), f"{r['percent']}%",
             ", ".join(FQ.STT_EVIDENCE_CATEGORIES)]
            for r in FQ.stt_rows()], [1.4, 0.6, 0.9, 0.9, 0.7, 2.2])
+    render_session_talk_audit(doc)
     body(doc, "During a pilot, sample two complete sessions with a simple "
         "tally of learner and teacher speech. Revise the plan if observed "
         "learner talk falls below 60%. A green automated build cannot verify "
@@ -976,9 +1092,13 @@ def validate_render_data():
     CF.validate_framework()
     SE.validate_enrichment()
     FQ.validate_final_curriculum()
+    assert DM.validate_delivery_model()
+    assert len(DM.session_plans()) == 48
+    assert len(DM.calendar_rows()) == 48
     return True
 
 
 if __name__ == "__main__":
     validate_render_data()
-    print("RENDER DATA OK")
+    print("RENDER DATA OK: 48 x 70-minute session plans, 56 hours, "
+          "8 timed stages and >=42 min talk per session")

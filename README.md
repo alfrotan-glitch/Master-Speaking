@@ -8,16 +8,17 @@ This repository houses **two separate but complementary English-speaking courseb
 
 The independent original `Master Speaking.docx` is preserved unchanged. The revised, classroom-focused **Student Book** now incorporates eight original, real-life Speaking Studios within their corresponding units, with partner role-plays, usable expressions, sample interactions, mini-presentations, reflection, and a final speaking performance. The eight-unit **Teacher's Book** is authored from the same lesson data, so objectives, tasks and assessment guidance stay aligned.
 
-**Improved 2026 curriculum edition.** Both volumes now share one authored pedagogical source in `build_master/curriculum_framework.py`, `build_master/speaking_enrichment.py` and `build_master/render_curriculum.py`:
+**Improved 2026 curriculum edition.** Both volumes now share one authored pedagogical source in `build_master/delivery_model.py`, `build_master/curriculum_framework.py`, `build_master/speaking_enrichment.py`, `build_master/final_curriculum.py` and `build_master/render_curriculum.py`:
 
+- the confirmed institutional model: **2 months / 6 sessions per week / 48 sessions x 70 minutes = 56 instructional hours / 40 core lessons + 8 integrated Speaking Studios**; Month 1 = Weeks 1–4 / Units 1–4 / Sessions 1–24, Month 2 = Weeks 5–8 / Units 5–8 / Sessions 25–48; Days 1–5 core lessons, Day 6 assessed Studio;
 - an evidence-based B1+–B2 entry / B2 exit profile with three progression bands, prerequisite skills, placement and pacing guidance (no unsupported blanket CEFR label);
 - course completion outcomes and four measurable speaking outcomes per unit, plus a twelve-ability coverage map;
-- a five-lesson-per-unit architecture with 40 teacher lesson plans (objective, timing, ≥60% learner talk, materials, preparation, step-by-step procedure, suggested teacher language, expected output, difficulties, correction, differentiation, assessment and homework);
+- six 70-minute sessions per unit and **48 complete Teacher's Book plans** with eight timed stages, explicit per-stage active learner-talk minutes, objective, materials, preparation, step-by-step procedure, suggested teacher language, expected output, difficulties, correction, differentiation, assessment and homework; every session totals 70 minutes and at least 42 minutes (60%) of learner talk;
 - eight seven-part practical pronunciation workshops covering word/sentence stress, intonation, thought groups, connected speech, linking, weak forms, clear articulation, intelligibility and rhythm;
 - a measurable 30-second → two-minute fluency ladder with impromptu speaking, retelling, picture/situation description, follow-up questions, repeat-and-improve, pair simulations and one assessed performance per unit;
 - upgraded Speaking Studios with preparation time, follow-up questions, feedback criteria, unscripted twist cards, support/extension and teacher guidance;
 - one six-criterion analytic rubric, baseline/unit/mid-course/final assessments, a Student Progress Record and teacher feedback/rater guidance;
-- an optional 16-lesson *Grammar for Special Speaking* integration map, a listening-resource verification inventory with honest statuses, culturally safe alternatives for disclosure-demanding prompts, and factual alt text for all three previously unresolved empty Word text boxes.
+- a separate complementary *Grammar for Special Speaking* course and its optional 16-lesson integration map, which adds no Master Speaking sessions; a listening-resource verification inventory with honest statuses, culturally safe alternatives for disclosure-demanding prompts, and factual alt text for all three previously unresolved empty Word text boxes.
 
 **Master Speaking — Student Book (expanded classroom proof)**
 
@@ -90,6 +91,7 @@ python3 -m venv .venv
 .venv/bin/python tools/validate_master_improvements.py
 .venv/bin/python tools/test_pdf_heading_normalisation.py
 .venv/bin/python tools/validate_final_qa.py
+.venv/bin/python tools/validate_delivery_model.py
 .venv/bin/python tools/render_visual_qa.py
 .venv/bin/python tools/generate_editorial_report.py
 .venv/bin/python tools/generate_automated_test_results.py   # complete local suite + report
@@ -97,7 +99,7 @@ python3 -m venv .venv
 .venv/bin/python tools/run_epubcheck.py
 ```
 
-`validate_master_improvements.py` inspects the **generated** Student and Teacher DOCX, PDF, EPUB and HTML editions: curriculum coverage, 48 session plans (40 lessons + 8 assessed Studios), book alignment, the six-criterion rubric, accessibility metadata, A4 PDF text and bookmarks, EPUB XML/navigation/links/alt attributes, HTML anchors, resource links and honest listening statuses. It writes `docs/master-speaking-automated-validation.md`. `validate_final_qa.py` adds cross-format checks for the final-QA sections, parallel forms, qualified claims, offline keys, cultural review, grammar links, student-talk-time audit and report residuals. `test_pdf_heading_normalisation.py` regression-tests the LibreOffice wrapped-heading CI defect. `run_epubcheck.py` runs the official W3C EPUBCheck 5.4.0 jar on all four EPUBs using a portable JRE and writes `docs/master-speaking-epubcheck-results.md`. `generate_automated_test_results.py` rebuilds both books and records the complete local suite in `docs/master-speaking-automated-test-results.md`.
+`validate_master_improvements.py` inspects the **generated** Student and Teacher DOCX, PDF, EPUB and HTML editions: curriculum coverage, 48 complete 70-minute session plans (40 core lessons + 8 assessed Studios), book alignment, the six-criterion rubric, accessibility metadata, A4 PDF text and bookmarks, EPUB XML/navigation/links/alt attributes, HTML anchors, resource links and honest listening statuses. It writes `docs/master-speaking-automated-validation.md`. `validate_delivery_model.py` verifies the exact 48-session calendar, 70-minute duration, 56-hour total, all 48 stage-timed plans and ≥42 minutes of learner talk in every session across source, docs and all four formats. `validate_final_qa.py` adds cross-format checks for the final-QA sections, parallel forms, qualified claims, offline keys, cultural review, grammar links, student-talk-time audit and report residuals. `test_pdf_heading_normalisation.py` regression-tests the LibreOffice wrapped-heading CI defect. `run_epubcheck.py` runs the official W3C EPUBCheck 5.4.0 jar on all four EPUBs using a portable JRE and writes `docs/master-speaking-epubcheck-results.md`. `generate_automated_test_results.py` rebuilds both books and records the complete local suite in `docs/master-speaking-automated-test-results.md`.
 
 The source QA checks syllabus titles, all 16 lesson frameworks, pathways, practice/answer-key counts, assessment order and scope, the final-assessment matrix, known grammar regressions, DOCX headings, A4 layout, Lesson 1's approved revision (three core rule groups, 5+4 practice), Pair Speaking vs Real Talk separation, and heading-to-content flow. The publication validator checks **both the Student Book and Teacher's Book** independently for DOCX structure, searchable A4 PDF text and bookmarks, EPUB XML/package/navigation/local links, and required-section consistency across formats.
 
@@ -111,7 +113,7 @@ The DOCX files have native, updateable Word contents fields and live page-number
 - Three cumulative review tests (Lessons 1–4, 1–8, and 1–12)
 - Final assessment: 30 written items, an item-level coverage matrix, and a matched speaking interaction/rubric
 - Five appendices, including the complete answer key
-- Teacher's Book: front matter, course overview, teaching principles, pacing/feedback guidance, 16 lesson guides with objectives, materials, timing (every lesson totals 60 minutes and matches the Student Book's pacing guidance), step-by-step procedures for all eight functions, answer keys with explanatory notes, model exchanges, assessment guidance for open-ended tasks, differentiation, common-error notes, shorter-session (45-minute) adaptations, and review/consolidation guidance — plus an assessment-guidance section covering the diagnostic, three review-test and final-assessment keys, acceptable alternatives, and a model final speaking response
+- Separate Grammar Teacher's Book: front matter, course overview, teaching principles, pacing/feedback guidance, 16 lesson guides with objectives, materials, timing (every Grammar lesson totals 60 minutes and matches that separate course's pacing guidance), step-by-step procedures for all eight functions, answer keys with explanatory notes, model exchanges, assessment guidance for open-ended tasks, differentiation, common-error notes, shorter-session (45-minute) adaptations, and review/consolidation guidance — plus an assessment-guidance section covering the diagnostic, three review-test and final-assessment keys, acceptable alternatives, and a model final speaking response
 
 See [the assessment coverage matrix](docs/final-assessment-coverage.md) and [editorial audit and issue log](docs/editorial-audit.md).
 

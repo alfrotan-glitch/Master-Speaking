@@ -121,7 +121,7 @@ Workshop parts: Short explanation, Examples, Teacher modeling, Controlled repeti
 
 ## Measurable fluency ladder
 
-| Unit | Timed turn | Added demand | Impromptu / retell / repeat | Assessed performance |
+| Unit | Studio session | Added demand | Impromptu / retell / repeat | Assessed performance |
 |---:|---|---|---|---|
 | 1 | 30 seconds | one opinion + one reason | Teacher says 'phones at the dinner table'; give a 20-second response w ... | In a 60-second pair exchange, ask two open follow-up questions, paraphrase the concern and close with one poli ... |
 | 2 | 45 seconds | goal + two actions + reason | Teacher says 'the learner has no internet this week'; adjust the plan ... | Give a 45-second coaching response containing a goal, two observable actions, one obstacle and one fallback; t ... |
@@ -132,4 +132,4 @@ Workshop parts: Short explanation, Examples, Teacher modeling, Controlled repeti
 | 7 | 2 minutes + 45-second retell | causal chain + two criteria + contingency + impromptu challenge | Teacher announces a shipment delay; respond in 45 seconds without a pr ... | Deliver a two-minute briefing with a benefit, a risk, a local consequence and a contingency; then answer one u ... |
 | 8 | 90-second capstone + 2 unscripted answers | position + example + alternative view + implication + repair | Answer two unscripted follow-up questions; clarify or rephrase one ans ... | Final speaking assessment: a 90-second evidence-based argument on a unit question, two unscripted follow-up qu ... |
 
-Timing grows from 30 seconds to two minutes; the final capstone is shorter but adds two unscripted questions and a repair move. Every assessed performance has stated timing, preparation, rubric criteria and observable evidence.
+Every assessed Studio is a 70-minute session. The timed learner turn grows from 30 seconds to two minutes; the final capstone is shorter but adds two unscripted questions and a repair move. Every assessed performance has stated timing, preparation, rubric criteria and observable evidence.

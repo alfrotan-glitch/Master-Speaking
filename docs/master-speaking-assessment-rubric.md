@@ -78,15 +78,15 @@ The goal of pronunciation work in this course is intelligibility: a listener can
 
 ### Baseline
 
-- **When:** Before Unit 1 (placement session)
-- **Task:** A 30-second opinion on a neutral situation, one follow-up question from the teacher, and one question the learner asks the teacher. Use a prompt such as 'What makes a class discussion useful?'
-- **Timing:** 3–4 minutes per learner; 2 minutes of preparation
+- **When:** Session 1, inside the 70-minute lesson; placement is before Session 1 and is not a counted session
+- **Task:** Parallel Form A: 2 minutes of keyword preparation, a 60-second recommendation with a reason, example, alternative and decision, one unscripted examiner follow-up and one learner clarification question.
+- **Timing:** Integrated into Session 1's main speaking performance; no extra session or hour is added
 - **Scoring:** All six criteria, used as a starting snapshot only. Do not label learners publicly or compare raw totals with differently structured tasks.
-- **Record:** Six criterion levels, one observed strength, one priority action.
+- **Record:** Six criterion levels, one observed strength, one priority action, Form A conditions checked.
 
 ### Unit
 
-- **When:** In each Speaking Studio (Units 1–8)
+- **When:** Sessions 6, 12, 18, 24, 30, 36, 42 and 48 — the Day 6 Studio of each unit
 - **Task:** The unit's assessed speaking performance in FLUENCY_LADDER, delivered under the stated time and preparation conditions.
 - **Timing:** 30 seconds to 2 minutes per learner, progressing across the course
 - **Scoring:** Three focus criteria per unit plus one comment; by Units 6–8 score all six criteria at least once.
@@ -94,7 +94,7 @@ The goal of pronunciation work in this course is intelligibility: a listener can
 
 ### Mid
 
-- **When:** After Unit 4
+- **When:** Session 24 (Unit 4 Studio), inside the 70-minute lesson
 - **Task:** A 75-second comparison of three options with two criteria and a recommendation, followed by one unscripted challenge question. Use a new fictional scenario, not a rehearsed studio decision.
 - **Timing:** 75 seconds + 30-second response; 3 minutes of preparation
 - **Scoring:** All six criteria; compare with the baseline by criterion, not by a raw total gain claim.
@@ -102,11 +102,31 @@ The goal of pronunciation work in this course is intelligibility: a listener can
 
 ### Final
 
-- **When:** After Unit 8
+- **When:** Session 48 (Unit 8 Studio capstone); parallel Form B is in Session 47
 - **Task:** A 90-second argument on a question from any unit with a position, a specific example, an acknowledged alternative view and a practical implication, plus two unscripted follow-up questions.
 - **Timing:** 90 seconds + up to 2 minutes of questions; 5 minutes of keyword preparation, no script
 - **Scoring:** All six criteria with written evidence; if possible, a second teacher independently scores a sample to check consistency.
 - **Record:** Six levels, evidence for each, learner self-assessment and one goal for a real-life conversation.
+
+## Fit with the confirmed 48-session calendar
+
+Placement is before Session 1 and is not a counted hour. Baseline Form A is inside Session 1; unit Studios and progress records occur in Sessions 6, 12, 18, 24, 30, 36, 42 and 48; mid-course moderation is in Session 24; final Form B is inside Session 47; the Unit 8 capstone and completed progress record are in Session 48.
+
+| Session | Assessment / record | How it fits |
+|---:|---|---|
+| Before Session 1 | Placement | Before Session 1; diagnostic interview, not a taught session or counted hour. |
+| 1 | Baseline Form A | Integrated into the Session 1 main speaking performance under matched Form A conditions. |
+| 6 | Unit 1 Studio / progress record | Six-criterion evidence, one strength and one next action. |
+| 12 | Unit 2 Studio / progress record | Criterion-level evidence and moderation sample if a second teacher is available. |
+| 18 | Unit 3 Studio / progress record | Criterion-level evidence and one transfer action. |
+| 24 | Unit 4 Studio / mid-course moderation | Mid-course record, second-rater moderation where possible, no new session added. |
+| 30 | Unit 5 Studio / progress record | Criterion-level evidence and one transfer action. |
+| 36 | Unit 6 Studio / progress record | Criterion-level evidence and one transfer action. |
+| 42 | Unit 7 Studio / progress record | Criterion-level evidence and one transfer action. |
+| 47 | Final Form B | Integrated into Session 47 before the Session 48 capstone; matched to Form A. |
+| 48 | Unit 8 capstone / final performance | Richer 90-second capstone and full progress-record completion; raw total is not compared directly with Form A. |
+
+No assessment event adds a session or hour. Grammar for Special Speaking remains a separate complementary course.
 
 ## Student progress record fields
 
@@ -149,13 +169,13 @@ Forms A and B are parallel progress-comparison tasks. They use different fiction
 
 **Administration conditions:** 2 minutes of keyword preparation (no script); 60-second individual response; one unscripted examiner follow-up; one clarification question from the learner; up to 30 seconds for the examiner interaction; same recording/observation conditions; all six criteria scored 1–4.
 
-### A — Baseline — Before Unit 1
+### A — Baseline — Session 1, integrated into the 70-minute lesson (placement occurs before Session 1)
 
 - **Prompt:** A learning center has one free hour each week. Recommend one way to use it so that a mixed-level speaking class can help every learner practice. Give a reason, one concrete or fictional example, one alternative you considered, and one question you would ask the learners before deciding.
 - **Examiner follow-up:** What would you change if half the class could not attend?
 - **Required moves:** Recommendation, reason, example, alternative, decision, one clarification question, one spontaneous response.
 
-### B — Final — After Unit 8, before the capstone or in a separate comparison slot
+### B — Final — Session 47, inside the 70-minute lesson and before the Session 48 capstone
 
 - **Prompt:** A community library has one free hour each week. Recommend one way to use it so that a mixed-level conversation group can help every member speak. Give a reason, one concrete or fictional example, one alternative you considered, and one question you would ask the members before deciding.
 - **Examiner follow-up:** What would you change if half the group could not attend?
@@ -171,7 +191,7 @@ Forms A and B are parallel progress-comparison tasks. They use different fiction
 | Criteria | Six criteria, 1–4 each, /24 | Six criteria, 1–4 each, /24 | Matched |
 | Content | Fictional; no private disclosure | Fictional; no private disclosure | Matched |
 
-The Unit 8 capstone remains a richer 90-second argument with two unscripted questions. It uses the same six criteria but is not the parallel Form B progress comparison; do not compare its raw total directly with Form A.
+The Unit 8 capstone is the Session 48 assessed Speaking Studio: a richer 90-second argument with two unscripted questions. It uses the same six criteria but is not the parallel Form B progress comparison; do not compare its raw total directly with Form A.
 
 ## Observable boundary evidence
 

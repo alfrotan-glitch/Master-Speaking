@@ -1,11 +1,11 @@
 # Master Speaking — Teacher edition proof audit
 
 - **unit count:** 8
-- **teacher pdf pages:** 121
+- **teacher pdf pages:** 152
 - **teacher pdf bookmarks:** 36
 - **teacher docx headings:** 120
-- **teacher paragraphs:** 2182
-- **teacher files:** {"Master Speaking — Teacher's Book (TOEFL House).docx": 169660, "Master Speaking — Teacher's Book (TOEFL House).pdf": 466536, "Master Speaking — Teacher's Book (TOEFL House).epub": 146025, "Master Speaking — Teacher's Book (TOEFL House).html": 436782}
+- **teacher paragraphs:** 2482
+- **teacher files:** {"Master Speaking — Teacher's Book (TOEFL House).docx": 194300, "Master Speaking — Teacher's Book (TOEFL House).pdf": 568024, "Master Speaking — Teacher's Book (TOEFL House).epub": 164286, "Master Speaking — Teacher's Book (TOEFL House).html": 568125}
 - **teacher course sections:** 15
 - **teacher session plans:** 48
 - **scope:** Technical edition checks, not signed pedagogical/rights/visual approval

@@ -26,6 +26,7 @@ import curriculum_framework as CF  # noqa: E402
 import speaking_enrichment as SE  # noqa: E402
 import render_curriculum as RC  # noqa: E402
 import final_curriculum as FQ  # noqa: E402
+import delivery_model as DM  # noqa: E402
 import final_editorial_pass as EP  # noqa: E402
 from offline_listening import OFFLINE  # noqa: E402
 from pdf_text_checks import contains_all_headings  # noqa: E402
@@ -58,20 +59,29 @@ CURRENT_DOCS = [
     "quality-audit-20-dimensions.md",
     "master-speaking-heading-inventory.md",
     "master-speaking-epubcheck-results.md",
+    "master-speaking-delivery-model-validation.md",
 ]
 
 # These two documents quote retired strings deliberately as audit evidence.
 AUDIT_QUOTE_DOCS = {
     "master-speaking-claims-verification.md",
     "master-speaking-ci-failure-diagnosis.md",
+    "master-speaking-improvement-audit.md",
 }
 
 STUDENT_SECTIONS = (
+    "TWO-MONTH DELIVERY CALENDAR",
+    "70-MINUTE SESSION TIMING TEMPLATES",
+    "ASSESSMENT AND PROGRESS SCHEDULE",
     "PARALLEL BASELINE AND FINAL FORMS", "IMPLEMENTATION AND PACING",
     "RESEARCH AND CLAIMS NOTES", "EDITORIAL AND CULTURAL USE NOTES",
     "LISTENING: ORIGINAL CLASSROOM PASSAGE",
 )
 TEACHER_SECTIONS = (
+    "TWO-MONTH DELIVERY CALENDAR",
+    "70-MINUTE SESSION TIMING TEMPLATES",
+    "ASSESSMENT AND PROGRESS SCHEDULE",
+    "48-SESSION ACTIVE STUDENT TALK VERIFICATION",
     "IMPLEMENTATION, PLACEMENT AND PACING",
     "PARALLEL ASSESSMENT FORMS AND MODERATION",
     "SOURCE AND CLAIMS VERIFICATION", "STUDENT TALKING TIME AUDIT",
@@ -245,18 +255,35 @@ def main():
                               s_text + t_text, re.I),
             "CEFR is a transparent reference framework only")
 
-    for scenario in FQ.IMPLEMENTATION["scenarios"]:
-        c.check(f"Delivery scenario {scenario['name']} in both books and guide",
-                all(flat(scenario["name"]) in flat(text) for text in
-                    (s_text, t_text,
-                     (ROOT / "docs" / "master-speaking-implementation-pacing.md").read_text(encoding="utf-8"))),
-                scenario["duration"])
-    c.check("40 lessons + 8 Studios stated consistently",
-            all(flat("40 lessons and eight Studios") in flat(text) or
-                flat("40 lessons + 8 Studios") in flat(text)
-                for text in (s_text, t_text,
-                             (ROOT / "docs" / "master-speaking-implementation-pacing.md").read_text(encoding="utf-8"))),
-            "48 contact sessions")
+    c.check("Exactly one confirmed delivery model",
+            len(FQ.IMPLEMENTATION["scenarios"]) == 1 and DM.validate_delivery_model())
+    scenario = FQ.IMPLEMENTATION["scenarios"][0]
+    pacing_doc = (ROOT / "docs" / "master-speaking-implementation-pacing.md").read_text(encoding="utf-8")
+    c.check(f"Confirmed delivery model {scenario['name']} in both books and guide",
+            all(flat(scenario["name"]) in flat(text) for text in
+                (s_text, t_text, pacing_doc)),
+            scenario["duration"])
+    c.check("Exact 48 x 70-minute / 56-hour calculation in both books and guide",
+            all(flat("48 sessions x 70 minutes = 3,360 minutes = 56 instructional hours") in flat(text)
+                for text in (s_text, t_text, pacing_doc)),
+            "3,360 minutes / 56.0 hours")
+    c.check("40 core lessons + 8 integrated Studios stated consistently",
+            all(flat("40 core lessons + 8 assessed speaking studios") in flat(text) or
+                flat("40 core lessons + 8 speaking studios") in flat(text)
+                for text in (s_text, t_text, pacing_doc)),
+            "48 taught sessions")
+    c.check("Source model has 48 sessions, 70 minutes and 56 hours",
+            DM.SESSION_COUNT == 48 and DM.SESSION_MINUTES == 70 and
+            DM.TOTAL_MINUTES == 3360 and DM.TOTAL_HOURS == 56.0)
+    c.check("All 48 numbered session plans appear in the Teacher Book",
+            all(flat(f"Session {i} — Unit {((i - 1) // 6) + 1}") in flat(t_text)
+                for i in range(1, 49)),
+            "Sessions 1–48")
+    c.check("All 48 plans carry explicit stage talk minutes and evidence",
+            t_text.count("Talk min") >= 48 and
+            t_text.count("Talk evidence by stage") >= 48 and
+            t_text.count("Active student speaking time") >= 48,
+            "8 stages per plan, >=42 min talk per session")
 
     grammar_doc = (ROOT / "docs" / "master-speaking-grammar-integration-map.md").read_text(encoding="utf-8")
     grammar_rows = FQ.grammar_map_rows()
@@ -282,6 +309,12 @@ def main():
             len(FQ.stt_rows()) == 6 and
             all(r["percent"] >= 60 for r in FQ.stt_rows()),
             ", ".join(f"{r['session']}: {r['percent']}%" for r in FQ.stt_rows()))
+    c.check("All 48 individual session plans meet >=60% planned student talking time",
+            len(DM.session_plans()) == 48 and
+            all(p["talk_percent"] >= 60.0 and
+                p["verified_student_talk_minutes"] >= 42 for p in DM.session_plans()),
+            f"range {min(p['verified_student_talk_minutes'] for p in DM.session_plans())}–"
+            f"{max(p['verified_student_talk_minutes'] for p in DM.session_plans())} min")
     for marker in ("Learning objective", "Time allocation", "Required materials",
                    "Preparation", "Pair/group organization",
                    "Suggested teacher language", "Expected measurable output",

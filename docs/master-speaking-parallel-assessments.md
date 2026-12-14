@@ -6,17 +6,21 @@ Forms A and B are parallel progress-comparison tasks. They use different fiction
 
 **Administration conditions:** 2 minutes of keyword preparation (no script); 60-second individual response; one unscripted examiner follow-up; one clarification question from the learner; up to 30 seconds for the examiner interaction; same recording/observation conditions; all six criteria scored 1–4.
 
-## A — Baseline — Before Unit 1
+## A — Baseline — Session 1, integrated into the 70-minute lesson (placement occurs before Session 1)
 
 - **Prompt:** A learning center has one free hour each week. Recommend one way to use it so that a mixed-level speaking class can help every learner practice. Give a reason, one concrete or fictional example, one alternative you considered, and one question you would ask the learners before deciding.
 - **Examiner follow-up:** What would you change if half the class could not attend?
 - **Required moves:** Recommendation, reason, example, alternative, decision, one clarification question, one spontaneous response.
 
-## B — Final — After Unit 8, before the capstone or in a separate comparison slot
+## B — Final — Session 47, inside the 70-minute lesson and before the Session 48 capstone
 
 - **Prompt:** A community library has one free hour each week. Recommend one way to use it so that a mixed-level conversation group can help every member speak. Give a reason, one concrete or fictional example, one alternative you considered, and one question you would ask the members before deciding.
 - **Examiner follow-up:** What would you change if half the group could not attend?
 - **Required moves:** Recommendation, reason, example, alternative, decision, one clarification question, one spontaneous response.
+
+## Fit with the confirmed 48-session calendar
+
+Placement is before Session 1 and is not a taught session. Form A is integrated into Session 1; moderation and unit Studios are inside Sessions 6, 12, 18, 24, 30, 36, 42 and 48; Form B is integrated into Session 47; the Unit 8 capstone and completed progress record are in Session 48. No assessment event adds a session or hour.
 
 ## Equivalence map
 
@@ -30,7 +34,7 @@ Forms A and B are parallel progress-comparison tasks. They use different fiction
 | Criteria | Six criteria, 1–4 each, /24 | Six criteria, 1–4 each, /24 | Matched |
 | Content | Fictional; no private disclosure | Fictional; no private disclosure | Matched |
 
-The Unit 8 capstone remains a richer 90-second argument with two unscripted questions. It uses the same six criteria but is not the parallel Form B progress comparison; do not compare its raw total directly with Form A.
+The Unit 8 capstone is the Session 48 assessed Speaking Studio: a richer 90-second argument with two unscripted questions. It uses the same six criteria but is not the parallel Form B progress comparison; do not compare its raw total directly with Form A.
 
 ## Observable boundary evidence
 

@@ -1,148 +1,151 @@
-# Master Speaking — final implementation and quality-assurance report
+# Master Speaking — final delivery alignment and quality-assurance report
 
 **Audit date:** 14 December 2026 · **Branch:** `arena/ebddfb28-master-speaking` (branched from `main` `1c161c0`) · **PR:** #10, open draft · **Status:** reproducible proof editions, **not a final publication release** · **Merge / publication authorisation:** not given and not performed.
 
-This report supersedes the historical implementation report attached to the earlier `95ca984...` delivery. It describes the final-QA refresh requested after GitHub Actions run `49210309171` failed, the source and generated-output changes made on this branch, the complete local verification, the final CI result, the rendered visual proof, and the human gates that remain open. It does **not** convert a passing build into a claim of pedagogical effectiveness, copyright clearance, CEFR certification, assessment validity, or print approval.
+This report covers the **Final Delivery Alignment** requested after the historical final-QA refresh. It supersedes the earlier implementation narrative as the current delivery description. The historical final-QA completion remains a separate earlier stage: code commit `45d54fc290ecb76c71ac468803c900a5bd215962` and docs-only head `bd464c420ac85f5b61882ac4a91077c96711c5e0`. The new work starts from that head and reconciles the course to the institutional model confirmed by the course leader.
+
+A passing build is not a claim of pedagogical effectiveness, copyright clearance, CEFR certification, assessment validity, learning gains, all-page print approval or unrestricted real-student-pilot readiness.
 
 ---
 
-## 1. CI defect diagnosed and fixed
+## 1. Confirmed institutional delivery model
 
-The earlier run [49210309171](https://github.com/alfrotan-glitch/Master-Speaking/actions/runs/49210309171) failed at step 12 with `MASTER_VALIDATION: 162 passed, 1 failed, 163 checks` and `FAIL: Teacher PDF contains course and lesson-plan sections`. The signed Azure job log showed that LibreOffice wrapped the Teacher PDF heading `LESSON PLANS AND TEACHING PROCEDURE` after `TEACHING`, so a literal contiguous-string PDF check failed even though the section was present. Local PyMuPDF fallback pagination did not wrap that phrase, which is why local validation passed.
-
-The fix is renderer-independent, not a suppressed check:
-
-- `tools/pdf_text_checks.py` normalizes extracted PDF whitespace and soft line-end hyphenation before heading comparison.
-- `tools/validate_master_improvements.py` and `tools/build_master_teacher_publication.py` use `contains_all_headings()` for PDF text.
-- `tools/test_pdf_heading_normalisation.py` reproduces the wrapped-heading defect and proves a genuinely missing heading still fails (4 assertions).
-- The regression test runs in CI immediately before the main validator.
-- Full diagnosis: `docs/master-speaking-ci-failure-diagnosis.md`.
-
-**Final CI verification:** [run 49224493911](https://github.com/alfrotan-glitch/Master-Speaking/actions/runs/49224493911) passed on commit `45d54fc...`; exact job, validator and artifact evidence is recorded in section 5 and in PR #10 checks.
-
----
-
-## 2. Final-QA curriculum and source changes
-
-### 2.1 Course architecture, pacing and student talking time
-
-- The adopted structure is **48 contact sessions = 40 lessons + 8 assessed Studios**: five 60-minute lessons plus one separate 60-minute assessed Studio per unit. The earlier 40-session-only pacing claim and its older 12–16-week estimate at three weekly sessions were retired.
-- `curriculum_framework.py` now contains five 60-minute lesson blueprints, a separate ten-stage Studio blueprint, explicit lesson grouping, and three named planning scenarios: Standard A (3×/week, 16 weeks), Intensive B (4×/week, 12 weeks), Supported A+ (2×/week, 24 weeks). All are labelled assumptions because no institutional timetable exists in the repository.
-- `final_curriculum.py` audits six session types conservatively; all reach at least 60% planned student talk (69.8–77.8%). The report states that a green build does not prove observed classroom talk.
-- `render_curriculum.py` renders **48 session plans** in the Teacher's Book, with grouping, objective, timing, materials, preparation, pair/group organization, suggested teacher language, expected output, difficulties, corrections, differentiation, assessment and homework.
-
-### 2.2 Parallel assessment and score interpretation
-
-- Baseline Form A and final Form B use different prompts but matched administration: 2-minute keyword preparation, 60-second response, one unscripted follow-up, one learner question, six criteria and `/24`.
-- Boundary evidence, scoring instructions, moderation, borderline procedure, fair-progress guidance and a progress-record template were added to both books and `docs/master-speaking-parallel-assessments.md`.
-- Form B is administered before the separate Unit 8 capstone; raw totals from differently structured tasks must not be presented as gain scores.
-- Both books state that `/24` is an internal criterion-referenced record, **not** an official CEFR level, TOEFL score, certification or proven reliable measure. No statistical equivalence is claimed without validation data.
-
-### 2.3 Research claims, fictional material and cultural review
-
-- `final_curriculum.py` records **13 claim decisions** against **5 accessible source records**: Killingsworth et al. 2023, Diener et al. 2006, Mauss et al. 2011, Aknin et al. 2013, Van Boven & Gilovich 2003. Each source has a DOI, accessible record, supported statement and explicit limitation.
-- Overuniversal money/happiness, hedonic-treadmill, experience-purchase and charity claims were qualified or retired. Unnamed `According to research` / `Studies have shown` / `Experts believe` frames were replaced with source-naming frames.
-- The 80%, 90% and 2050 inputs are explicitly labelled fictional. Farid, Mina, Omid, Zahra, Laila, Haroon, the 30,000-afghani grant, the microphone order and the scholarship panel are labelled invented teaching cases. No Afghan cultural or economic claim is inferred.
-- An eight-unit cultural review replaces forced private disclosure with fictional/third-person alternatives and flags local human review. No invented claim about Afghan culture is made.
-- Full audit: `docs/master-speaking-claims-verification.md` and `docs/master-speaking-cultural-suitability-review.md`.
-
-### 2.4 Eight offline listening routes
-
-- `offline_listening.py` now contains **8 original teacher-read passages**, one per unit. Unit 1 gained `A conversation that felt heard` with five short-answer items and a talk prompt; Units 2–8 retain their original passages.
-- `tools/build_master_publication.py` deletes all eight legacy `Before Listening` video-dependent blocks and inserts a two-reading original passage task, prediction, strategy, short-answer questions, after-listening transfer and a Teacher's Book key note. The eight third-party video stills inside those blocks were intentionally retired with their unverified questions.
-- `tools/build_master_teacher.py` prints `LISTENING DELIVERY AND ANSWER GUIDANCE`: eight offline routes, the two-reading procedure, Unit 1 full script/key, a key-location index, Units 2–8 optional publisher pages with printed addresses and `NOT VERIFIED` status, and the no-internet fallback.
-- External TED/TED-Ed pages are **Optional / Unverified / Not assessed**. No playback, regional availability, caption accuracy, transcript licensing, question alignment or reuse permission is claimed. No Afghanistan availability claim is made in either direction.
-- Full inventory and complete scripts/keys: `docs/master-speaking-listening-inventory.md` and `docs/master-speaking-listening-audit.md`.
-
-### 2.5 Grammar, activity guidance and editorial pass
-
-- All 16 Grammar for Special Speaking lessons are mapped once to a Master Speaking unit with communicative function, timing, practical task and **non-blocking** status. No grammar lesson is a prerequisite or gate.
-- Eleven recurring Student Book activity families have teacher guidance, answer policy, grouping, timing and differentiation in the Teacher's Book.
-- `final_editorial_pass.py` applies exact, style and whitespace corrections at the Word `w:t` node level, preserving runs/styles. It normalizes US spelling, `role-play`, whitespace and qualified wording; it does not claim a senior human line edit.
-- `FQ.VALIDATION_BANNED_PHRASES` and style regexes are checked in both DOCX, PDF, EPUB and HTML editions and in current reports. Historical source-evidence files that quote the original manuscript verbatim are explicitly labelled as audit evidence, not current course text.
-- Front matter and post-listening discussion prompts that assumed a required video were rewritten to name the original passage route and describe videos as optional.
-
----
-
-## 3. Generated outputs and rendered visual proof
-
-Local PDFs use the PyMuPDF Story fallback because this sandbox has no system LibreOffice, Soffice or Pandoc. CI uses LibreOffice; page counts therefore differ. Exact local metrics are in `docs/master-speaking-accessibility-publication-qa.md`.
-
-| Edition | Verified local generated-output facts |
+| Item | Confirmed value |
 |---|---|
-| Student DOCX | 3,656 paragraphs, 105 tables, 4 A4 sections, 4 live PAGE fields, 0 hard `Page N` references, 2 inline shapes, 21 curated PDF/EPUB topics, 8 unit frameworks, 8 workshops, 8 fluency blocks, 8 assessed performances, 6 rubric criteria |
-| Student PDF | 153 searchable A4 pages, 21 curated bookmarks, 16 retained source images, 0 blank pages, 0 clipped text blocks, 0 significant text-overlap pairs, printed publisher addresses, live page-number footer |
-| Student EPUB | 65 XHTML documents, 16 images with `alt`, `dc:language=en` plus `lang`/`xml:lang`, 23 navigation links, 104 internal resources checked with 0 broken, official EPUBCheck clean |
-| Student HTML | `lang="en"`, 793 headings, 105 tables, 0 images missing `alt`, 7 optional publisher links plus printed addresses, no localhost/127.0.0.1 calls |
-| Teacher DOCX | 2,182 paragraphs, 93 tables, 1 A4 section, 120 headings, 48 session plans, 8 unit guides, 8 offline scripts/keys, parallel forms, moderation, cultural review and activity guidance, live PAGE field |
-| Teacher PDF | 121 searchable A4 pages, 36 curated bookmarks, 0 blank pages, 0 clipped blocks, 0 significant overlap pairs, printed publisher addresses |
-| Teacher EPUB/HTML | 37 XHTML documents / 37 navigation links, declared language, 288 HTML headings, 93 tables, no missing image alt, official EPUBCheck clean |
+| Duration | **2 instructional months** |
+| Weekly schedule | **6 sessions per week** |
+| Teaching weeks | **8 weeks** |
+| Sessions | **exactly 48** |
+| Session length | **exactly 70 minutes** |
+| Total | **3,360 minutes = 56 instructional hours** |
+| Structure | **40 core lessons + 8 assessed Speaking Studios = 48 taught sessions** |
+| Month 1 | Weeks 1–4 / Units 1–4 / Sessions 1–24 |
+| Month 2 | Weeks 5–8 / Units 5–8 / Sessions 25–48 |
+| Weekly pattern | Days 1–5 core lessons; Day 6 integrated assessed Speaking Studio |
+| Placement | Before Session 1; not a taught session and not part of the 56 hours |
+| Grammar | Separate complementary course; adds no sessions and replaces no speaking lesson |
 
-**Visual inspection performed:** two 12-page contact sheets were generated from the rebuilt PDFs and inspected: `proof/visual-preview/master-student-final-qa-contact-sheet.jpg` (pages 1, 15, 29, 42, 56, 70, 84, 98, 112, 125, 139, 153) and `proof/visual-preview/master-teacher-final-qa-contact-sheet.jpg` (pages 1, 12, 23, 34, 45, 56, 66, 77, 88, 99, 110, 121). The sampled pages show front matter, unit roadmaps, vocabulary tables, a full-page illustration, pronunciation clinics, offline listening sections, lesson/Studio plans, assessment rubric, source/claims tables and final QA appendices. Headings, table boundaries, footers and final-page content are legible; no sampled page is blank or clipped. Automated bounding-box checks found zero clipped blocks and zero blank pages across all 274 local PDF pages.
-
-**Visual inspection not performed:** every page at print resolution, LibreOffice-Writer pagination parity, bleed/crop marks, binding margin, paper/ink contrast, embedded-font licensing, and device-level EPUB rendering. These remain human/print-vendor gates.
-
-The source has 25 media files: 24 convertible illustrations plus one unsupported WDP/HD Photo file. Eight third-party video stills were intentionally removed with their retired blocks; all **16 remaining source illustrations** are preserved. `pypandoc-binary==1.15` / Pandoc 3.6.1 remains pinned because Pandoc 3.9 dropped two images in earlier testing.
+Earlier alternative pacing assumptions and shorter plans are retired and are not operative delivery guidance. The eight Studios are integrated into the 48-session sequence, not added on top. The full 48-row calendar is printed in both books and in `docs/master-speaking-implementation-pacing.md`.
 
 ---
 
-## 4. Complete local verification
+## 2. Final Delivery Alignment changes
 
-`tools/generate_automated_test_results.py` rebuilt both books and ran **18 commands, all exit 0**. Exact output is in `docs/master-speaking-automated-test-results.md`.
+### 2.1 Single source of truth and exact calendar
+
+- New `build_master/delivery_model.py` defines the confirmed constants, the exact 48-session sequence, the two-month / six-day calendar, eight required timing categories, explicit per-stage learner-talk minutes, assessment events and a strict `validate_delivery_model()` gate.
+- `build_master/curriculum_framework.py` rebuilds the five core-lesson blueprints and the assessed Studio blueprint into eight timed 70-minute stages. Each stage is a five-field record: category, planned minutes, teacher language, expected output and active learner-talk minutes.
+- `build_master/final_curriculum.py` now describes one confirmed model, an integrated assessment schedule, separate Grammar status, updated activity timings and a conservative talking-time audit based on summed stage allocations.
+- `build_master/speaking_enrichment.py`, `build_master/render_curriculum.py`, `tools/build_master_teacher.py` and `build_master/export_curriculum_docs.py` were reconciled to the same model. Generated documentation now includes the complete 48-session calendar, timing templates, assessment schedule and per-session talk audit.
+
+### 2.2 Complete usable 70-minute plans for all 48 sessions
+
+- The Teacher's Book now renders **48 unit-specific session plans**, not six generic templates repeated as metadata.
+- Every plan states its session number, month/week/day, unit, session focus, learning objective, exact 70-minute time allocation, active student speaking time, required materials, preparation, pair/group organization, unit-specific example, assessment event, expected measurable output, difficulties, correction, differentiation, assessment guidance and homework.
+- Every plan has eight timed stages: warm-up/retrieval, listening or model input, vocabulary/useful expressions, guided speaking practice, pair/group interaction, main speaking performance, feedback/correction, and exit task/homework.
+- Each stage row gives planned minutes, conservative active learner-talk minutes, suggested teacher language and expected student output. A separate talk-evidence line gives the observable learner-talk basis for all eight stages.
+- Every plan totals 70 minutes and at least 42 minutes (60%) of learner talk. The six conservative templates range from 44 to 47 minutes (62.9–67.1%). The 48-session verification table sums the actual stage allocations for every session.
+- The two-month calendar has no duplicated, missing or unexplained session numbers: Sessions 1–24 are Month 1 / Weeks 1–4 / Units 1–4; Sessions 25–48 are Month 2 / Weeks 5–8 / Units 5–8.
+
+### 2.3 Assessment fit and Grammar separation
+
+- Placement is before Session 1 and is not counted. Baseline Form A is inside Session 1; Unit Studios and progress records are in Sessions 6, 12, 18, 24, 30, 36, 42 and 48; mid-course moderation is inside Session 24; final Form B is inside Session 47; the Unit 8 capstone and completed progress record are inside Session 48.
+- Form A and Form B retain matched administration conditions: 2-minute keyword preparation, 60-second response, one unscripted examiner follow-up, one learner clarification question, the same six criteria and `/24`. The capstone remains a richer 90-second argument and is not compared directly with Form A as a raw gain score.
+- Grammar for Special Speaking remains a separate complementary course. Its 16 lessons are optional non-blocking references; no grammar lesson becomes a Master Speaking session, prerequisite or replacement for speaking practice.
+- The Student Book, Teacher's Book, `docs/master-speaking-assessment-rubric.md`, `docs/master-speaking-parallel-assessments.md`, `docs/master-speaking-grammar-integration-map.md`, `docs/master-speaking-implementation-pacing.md` and `docs/master-speaking-learning-outcomes.md` state the same schedule and limits.
+
+### 2.4 Documentation, tests, workflow and PR evidence
+
+- Generated curriculum documents were rebuilt from the shared source: learning outcomes, assessment rubric, parallel assessments, grammar map, listening inventory/audit, claims verification, implementation pacing, cultural review, student talking-time audit and pronunciation/fluency map.
+- `tools/validate_delivery_model.py` is a new gate. It verifies the exact 48/70/3360/56-hour model, the 40+8 split, the two-month calendar, all 48 complete plans, explicit per-stage talk minutes, assessment events, Grammar separation, generated documentation and both books in DOCX/PDF/EPUB/HTML.
+- `tools/validate_master_improvements.py`, `tools/validate_final_qa.py`, `tools/generate_automated_test_results.py` and `.github/workflows/master-speaking.yml` were updated to include the confirmed model and the new validator. `README.md` and the historical improvement audit were updated with a clear supersession note.
+- The new report `docs/master-speaking-delivery-model-validation.md`, the final-QA results, automated validation, automated test results and this implementation report are generated/updated as part of the final suite.
+
+---
+
+## 3. Historical final-QA baseline preserved
+
+The earlier final-QA refresh remains the baseline for content and publication QA:
+
+- Eight original teacher-read offline listening passages with matched answer keys replaced eight video-dependent question blocks. Seven external TED/TED-Ed pages remain optional/unverified/not assessed.
+- Research, fictional and cultural claims were qualified; parallel Forms A/B, boundary evidence, moderation, borderline procedures and progress records were added.
+- A renderer-independent PDF heading fix resolved the LibreOffice wrapped-heading CI defect; `tools/test_pdf_heading_normalisation.py` still regression-tests it.
+- The six-criterion /24 rubric, eight-unit cultural/no-disclosure review, 16 non-blocking Grammar links, editorial pass, EPUB metadata, printed addresses, live page fields and representative visual contact sheets remain in place.
+- Historical CI run `49224493911` passed on the earlier code commit and `49225406540` passed on the earlier docs-only head. Those results are historical evidence, not evidence for the current delivery-alignment commit.
+
+---
+
+## 4. Generated outputs and rendered visual proof
+
+Local PDFs use the PyMuPDF Story fallback because this sandbox has no system LibreOffice, Soffice or Pandoc. CI uses LibreOffice; page counts therefore differ. Exact current metrics are recorded in `docs/master-speaking-accessibility-publication-qa.md` and in the generated validation reports.
+
+Both Student and Teacher DOCX/PDF/EPUB/HTML proofs were rebuilt from the authoritative sources after the delivery-model changes. The Student Book front matter now contains the two-month calendar, eight-stage timing templates and assessment schedule; the Teacher's Book front matter and final-QA appendices contain the same model, all 48 session plans, a 48-session active-talk verification table and the assessment schedule.
+
+| Edition | Current local generated-output facts |
+|---|---|
+| Student DOCX / PDF | 3,639 paragraphs, 110 tables, 4 A4 sections, 4 live PAGE fields, 0 hard page references; 159 searchable A4 pages, 21 bookmarks, 16 embedded images, 0 blank pages, 0 clipped blocks |
+| Student EPUB / HTML | 69 XHTML documents, 16 images with `alt`, `dc:language=en` plus `lang`/`xml:lang`, 23 navigation links; HTML `lang="en"`, 789 headings, 110 tables, 0 images missing `alt` |
+| Teacher DOCX / PDF | 2,482 paragraphs, 102 tables, 1 A4 section, 120 headings, 48 session plans; 152 searchable A4 pages, 36 bookmarks, 0 blank pages, 0 clipped blocks |
+| Teacher EPUB / HTML | 44 XHTML documents, 37 navigation links, declared language, 295 HTML headings, 102 tables, 0 images missing `alt` |
+
+**Visual inspection performed:** two regenerated 12-page contact sheets were inspected: `proof/visual-preview/master-student-final-qa-contact-sheet.jpg` (pages 1, 15, 30, 44, 58, 73, 87, 102, 116, 130, 145, 159) and `proof/visual-preview/master-teacher-final-qa-contact-sheet.jpg` (pages 1, 15, 28, 42, 56, 70, 83, 97, 111, 125, 138, 152). The sampled pages show the new course front matter, two-month calendar, timing templates, unit roadmaps, vocabulary and pronunciation pages, offline listening material, complete numbered 70-minute session plans with talk-minute columns, assessment rubric, final QA appendices and final teacher record. Headings, table boundaries, footers and final-page content are legible; no sampled page is blank or clipped. Automated bounding-box checks found 0 clipped blocks and 0 blank pages across all 311 local PDF pages.
+
+**Visual inspection not performed:** every page at print resolution, LibreOffice-Writer pagination parity, bleed/crop marks, binding margin, paper/ink contrast, embedded-font licensing and device-level EPUB rendering. These remain human/print-vendor gates.
+
+---
+
+## 5. Complete local verification
+
+`tools/generate_automated_test_results.py` rebuilt both books and ran the full local suite: **19 passed, 0 failed, 19 commands**. Exact command-by-command output is in `docs/master-speaking-automated-test-results.md`.
 
 | Gate | Result |
 |---|---|
-| Final curriculum / framework / enrichment / render validators | `FINAL CURRICULUM OK: 8 offline listening routes, 13 claims, 5 sources, 16 grammar links, 6 talking-time audited session types`; `CURRICULUM FRAMEWORK OK: 8 units, 5 lesson blueprints + 1 Studio blueprint, 12 speaking functions, 9 course outcomes`; `SPEAKING ENRICHMENT OK`; `RENDER DATA OK` |
+| Final curriculum / framework / enrichment / render validators | `FINAL CURRICULUM OK: ... 48 x 70-minute sessions = 56 hours`; `CURRICULUM FRAMEWORK OK: ... 8 x 70-minute stages`; `SPEAKING ENRICHMENT OK`; `RENDER DATA OK: 48 x 70-minute session plans, 56 hours` |
+| New 48 x 70-minute / 56-hour delivery validator | `DELIVERY_MODEL_VALIDATION: 46 passed, 0 failed, 46 checks` |
 | Student + Teacher rebuild | Exit 0; DOCX/PDF/EPUB/HTML regenerated; editorial residuals 0 in both books |
-| Rendered visual/accessibility QA | `VISUAL_ACCESSIBILITY_QA: PASS student_pages 153 teacher_pages 121` |
-| Editorial QA report | `cross_format_residuals 0`; 4,563 Student and 4,955 Teacher nonempty text blocks reviewed; no human-editor claim |
+| Rendered visual/accessibility QA | `VISUAL_ACCESSIBILITY_QA: PASS student_pages 159 teacher_pages 152`; 0 blank/clipped blocks |
+| Editorial QA report | `cross_format_residuals 0`; 5,124 Student and 6,655 Teacher nonempty text blocks reviewed; no human-editor claim |
 | LibreOffice heading regression | `PDF_HEADING_NORMALISATION_TESTS: PASS (4 assertions)` |
-| Master improvement validator | `MASTER_VALIDATION: 187 passed, 0 failed, 187 checks` |
-| Twenty-lens audit | `PASS=4, BLOCKERS=0, REVIEW=16, MACHINE_FAILURES=0`; 104 internal EPUB resources checked, 0 broken, 8 external URLs |
-| Final cross-format QA validator | `FINAL_QA_VALIDATION: 74 passed, 0 failed, 74 checks` |
-| Official W3C EPUBCheck 5.4.0 | `EPUBCHECK_RESULT: PASS`; all four Master and Grammar EPUBs: `No errors or warnings detected`, `0 fatals / 0 errors / 0 warnings / 0 infos` |
+| Master improvement validator | `MASTER_VALIDATION: 204 passed, 0 failed, 204 checks` |
+| Twenty-lens audit | `PASS=4, BLOCKERS=0, REVIEW=16, MACHINE_FAILURES=0`; 108 internal EPUB resources checked, 0 broken, 8 external URLs |
+| Final cross-format QA validator | `FINAL_QA_VALIDATION: 85 passed, 0 failed, 85 checks` |
+| Official W3C EPUBCheck 5.4.0 | `EPUBCHECK_RESULT: PASS`; all four Master and Grammar EPUBs clean |
 | Grammar for Special Speaking QA | `RESULT: ALL QA GATES PASS` |
 | Cross-format publication validator | `RESULT: all available structural and cross-format checks passed` |
 | Byte-compilation / YAML / whitespace | `compileall`, workflow YAML parse and `git diff --check` all exit 0 |
 
-The 16 `REVIEW` results in the twenty-lens audit are explicit human expert-review gates, not machine failures. Development-time failures were fixed: the CI wrapped-heading defect, the old retention heuristic misclassifying intentionally retired listening blocks, 40→48 session-plan checks, 24→16 retained-image checks, obsolete status vocabulary, and generated reports reintroducing retired wording as audit evidence.
+The 16 `REVIEW` results in the twenty-lens audit are explicit human expert-review gates, not machine failures. The local suite is an authored structural and cross-format check. It does not prove classroom talk time, assessment reliability, editorial quality, cultural clearance, rights clearance, device accessibility or print readiness.
 
 ---
 
-## 5. Final GitHub Actions result
+## 6. Final GitHub Actions and PR evidence
 
-The full workflow `Build Master Speaking proof editions` was rerun on the pushed code commit `45d54fc290ecb76c71ac468803c900a5bd215962`: [run 49224493911](https://github.com/alfrotan-glitch/Master-Speaking/actions/runs/49224493911), job `master-proof` / `151433523190`, conclusion **success**, duration **2m44s**, started `2026-12-14T06:07:00Z`, completed `2026-12-14T06:09:44Z`. PR check `master-proof` is **pass**. All 20 substantive steps succeeded; the editorial-branch auto-commit step was correctly skipped on this branch.
+**Status:** final CI verification is recorded below after the final branch push. PR #10 remains an open draft; `main` is unchanged; no merge, release, sale or public distribution has been performed.
 
-CI LibreOffice metrics differ from the local fallback as expected: Student PDF **171 A4 pages / 21 bookmarks / 16 EPUB images / 43,497 extracted words**; Teacher PDF **150 A4 pages / 36 bookmarks**; `VISUAL_ACCESSIBILITY_QA: PASS student_pages 171 teacher_pages 150`. CI step results include `20-LENS AUDIT: PASS=4, BLOCKERS=0, REVIEW=16, MACHINE_FAILURES=0`, `PDF_HEADING_NORMALISATION_TESTS: PASS (4 assertions)`, `MASTER_VALIDATION: 187 passed, 0 failed, 187 checks`, `FINAL_QA_VALIDATION: 74 passed, 0 failed, 74 checks`, `RESULT: ALL QA GATES PASS` for the Grammar QA, and `EPUBCHECK_RESULT: PASS` with `No errors or warnings detected` for all four EPUBs.
-
-The workflow installed `build_spec/requirements.txt` and `tools/requirements-qa.txt`, built both books, ran the 20-lens audit, visual/accessibility QA, editorial report, heading regression, master validation, final-QA validator, Grammar rebuild/QA and official EPUBCheck, then uploaded `master-speaking-publication-proofs` (artifact ID `16721909133`, 38 files, 20,868,087 bytes, SHA256 `7efeef1b7b152a4f07a7349505f9e1af8f1e0240dcadd322d3efface69499bbd`, `expired=false`). Artifact metadata was inspected through the GitHub API and the upload log; a direct ZIP download from the signed Azure blob was blocked by an `SSL_ERROR_SYSCALL`/EOF in this sandbox, so the artifact contents were not re-downloaded here. The only workflow annotation is an unrelated Node.js 20 deprecation warning for pinned actions.
-
-This section and `docs/master-speaking-ci-failure-diagnosis.md` were updated in a subsequent **documentation-only** commit that records the successful run; no source, generated book, validator or workflow behavior changed after run `49224493911`. The workflow also runs on that final branch head and its result is visible in PR #10 checks. Auto-commit is disabled on this branch; `main` is not modified.
+CI evidence for the current delivery-alignment work will be added here with the final run ID, conclusion, job ID and validator outputs. The PR body is refreshed with the same final commit, test results and remaining human gates.
 
 ---
 
-## 6. Files changed and preserved
+## 7. Files changed and preserved
 
-New source/QA modules include `build_master/final_curriculum.py`, `build_master/final_editorial_pass.py`, `tools/pdf_text_checks.py`, `tools/test_pdf_heading_normalisation.py`, `tools/validate_final_qa.py`, `tools/render_visual_qa.py`, `tools/generate_editorial_report.py` and `tools/generate_automated_test_results.py`. Eleven curriculum/final-QA documents were generated from the shared source, plus editorial, accessibility, automated-test, final-QA, CI-diagnosis, publication, teacher-publication, EPUBCheck and 20-lens reports. Both Student and Teacher DOCX/PDF/EPUB/HTML proofs and four visual contact sheets were regenerated.
+Current alignment touches the delivery-model source, curriculum framework, final curriculum, speaking enrichment, renderer, Teacher's Book builder, documentation exporter, validators, automated suite, workflow, README, generated curriculum documents, generated validation/test reports and both Student/Teacher DOCX/PDF/EPUB/HTML proofs.
 
-The root `Master Speaking.docx`, `archive/`, the separate Grammar Student/Teacher root DOCX files and `dist/` outputs remain unchanged in this change set. Historical source-evidence documents (`docs/master-speaking-content-evidence.md`, `docs/listening-lesson-review.md`, `docs/master-unit-anchor-map.md`, `docs/master-speaking-listening-rights-register.md`) are retained with prominent historical-evidence notes; they quote the original manuscript and are not current course text.
+The root `Master Speaking.docx`, `archive/`, the separate Grammar Student/Teacher root DOCX files and `dist/` outputs remain unchanged in this change set. Historical source-evidence documents are retained with prominent historical-evidence notes; they quote the original manuscript and are not current course text. The separate Grammar course keeps its own 16-lesson structure and is not converted into Master Speaking sessions.
 
 ---
 
-## 7. Resources and claims still unverified
+## 8. Resources, claims and human review still unverified
 
 The sandbox permits outbound access to `github.com`, `codeload.github.com`, `api.github.com`, `registry.npmjs.org`, `pypi.org` and `files.pythonhosted.org` only. A live request to `www.ted.com` failed with `SSL_ERROR_SYSCALL`. Therefore **no external playback, regional availability in Afghanistan, caption accuracy, transcript availability, transcript licensing, question-to-video alignment, or reuse permission was verified**. Linking to a public page is not permission to reproduce audio, video, stills or a proprietary transcript.
 
 - Seven TED/TED-Ed publisher pages remain optional/unverified/not assessed; all video-dependent questions were retired.
 - Third-party image rights, brand-name usage and embedded-font licensing remain unverified.
-- The eight original offline passages and keys are verified **as repository text only**; classroom audibility, timing and question quality need human trial.
+- The eight original offline passages and keys are verified as repository text only; classroom audibility, timing and question quality need human trial.
 - Source records were checked through accessible publisher, PubMed, ERIC or institutional pages. This is a qualified teaching inventory, not a systematic review or senior subject-editor signoff. Van Boven & Gilovich 2003 remains search-snippet-level.
 - No external CEFR certificate, TOEFL score prediction, external level validation, statistical parallel-form equivalence, rater-reliability coefficient or learner outcome claim is made.
 - No full all-page print proof, physical print proof, screen-reader/device test, senior line edit or real learner pilot has been completed.
 
----
-
-## 8. Human review required before release or a real-student pilot
+### Human gates before release or a real-student pilot
 
 1. **Senior ELT editor / curriculum reviewer:** full manuscript line edit, natural collocation, task sequencing, age/context appropriateness, workload and the 60% student-talk-time claim.
 2. **Afghan-context reviewer:** cultural safety of relationships, marriage, money and personal-experience prompts; confirm fictional alternatives and grouping for a specific institution.
@@ -151,12 +154,12 @@ The sandbox permits outbound access to `github.com`, `codeload.github.com`, `api
 5. **Rights and media reviewer:** open each optional link from the intended classroom network; confirm playback, captions, current content and written permissions before any reproduction; review all image, font and brand rights.
 6. **Accessibility reviewer:** real-device EPUB and screen-reader testing, alt-text meaning, table reading order, color contrast, keyboard navigation and focus order.
 7. **Production/print vendor:** inspect the final CI LibreOffice PDF on every page at print resolution; confirm bleed/binding/fonts, bookmarks and page-reference parity.
-8. **Course leader:** placement sample, pacing, safeguarding, offline fallback plan and a small supervised pilot with recorded feedback before wider use.
+8. **Course leader:** placement sample, six-day pacing, safeguarding, offline fallback plan and a small supervised pilot with recorded feedback before wider use.
 
 ---
 
 ## 9. Readiness decision
 
-**Not ready for an unrestricted real-student pilot or final publication.** The repository now contains a coherent 48-session speaking curriculum, eight fully offline assessed listening routes, qualified research claims, parallel baseline/final forms, a cultural/no-disclosure review, non-blocking Grammar links, reproducible editorial and cross-format QA, official EPUBCheck conformance, representative visual contact sheets, and a fixed CI heading check. These are proof-stage achievements.
+**Not ready for an unrestricted real-student pilot or final publication.** The repository now contains a coherent 48-session / 70-minute / 56-hour speaking curriculum, eight integrated assessed Studios, complete stage-timed Teacher's Book plans, explicit per-session learner-talk verification, a fitted assessment calendar, separate Grammar status, regenerated books/docs, automated gates and a reproducible workflow. These are proof-stage achievements.
 
 A **tightly supervised internal pilot using only the eight original offline passages** may be considered only after the human ELT, cultural, assessment, rights, accessibility and print gates above are closed. It must not be presented as a validated course, a certified CEFR level, a rights-cleared publication, or evidence of learning gains until that review and pilot are documented. No merge to `main`, release, sale, or public distribution has been authorised or performed.

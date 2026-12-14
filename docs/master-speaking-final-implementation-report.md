@@ -120,9 +120,13 @@ The 16 `REVIEW` results in the twenty-lens audit are explicit human expert-revie
 
 ## 6. Final GitHub Actions and PR evidence
 
-**Status:** final CI verification is recorded below after the final branch push. PR #10 remains an open draft; `main` is unchanged; no merge, release, sale or public distribution has been performed.
+The full workflow `Build Master Speaking proof editions` passed on the delivery-alignment implementation commit `7c16c9f4af29fe86ed6d110b8e347307ebdb793e`: [run 49280354714](https://github.com/alfrotan-glitch/Master-Speaking/actions/runs/49280354714), job `master-proof` / `151621271308`, conclusion **success**, duration **2m34s**, started `2026-12-14T11:55:04Z`, completed `2026-12-14T11:57:41Z`. All 21 substantive steps succeeded, including the new `Validate confirmed 48 x 70-minute / 56-hour delivery model` step; the editorial-branch auto-commit step was correctly skipped on this branch. PR check `master-proof` is **pass**.
 
-CI evidence for the current delivery-alignment work will be added here with the final run ID, conclusion, job ID and validator outputs. The PR body is refreshed with the same final commit, test results and remaining human gates.
+CI LibreOffice metrics differ from the local fallback as expected: Student PDF **180 A4 pages / 21 bookmarks / 16 EPUB images / 45,996 extracted words / 44,707 EPUB words**; Teacher PDF **211 A4 pages / 36 bookmarks / 35 EPUB navigation entries / 120 DOCX headings / 48 session plans**. CI step results include `DELIVERY_MODEL_VALIDATION: 46 passed, 0 failed, 46 checks`, `20-LENS AUDIT: PASS=4, BLOCKERS=0, REVIEW=16, MACHINE_FAILURES=0`, `VISUAL_ACCESSIBILITY_QA: PASS student_pages 180 teacher_pages 211`, `EDITORIAL_QA_REPORT ... student_blocks 5124 teacher_blocks 6655 cross_format_residuals 0`, `PDF_HEADING_NORMALISATION_TESTS: PASS (4 assertions)`, `MASTER_VALIDATION: 204 passed, 0 failed, 204 checks`, `FINAL_QA_VALIDATION: 85 passed, 0 failed, 85 checks`, `RESULT: ALL QA GATES PASS` for the separate Grammar QA, `RESULT: all available structural and cross-format checks passed`, and `EPUBCHECK_RESULT: PASS` with `No errors or warnings detected` for all four EPUBs.
+
+The workflow uploaded `master-speaking-publication-proofs` (artifact ID `16748409432`, 39 files, 21,200,698 bytes, SHA256 `85bdbf1be8f72e10018e3061211d1da2b72c52fb72cbd4e6dc48551a95f83810`, `expired=false`). Artifact metadata was inspected through the GitHub API and the CI upload log. The only workflow annotation is an unrelated Node.js 20 deprecation warning for pinned actions.
+
+This section was updated in a subsequent **documentation-only** commit that records the successful run; no source, generated book, validator or workflow behavior changed after run `49280354714`. The workflow also runs on that final branch head and its result is visible in PR #10 checks. PR #10 remains an open draft; `main` is unchanged; no merge, release, sale or public distribution has been performed. The PR body is refreshed with the same final commit, test results and remaining human gates.
 
 ---
 

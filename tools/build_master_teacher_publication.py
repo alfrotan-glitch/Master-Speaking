@@ -12,6 +12,7 @@ from lxml import etree
 import pymupdf
 from docx import Document
 import sys
+from publish_fallback import pandoc_command, libreoffice_available, render_pdf
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"build_master"))
@@ -32,9 +33,22 @@ def run(*args):
 
 
 
+COURSE_SECTIONS = (
+    "COURSE OVERVIEW, LEVEL AND PLACEMENT",
+    "COURSE AND UNIT LEARNING OUTCOMES",
+    "LESSON ARCHITECTURE AND TIMING",
+    "SPEAKING ASSESSMENT SYSTEM",
+    "PRONUNCIATION AND FLUENCY PROGRESSION",
+    "LISTENING RESOURCE INVENTORY",
+    "GRAMMAR INTEGRATION MAP",
+    "CULTURAL AND CONTEXTUAL GUIDANCE",
+)
+
+
 def top_heading(label):
     label=" ".join(label.upper().split())
     return (label.startswith("HOW TO TEACH WITH THIS BOOK")
+            or label in COURSE_SECTIONS
             or bool(re.match(r"^UNIT [1-8]\s*[|]",label))
             or label.startswith("LISTENING DELIVERY AND ANSWER GUIDANCE")
             or label.startswith("FINAL PERFORMANCE AND TEACHER RECORD"))
@@ -123,7 +137,16 @@ def validate():
     for marker in ["LISTENING DELIVERY AND ANSWER GUIDANCE",
                    "FINAL PERFORMANCE AND TEACHER RECORD",
                    "HOW TO TEACH WITH THIS BOOK",
-                   "A shared four-criterion speaking rubric"]:
+                   "One shared six-criterion speaking rubric",
+                   "COURSE OVERVIEW, LEVEL AND PLACEMENT",
+                   "COURSE AND UNIT LEARNING OUTCOMES",
+                   "LESSON ARCHITECTURE AND TIMING",
+                   "SPEAKING ASSESSMENT SYSTEM",
+                   "PRONUNCIATION AND FLUENCY PROGRESSION",
+                   "LISTENING RESOURCE INVENTORY",
+                   "GRAMMAR INTEGRATION MAP",
+                   "CULTURAL AND CONTEXTUAL GUIDANCE",
+                   "LESSON PLANS AND TEACHING PROCEDURE"]:
         if marker not in text:
             raise AssertionError(f"Missing teacher section {marker}")
     if not all(abs(s.page_width.inches-8.27)<.03 and
@@ -136,7 +159,11 @@ def validate():
     with pymupdf.open(PDF) as pdf:
         count=len(pdf)
         contents="\n".join(p.get_text() for p in pdf)
-        if count<10 or count>85:
+        # The improved Teacher's Book contains eight course sections and five
+        # full lesson plans per unit (40 plans). A4 page count is therefore
+        # higher than the earlier 30-page proof; the upper bound still detects
+        # runaway pagination or a broken renderer.
+        if count<20 or count>240:
             raise AssertionError(f"Unexpected teacher page count {count}")
         if not all(abs(p.rect.width-595.28)<3 and abs(p.rect.height-841.89)<3 for p in pdf):
             raise AssertionError("Teacher PDF pages must all be A4")
@@ -178,14 +205,21 @@ def validate():
 
 
 def main():
-    run("python","tools/build_master_teacher.py")
-    run("libreoffice","-env:UserInstallation=file:///tmp/libreoffice-master-teacher",
-        "--headless","--convert-to","pdf:writer_pdf_Export","--outdir",PROOF,DOCX)
-    run("pandoc",DOCX,"--from=docx","--to=epub3","--standalone",
+    pandoc = pandoc_command()
+    run(sys.executable,"tools/build_master_teacher.py")
+    if libreoffice_available():
+        run("libreoffice","-env:UserInstallation=file:///tmp/libreoffice-master-teacher",
+            "--headless","--convert-to","pdf:writer_pdf_Export","--outdir",PROOF,DOCX)
+        engine = "libreoffice"
+    else:
+        engine = render_pdf(DOCX,PDF,TITLE,
+                            "TOEFL HOUSE  •  MASTER SPEAKING  |  TEACHER'S BOOK")
+        print("TEACHER_PDF_ENGINE:",engine)
+    run(pandoc,DOCX,"--from=docx","--to=epub3","--standalone",
         "--toc","--toc-depth=2","--css",CSS,
         "--metadata=title:Master Speaking — Teacher's Book",
         "--metadata=author:TOEFL HOUSE","--metadata=lang:en","-o",EPUB)
-    run("pandoc",DOCX,"--from=docx","--to=html5","--standalone",
+    run(pandoc,DOCX,"--from=docx","--to=html5","--standalone",
         "--self-contained","--metadata=lang:en","-o",HTML)
     pdf_topics,epub_topics=curate_navigation()
     print(f"TEACHER_NAVIGATION: PDF {pdf_topics}, EPUB {epub_topics}")

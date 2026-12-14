@@ -2,8 +2,10 @@
 """Structural and cross-format checks for the three final distribution files."""
 from __future__ import annotations
 
+import os
 import re
 import shutil
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -225,14 +227,37 @@ def main():
               else (_ for _ in ()).throw(AssertionError(str(missing))))
 
     if shutil.which("epubcheck"):
-        import subprocess
-        for ebook in (EPUB, teacher_epub):
-            result = subprocess.run(["epubcheck", str(ebook)], capture_output=True, text=True)
-            print(f"EPUBCheck ({ebook.name}):", result.stdout.strip() or result.stderr.strip())
-            if result.returncode:
-                failures.append((f"EPUBCheck: {ebook.name}", result.stdout + result.stderr))
+        commands = [["epubcheck", str(ebook)] for ebook in (EPUB, teacher_epub)]
+        env = os.environ.copy()
     else:
-        print("INFO EPUBCheck not installed; package was checked for XML well-formedness, manifest/spine, navigation and local links. This is not an EPUBCheck result.")
+        # Optional PyPI fallback: the official 5.4.0 jar plus a portable JRE.
+        # `tools/run_epubcheck.py` uses the same pair for all four EPUB editions.
+        try:
+            import epubcheck
+            import jdk4py
+        except ImportError:
+            commands = []
+            env = os.environ.copy()
+            print("INFO EPUBCheck executable and optional wheel not installed; "
+                  "packages were checked for XML well-formedness, manifest/spine, "
+                  "navigation and local links. This is not an EPUBCheck result. "
+                  "Install tools/requirements-qa.txt for the official check.")
+        else:
+            jar = Path(epubcheck.__file__).parent / "epubcheck.jar"
+            java = str(jdk4py.JAVA)
+            commands = [
+                [java, "-Dfile.encoding=UTF-8", "-Dsun.jnu.encoding=UTF-8",
+                 "-jar", str(jar), str(ebook)]
+                for ebook in (EPUB, teacher_epub)
+            ]
+            env = dict(os.environ, LC_ALL="C.UTF-8", LANG="C.UTF-8")
+    for command in commands:
+        ebook = Path(command[-1])
+        result = subprocess.run(command, capture_output=True, text=True, env=env)
+        output = (result.stdout.strip() or result.stderr.strip())
+        print(f"EPUBCheck ({ebook.name}):", output)
+        if result.returncode:
+            failures.append((f"EPUBCheck: {ebook.name}", result.stdout + result.stderr))
     if failures:
         print("\nFAILURES:")
         for name, message in failures:

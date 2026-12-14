@@ -8,6 +8,17 @@ This repository houses **two separate but complementary English-speaking courseb
 
 The independent original `Master Speaking.docx` is preserved unchanged. The revised, classroom-focused **Student Book** now incorporates eight original, real-life Speaking Studios within their corresponding units, with partner role-plays, usable expressions, sample interactions, mini-presentations, reflection, and a final speaking performance. The eight-unit **Teacher's Book** is authored from the same lesson data, so objectives, tasks and assessment guidance stay aligned.
 
+**Improved 2026 curriculum edition.** Both volumes now share one authored pedagogical source in `build_master/curriculum_framework.py`, `build_master/speaking_enrichment.py` and `build_master/render_curriculum.py`:
+
+- an evidence-based B1+–B2 entry / B2 exit profile with three progression bands, prerequisite skills, placement and pacing guidance (no unsupported blanket CEFR label);
+- course completion outcomes and four measurable speaking outcomes per unit, plus a twelve-ability coverage map;
+- a five-lesson-per-unit architecture with 40 teacher lesson plans (objective, timing, ≥60% learner talk, materials, preparation, step-by-step procedure, suggested teacher language, expected output, difficulties, correction, differentiation, assessment and homework);
+- eight seven-part practical pronunciation workshops covering word/sentence stress, intonation, thought groups, connected speech, linking, weak forms, clear articulation, intelligibility and rhythm;
+- a measurable 30-second → two-minute fluency ladder with impromptu speaking, retelling, picture/situation description, follow-up questions, repeat-and-improve, pair simulations and one assessed performance per unit;
+- upgraded Speaking Studios with preparation time, follow-up questions, feedback criteria, unscripted twist cards, support/extension and teacher guidance;
+- one six-criterion analytic rubric, baseline/unit/mid-course/final assessments, a Student Progress Record and teacher feedback/rater guidance;
+- an optional 16-lesson *Grammar for Special Speaking* integration map, a listening-resource verification inventory with honest statuses, culturally safe alternatives for disclosure-demanding prompts, and factual alt text for all three previously unresolved empty Word text boxes.
+
 **Master Speaking — Student Book (expanded classroom proof)**
 
 - [A4 PDF](proof/Master%20Speaking%20%28TOEFL%20House%29.pdf)
@@ -24,7 +35,7 @@ The independent original `Master Speaking.docx` is preserved unchanged. The revi
 
 For classes without reliable internet, Units 2–8 now contain **seven separate, original teacher-read listening options with their own student questions and teacher answer keys**, alongside the original Unit 1 listening passage. The seven existing externally hosted video resources remain optional: they are linked, not redistributed. Teacher-book tasks make an optional connection to the sixteen *Grammar for Special Speaking* lessons without dividing learners into separate labelled groups.
 
-See the [Master Speaking publication audit](docs/master-speaking-publication-audit.md), [Teacher edition audit](docs/master-teacher-publication-audit.md), [twenty-lens quality audit](docs/quality-audit-20-dimensions.md), and [production instructions](build_master/README.md). These are reproducibly built **publication proofs**, not evidence of a finished classroom trial, physical print proof, full editorial signoff, or third-party content rights clearance.
+See the [improvement audit](docs/master-speaking-improvement-audit.md), [course and unit outcomes](docs/master-speaking-learning-outcomes.md), [speaking assessment rubric](docs/master-speaking-assessment-rubric.md), [pronunciation and fluency map](docs/master-speaking-pronunciation-fluency-map.md), [grammar integration map](docs/master-speaking-grammar-integration-map.md), [listening-resource inventory](docs/master-speaking-listening-inventory.md), [final implementation report](docs/master-speaking-final-implementation-report.md), [Master Speaking publication audit](docs/master-speaking-publication-audit.md), [Teacher edition audit](docs/master-teacher-publication-audit.md), [twenty-lens quality audit](docs/quality-audit-20-dimensions.md), [automated validation results](docs/master-speaking-automated-validation.md), and [production instructions](build_master/README.md). These are reproducibly built **publication proofs**, not evidence of a finished classroom trial, physical print proof, full editorial signoff, live third-party media availability, or content rights clearance.
 
 ## Grammar for Special Speaking — Student and Teacher Books
 
@@ -52,7 +63,7 @@ The root-level `.docx` files remain the generated working manuscripts. The copie
 
 ## Rebuild from a clean checkout
 
-Requirements: Python 3.10 or newer, pip, and the system DejaVu Sans fonts (the `fonts-dejavu-core` package on Debian/Ubuntu). Install the font dependency with `sudo apt install fonts-dejavu-core`; the PDF embeds these Unicode-capable fonts. No Word installation is required to build the files.
+Requirements: Python 3.10 or newer, pip, and the system DejaVu Sans fonts (the `fonts-dejavu-core` package on Debian/Ubuntu). Install the font dependency with `sudo apt install fonts-dejavu-core`; the PDF embeds these Unicode-capable fonts. No Word installation is required to build the files. LibreOffice Writer and Pandoc are the preferred PDF/EPUB/HTML engines; portable Python fallbacks are documented below. For official EPUBCheck locally, also install `tools/requirements-qa.txt`.
 
 ```bash
 python3 -m venv .venv
@@ -75,7 +86,13 @@ python3 -m venv .venv
 ```bash
 .venv/bin/python build_spec/qa.py
 .venv/bin/python tools/validate_publication.py
+.venv/bin/python tools/quality_audit_20.py
+.venv/bin/python tools/validate_master_improvements.py
+.venv/bin/python -m pip install -r tools/requirements-qa.txt   # optional official EPUBCheck
+.venv/bin/python tools/run_epubcheck.py
 ```
+
+`validate_master_improvements.py` inspects the **generated** Student and Teacher DOCX, PDF, EPUB and HTML editions: curriculum coverage, 40 lesson plans, book alignment, the six-criterion rubric, accessibility metadata, A4 PDF text and bookmarks, EPUB XML/navigation/links/alt attributes, HTML anchors, resource links and honest listening statuses. It writes `docs/master-speaking-automated-validation.md`. `run_epubcheck.py` runs the official W3C EPUBCheck 5.4.0 jar on all four EPUBs using a portable JRE and writes `docs/master-speaking-epubcheck-results.md`.
 
 The source QA checks syllabus titles, all 16 lesson frameworks, pathways, practice/answer-key counts, assessment order and scope, the final-assessment matrix, known grammar regressions, DOCX headings, A4 layout, Lesson 1's approved revision (three core rule groups, 5+4 practice), Pair Speaking vs Real Talk separation, and heading-to-content flow. The publication validator checks **both the Student Book and Teacher's Book** independently for DOCX structure, searchable A4 PDF text and bookmarks, EPUB XML/package/navigation/local links, and required-section consistency across formats.
 
@@ -116,9 +133,12 @@ The [content-evidence inventory](docs/master-speaking-content-evidence.md) and [
 ### Building Master Speaking from the authoritative sources
 
 ```bash
-python tools/build_master_publication.py
-python tools/build_master_teacher_publication.py
+python tools/build_master_publication.py        # Student DOCX/PDF/EPUB/HTML + generated curriculum docs
+python tools/build_master_teacher_publication.py  # Teacher DOCX/PDF/EPUB/HTML
 python tools/quality_audit_20.py
+python tools/validate_master_improvements.py
 ```
 
-The original manuscript is not overwritten. `build_master/speaking_studios.py` supplies the eight new speaking lessons to the student/teacher editions, `build_master/offline_listening.py` supplies the seven original no-internet listening passages, and the publisher saves the working copies to `proof/`. The continuous-integration workflow regenerates and checks both books before accepting rebuilt output files.
+The original manuscript is not overwritten. `build_master/speaking_studios.py` supplies the eight speaking studios, `build_master/offline_listening.py` supplies the seven original no-internet listening passages, and the new `build_master/curriculum_framework.py`, `speaking_enrichment.py` and `render_curriculum.py` supply the outcomes, workshops, fluency ladder, assessments and 40 lesson plans. The publisher saves the working copies to `proof/` and regenerates five curriculum documents under `docs/`.
+
+**Publisher portability.** CI uses LibreOffice Writer for A4 PDF and the pinned `pypandoc-binary==1.15` wheel (Pandoc 3.6.1) for EPUB/HTML. That version is preferred because Pandoc 3.9 drops two embedded images from this manuscript's EPUB; set `MASTER_SPEAKING_USE_SYSTEM_PANDOC=1` only after checking a system Pandoc for image fidelity. When LibreOffice is unavailable, `tools/publish_fallback.py` renders a searchable A4 PDF with PyMuPDF Story (bookmarks and page numbers included). The fallback PDF's pagination differs from LibreOffice's; the build report records the engine used. Both paths produce the same DOCX source content and are validated independently.

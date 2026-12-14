@@ -30,6 +30,10 @@ python tools/validate_publication.py
 
 The editorial branch workflow also builds and checks the editions in a clean Linux runner, and commits the regenerated book files to the editorial branch if its validations pass. The published files must not be claimed updated until that commit exists.
 
+## 2026 Master Speaking improvement status
+
+A full pre-implementation audit of `Master Speaking.docx`, the eight units, studios, pronunciation clinics, listening resources, teacher companion, grammar resource, build scripts and tests is recorded in [master-speaking-improvement-audit.md](master-speaking-improvement-audit.md). The Student and Teacher editions now share an authored curriculum framework with measurable outcomes, eight pronunciation workshops, a fluency ladder, a six-criterion assessment system and 40 lesson plans. Generated documentation, validation results and the [final implementation report](master-speaking-final-implementation-report.md) are committed.
+
 ## Remaining limits
 
-No independent classroom trial, signed expert review, ISBN assignment, professional Word print proof, verified EPUBCheck result, or complete audit of `Master Speaking.docx` is established by this repository-level improvement alone. These are release gates, not defects to conceal.
+A documented structural audit, official EPUBCheck 5.4.0 conformance and passing automated validation are **not** an independent classroom trial, signed expert review, ISBN assignment, professional Word/physical print proof, live third-party media verification, caption/transcript licensing, or full line-by-line language signoff. These are release gates, not defects to conceal. No final release or merge to `main` has been authorised.

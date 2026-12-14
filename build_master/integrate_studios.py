@@ -15,6 +15,7 @@ from docx.oxml.ns import qn
 
 from speaking_studios import UNITS
 from offline_listening import OFFLINE
+import render_curriculum as RC
 
 NAVY=RGBColor(27,52,76)
 TEAL=RGBColor(13,105,110)
@@ -36,15 +37,18 @@ def _style(doc,name,base,size,bold=False,color=INK,space=5):
 
 
 
+# Programme theme labels aligned with the eight-unit curriculum framework.
+# The original chapter titles remain intact inside the units; only the
+# rebuilt front-matter navigation uses these consistent labels.
 ORIGINAL_UNIT_HEADINGS=[
-    "THE POWER OF COMMUNICATION",
-    "THE ART OF GOAL SETTING",
+    "COMMUNICATION",
+    "GOALS AND HABITS",
     "EMOTIONAL INTELLIGENCE",
     "MONEY AND HAPPINESS",
-    "LIVING WITH AI (ARTIFICIAL INTELLIGENCE)",
-    "MARRIAGE",
+    "ARTIFICIAL INTELLIGENCE",
+    "RELATIONSHIPS",
     "GLOBALIZATION",
-    "LINGUA FRANCA",
+    "ENGLISH AND OPPORTUNITY",
 ]
 
 
@@ -111,6 +115,7 @@ def _write_studio(doc,u):
     _section(doc,"Words that help you speak")
     for phrase in u["language"]:
         _add(doc,"•  "+phrase)
+    RC.studio_preparation_block(doc,u["unit"])
     _section(doc,"A conversation to solve")
     _add(doc,u["pair"]["title"],"Studio Accent")
     _add(doc,u["pair"]["setup"])
@@ -139,6 +144,7 @@ def _write_studio(doc,u):
     _add(doc,"With a new partner, repeat the conversation. Change one response using what you learned.")
     _section(doc,"Take it into real life")
     _add(doc,u["transfer"])
+    RC.studio_interaction_block(doc,u["unit"])
 
 
 def _clean(s):
@@ -183,7 +189,10 @@ def insert_studios(document):
         # Keep strong references to existing lxml nodes; comparing their
         # transient Python id() values can misclassify the original document.
         before_nodes=list(document.element.body)
+        RC.student_unit_frame(document,n)
         _write_studio(document,u)
+        RC.pronunciation_workshop(document,n)
+        RC.fluency_block(document,n)
         new_nodes=[el for el in document.element.body if el not in before_nodes
                    and el.tag!=qn("w:sectPr")]
         if len(new_nodes)<14:

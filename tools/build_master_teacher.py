@@ -24,9 +24,11 @@ from docx.enum.style import WD_STYLE_TYPE
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"build_master"))
 sys.path.insert(0,str(ROOT/"tools"))
-from speaking_studios import UNITS, COMMON_RUBRIC  # noqa
+from speaking_studios import UNITS  # noqa
 from offline_listening import OFFLINE
 from listening_resources import LISTENING_SOURCES  # noqa
+import render_curriculum as RC  # noqa
+from publish_fallback import set_page_number_footer  # noqa
 
 OUT=ROOT/"proof"/"Master Speaking — Teacher's Book (TOEFL House).docx"
 NAVY=RGBColor(27,52,76)
@@ -196,11 +198,9 @@ def foundation(doc):
     ])
     heading(doc,"Feedback that changes the next attempt",2)
     para(doc,"Use the same sequence every time: (1) identify what the learner already did to communicate, (2) quote or paraphrase one observable problem, (3) model a more natural alternative, (4) ask the learner to repeat the same communicative move in a new turn. Do not interrupt a developing conversation for every minor error.")
-    heading(doc,"A shared four-criterion speaking rubric",2)
-    for title,levels in COMMON_RUBRIC:
-        heading(doc,title,3)
-        bullets(doc,levels)
-    para(doc,"Score each dimension from 1 to 4; total /16. Use criterion-level evidence, not accent, personality, or an assumption that longer sentences are always better. When comparing performances, use the same task structure and criteria. If the prompts differ significantly, describe improvement cautiously.",style="Studio Note")
+    heading(doc,"One shared six-criterion speaking rubric",2)
+    para(doc,"The full six-criterion rubric with four performance descriptors per criterion, the baseline/unit/mid-course/final assessment blueprint, the student progress record, feedback guidance and rater-consistency guidance are in SPEAKING ASSESSMENT SYSTEM at the front of this book. Score each criterion from 1 to 4; total /24.")
+    para(doc,"Use criterion-level evidence, not accent, personality, or an assumption that longer sentences are always better. When comparing performances, use the same task structure, preparation time and criteria. If the prompts differ significantly, describe improvement cautiously.",style="Studio Note")
     heading(doc,"Accessible and respectful participation",2)
     para(doc,"Always allow learners to invent a character or use a fictional example. Nobody must disclose income, personal relationships, political beliefs, family conflict or health circumstances. Do not treat a person's accent as an error unless a sound prevents understanding; offer clarification and repair practice to everyone. Pair roles rotate.")
     heading(doc,"Unit map",2)
@@ -208,7 +208,7 @@ def foundation(doc):
         para(doc,f"Unit {U['unit']} — {U['name']}: {U['can_do']}")
 
     heading(doc,"Optional grammar bridges across the two speaking books",2)
-    para(doc,"The companion Grammar for Special Speaking course offers useful language forms, but these connections are not a prescribed calendar or separate learner pathway. Select a brief pattern only when it helps learners complete a genuine communicative task.")
+    para(doc,"The companion Grammar for Special Speaking course offers useful language forms, but these connections are not a prescribed calendar or separate learner pathway. Select a brief pattern only when it helps learners complete a genuine communicative task. The full GRAMMAR INTEGRATION MAP at the front of this book gives the rationale, classroom use and limits for each connection.")
     links=[
         ("Unit 1 | Listening and clarification","L3 Questions and follow-up questions; L12 Relative clauses for descriptions"),
         ("Unit 2 | Goals and contingency","L1 Tenses for real communication; L5 Conditionals for decisions"),
@@ -295,6 +295,7 @@ def listening(doc):
         heading(doc,f"Unit {n}: {theme}",3)
         para(doc,title,bold=True)
         publisher_link(doc,"Open original video on the publisher's website",url)
+        para(doc,f"Printed address for a non-clickable copy: {url}",style="Studio Note")
         para(doc,"Before assessment: confirm every multiple-choice and True/False key against the actual playable recording. The teacher should have a legal transcript or suitable alternative available. No unverified key is asserted here.",style="Studio Note")
     heading(doc,"When the source cannot be played",2)
     para(doc,"Replace a viewing-dependent score with an original teacher-read passage and newly aligned questions. Keep the same speaking goal, but do not silently substitute unrelated media and retain the old answer key.")
@@ -303,14 +304,23 @@ def listening(doc):
 
 def close(doc):
     heading(doc,"FINAL PERFORMANCE AND TEACHER RECORD")
-    para(doc,"Use the Unit 8 capstone: a 90-second argument linked to a unit topic, a relevant example, an acknowledged alternative view, and two unprepared follow-up questions. Ask learners to clarify or repair once if necessary.")
-    heading(doc,"Two-minute feedback record",2)
-    for label in ("Learner / date / prompt", "Message and reasoning /4",
-                  "Listening and interaction /4", "Language choices /4",
-                  "Delivery and repair /4", "One observed strength",
-                  "One concrete revision", "Learner's next speaking action"):
+    para(doc,"Use the Unit 8 capstone: a 90-second argument linked to a unit topic, a relevant example, an acknowledged alternative view, and two unscripted follow-up questions. Ask learners to clarify or repair once if necessary. Score all six criteria with written evidence, then complete the learner's progress record.")
+    heading(doc,"Final assessment record — six criteria",2)
+    for label in ("Learner / date / prompt", "Preparation and speaking time",
+                  "Fluency and coherence /4",
+                  "Vocabulary range and appropriateness /4",
+                  "Grammatical control /4",
+                  "Pronunciation and intelligibility /4",
+                  "Interaction and communication strategies /4",
+                  "Task achievement /4", "Total /24",
+                  "Evidence for two borderline decisions",
+                  "One observed strength", "One concrete revision",
+                  "Learner's self-check", "Learner's next speaking action"):
         para(doc,label+": __________________________________________")
-    para(doc,"A learner's strongest performance is not necessarily the longest or most grammatical-sounding one. Listen for a delivered message and a response to another person. Compare multiple performances before making high-stakes claims.",style="Studio Note")
+    para(doc,"A learner's strongest performance is not necessarily the longest or most grammatical-sounding one. Listen for a delivered message and a response to another person. Compare criterion-level evidence with the baseline snapshot, never raw totals from differently structured tasks. Accent similarity is not a criterion.",style="Studio Note")
+    heading(doc,"Baseline, unit and mid-course records",2)
+    para(doc,"Use the same six criteria for the baseline snapshot before Unit 1, each unit's assessed performance, and the mid-course check after Unit 4. The writable Student Progress Record in the Student Book has one row per assessment. Keep recordings or observation sheets for moderation.")
+    para(doc,"If two teachers are available, independently score the same two performances at the start of a scoring cycle and discuss any criterion that differs by more than one level. If evidence for a criterion is missing, observe another performance rather than guessing.",style="Studio Note")
     heading(doc,"Publication and safeguarding note",2)
     para(doc,"This book is a reproducible teaching resource, not proof of independent classroom effectiveness or third-party video redistribution permission. Review all practice items against the original published source, perform a print/device proof and record professional signoff before commercial release.")
     para(doc,"TOEFL HOUSE • Master Speaking • Instructor edition",bold=True,color=TEAL)
@@ -321,10 +331,14 @@ def main():
     doc=Document()
     setup(doc)
     cover(doc)
+    RC.teacher_front_matter(doc)
     foundation(doc)
-    for U in UNITS: unit_guide(doc,U)
+    for U in UNITS:
+        unit_guide(doc,U)
+        RC.teacher_unit_plans(doc,U["unit"])
     listening(doc)
     close(doc)
+    set_page_number_footer(doc, "Master Speaking — Teacher's Book")
     OUT.parent.mkdir(exist_ok=True)
     doc.save(OUT)
     print("MASTER_TEACHER_BOOK:",OUT,OUT.stat().st_size, "bytes")

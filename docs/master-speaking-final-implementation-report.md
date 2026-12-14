@@ -18,7 +18,7 @@ The fix is renderer-independent, not a suppressed check:
 - The regression test runs in CI immediately before the main validator.
 - Full diagnosis: `docs/master-speaking-ci-failure-diagnosis.md`.
 
-**Final CI verification:** pending final push; the successful workflow run on the final commit is recorded in section 5 and in PR #10 checks.
+**Final CI verification:** [run 49224493911](https://github.com/alfrotan-glitch/Master-Speaking/actions/runs/49224493911) passed on commit `45d54fc...`; exact job, validator and artifact evidence is recorded in section 5 and in PR #10 checks.
 
 ---
 
@@ -111,9 +111,13 @@ The 16 `REVIEW` results in the twenty-lens audit are explicit human expert-revie
 
 ## 5. Final GitHub Actions result
 
-**Pending final push.** After the final commit is pushed to `arena/ebddfb28-master-speaking`, the workflow `Build Master Speaking proof editions` must be rerun on that exact SHA. This section and `docs/master-speaking-ci-failure-diagnosis.md` will be updated with the successful run URL, job conclusion, and artifact name. No claim of CI-green status is made until that run is inspected.
+The full workflow `Build Master Speaking proof editions` was rerun on the pushed code commit `45d54fc290ecb76c71ac468803c900a5bd215962`: [run 49224493911](https://github.com/alfrotan-glitch/Master-Speaking/actions/runs/49224493911), job `master-proof` / `151433523190`, conclusion **success**, duration **2m44s**, started `2026-12-14T06:07:00Z`, completed `2026-12-14T06:09:44Z`. PR check `master-proof` is **pass**. All 20 substantive steps succeeded; the editorial-branch auto-commit step was correctly skipped on this branch.
 
-The workflow installs `build_spec/requirements.txt` and `tools/requirements-qa.txt`, builds both books, runs the 20-lens audit, visual/accessibility QA, editorial report, heading regression, master validation, final-QA validator, Grammar rebuild/QA, official EPUBCheck, and uploads the proofs and reports as `master-speaking-publication-proofs`. Auto-commit is disabled on this branch; `main` is not modified.
+CI LibreOffice metrics differ from the local fallback as expected: Student PDF **171 A4 pages / 21 bookmarks / 16 EPUB images / 43,497 extracted words**; Teacher PDF **150 A4 pages / 36 bookmarks**; `VISUAL_ACCESSIBILITY_QA: PASS student_pages 171 teacher_pages 150`. CI step results include `20-LENS AUDIT: PASS=4, BLOCKERS=0, REVIEW=16, MACHINE_FAILURES=0`, `PDF_HEADING_NORMALISATION_TESTS: PASS (4 assertions)`, `MASTER_VALIDATION: 187 passed, 0 failed, 187 checks`, `FINAL_QA_VALIDATION: 74 passed, 0 failed, 74 checks`, `RESULT: ALL QA GATES PASS` for the Grammar QA, and `EPUBCHECK_RESULT: PASS` with `No errors or warnings detected` for all four EPUBs.
+
+The workflow installed `build_spec/requirements.txt` and `tools/requirements-qa.txt`, built both books, ran the 20-lens audit, visual/accessibility QA, editorial report, heading regression, master validation, final-QA validator, Grammar rebuild/QA and official EPUBCheck, then uploaded `master-speaking-publication-proofs` (artifact ID `16721909133`, 38 files, 20,868,087 bytes, SHA256 `7efeef1b7b152a4f07a7349505f9e1af8f1e0240dcadd322d3efface69499bbd`, `expired=false`). Artifact metadata was inspected through the GitHub API and the upload log; a direct ZIP download from the signed Azure blob was blocked by an `SSL_ERROR_SYSCALL`/EOF in this sandbox, so the artifact contents were not re-downloaded here. The only workflow annotation is an unrelated Node.js 20 deprecation warning for pinned actions.
+
+This section and `docs/master-speaking-ci-failure-diagnosis.md` were updated in a subsequent **documentation-only** commit that records the successful run; no source, generated book, validator or workflow behavior changed after run `49224493911`. The workflow also runs on that final branch head and its result is visible in PR #10 checks. Auto-commit is disabled on this branch; `main` is not modified.
 
 ---
 

@@ -32,7 +32,7 @@ The editorial branch workflow also builds and checks the editions in a clean Lin
 
 ## 2026 Master Speaking improvement status
 
-A full pre-implementation audit of `Master Speaking.docx`, the eight units, studios, pronunciation clinics, listening resources, teacher companion, grammar resource, build scripts and tests is recorded in [master-speaking-improvement-audit.md](master-speaking-improvement-audit.md). The Student and Teacher editions now share an authored curriculum framework with measurable outcomes, eight pronunciation workshops, a fluency ladder, a six-criterion assessment system and 40 lesson plans. Generated documentation, validation results and the [final implementation report](master-speaking-final-implementation-report.md) are committed.
+A full pre-implementation audit of `Master Speaking.docx`, the eight units, studios, pronunciation clinics, listening resources, teacher companion, grammar resource, build scripts and tests is recorded in [master-speaking-improvement-audit.md](master-speaking-improvement-audit.md). The Student and Teacher editions now share an authored curriculum framework with measurable outcomes, eight pronunciation workshops, a fluency ladder, a six-criterion assessment system, parallel baseline/final forms and 48 session plans (40 lessons + 8 assessed Studios). Eight original offline passages are the core assessed listening route; third-party videos are optional/unverified/not assessed. Generated documentation, final-QA reports, validation results and the [final implementation report](master-speaking-final-implementation-report.md) are committed.
 
 ## Remaining limits
 

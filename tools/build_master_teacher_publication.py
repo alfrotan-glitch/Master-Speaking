@@ -13,10 +13,12 @@ import pymupdf
 from docx import Document
 import sys
 from publish_fallback import pandoc_command, libreoffice_available, render_pdf
+from pdf_text_checks import contains_all_headings
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"build_master"))
 from offline_listening import OFFLINE
+from final_editorial_pass import normalize_text
 PROOF=ROOT/"proof"
 TITLE="Master Speaking — Teacher's Book (TOEFL House)"
 DOCX=PROOF/(TITLE+".docx")
@@ -42,6 +44,13 @@ COURSE_SECTIONS = (
     "LISTENING RESOURCE INVENTORY",
     "GRAMMAR INTEGRATION MAP",
     "CULTURAL AND CONTEXTUAL GUIDANCE",
+    "IMPLEMENTATION, PLACEMENT AND PACING",
+    "PARALLEL ASSESSMENT FORMS AND MODERATION",
+    "SOURCE AND CLAIMS VERIFICATION",
+    "STUDENT TALKING TIME AUDIT",
+    "COMPLETE STUDENT-ACTIVITY GUIDANCE INDEX",
+    "LISTENING AUDIT AND ANSWER-GUIDANCE POLICY",
+    "CULTURAL SUITABILITY REVIEW",
 )
 
 
@@ -146,7 +155,14 @@ def validate():
                    "LISTENING RESOURCE INVENTORY",
                    "GRAMMAR INTEGRATION MAP",
                    "CULTURAL AND CONTEXTUAL GUIDANCE",
-                   "LESSON PLANS AND TEACHING PROCEDURE"]:
+                   "LESSON PLANS AND TEACHING PROCEDURE",
+                   "IMPLEMENTATION, PLACEMENT AND PACING",
+                   "PARALLEL ASSESSMENT FORMS AND MODERATION",
+                   "SOURCE AND CLAIMS VERIFICATION",
+                   "STUDENT TALKING TIME AUDIT",
+                   "COMPLETE STUDENT-ACTIVITY GUIDANCE INDEX",
+                   "LISTENING AUDIT AND ANSWER-GUIDANCE POLICY",
+                   "CULTURAL SUITABILITY REVIEW"]:
         if marker not in text:
             raise AssertionError(f"Missing teacher section {marker}")
     if not all(abs(s.page_width.inches-8.27)<.03 and
@@ -169,6 +185,10 @@ def validate():
             raise AssertionError("Teacher PDF pages must all be A4")
         if not all(f"UNIT {n}" in contents for n in range(1,9)):
             raise AssertionError("Teacher PDF lost one or more unit guides")
+        missing_sections = contains_all_headings(contents, COURSE_SECTIONS)
+        if missing_sections:
+            raise AssertionError("Teacher PDF lost course sections after "
+                                 f"renderer-independent check: {missing_sections}")
         if len(pdf.get_toc())<8:
             raise AssertionError("Teacher PDF lacks useful bookmarks")
         bookmarks=len(pdf.get_toc())
@@ -195,11 +215,14 @@ def validate():
         "teacher_docx_headings":len(headings),
         "teacher_paragraphs":len(doc.paragraphs),
         "teacher_files":{p.name:p.stat().st_size for p in [DOCX,PDF,EPUB,HTML]},
+        "teacher_course_sections":len(COURSE_SECTIONS),
+        "teacher_session_plans":48,
         "scope":"Technical edition checks, not signed pedagogical/rights/visual approval",
     }
-    REPORT.write_text("# Master Speaking — Teacher edition proof audit\n\n"+
-                      "\n".join(f"- **{key.replace('_',' ')}:** {value}" for key,value in details.items())+
-                      "\n\nThe eight original teacher guides share the student studio data source; original Unit 1 audio is teacher-authored. Third-party media is linked, not copied. Qualitative editing and physical proof still require review.\n",encoding="utf-8")
+    report_text = ("# Master Speaking — Teacher edition proof audit\n\n"+
+                   "\n".join(f"- **{key.replace('_',' ')}:** {value}" for key,value in details.items())+
+                   "\n\nThe eight original teacher guides share the student studio data source; all eight core listening passages and keys are teacher-owned originals. Third-party media is linked, not copied, and is optional/unassessed. Final QA sections cover pacing, parallel forms, claims, student talking time, activity guidance, listening audit and cultural suitability. Qualitative line editing, local cultural signoff, media rights and physical/device proof still require human review.\n")
+    REPORT.write_text(normalize_text(report_text),encoding="utf-8")
     print("TEACHER_PROOF_AUDIT="+json.dumps(details,ensure_ascii=False))
     return details
 

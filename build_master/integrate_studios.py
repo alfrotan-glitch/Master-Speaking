@@ -131,7 +131,7 @@ def _write_studio(doc,u):
     if u["unit"] in OFFLINE:
         passage=OFFLINE[u["unit"]]
         _section(doc,"Listening without internet")
-        _add(doc,"Your teacher may read a new passage aloud. Listen first for the main idea, then listen again and answer these questions. These are separate from the earlier video questions.")
+        _add(doc,"Your teacher may read a new passage aloud. Listen first for the main idea, then listen again and answer these questions. These are separate from the core offline passage task at the start of the unit.")
         _add(doc,passage["title"],"Studio Accent")
         for i,(question,answer) in enumerate(passage["checks"],1):
             _add(doc,f"{i}. {question}")

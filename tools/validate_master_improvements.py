@@ -20,12 +20,15 @@ import pymupdf
 from docx import Document
 from docx.oxml.ns import qn
 from lxml import etree, html as lxml_html
+from pdf_text_checks import contains_all_headings, contains_heading
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "build_master"))
 import curriculum_framework as CF  # noqa: E402
 import speaking_enrichment as SE  # noqa: E402
 import render_curriculum as RC  # noqa: E402
+import final_curriculum as FQ  # noqa: E402
+import final_editorial_pass as EP  # noqa: E402
 
 STUDENT = ROOT / "proof" / "Master Speaking (TOEFL House)"
 TEACHER = ROOT / "proof" / "Master Speaking — Teacher's Book (TOEFL House)"
@@ -152,7 +155,7 @@ def main():
                 all(marker in s_text for marker in (
                     f"UNIT {n} LEARNING FRAMEWORK", f"PRONUNCIATION WORKSHOP {n}",
                     f"FLUENCY DEVELOPMENT {n}")) and
-                s_text.count("SPEAKING STUDIO  |") == 8)
+                s_text.count("SPEAKING STUDIO |") == 8)
     for label in SE.WORKSHOP_PARTS:
         mapped = {"Short explanation": "1. Short explanation",
                   "Examples": "2. Examples",
@@ -171,7 +174,7 @@ def main():
                           ("Support and extension", 8),
                           ("Reflection and homework", 8),
                           ("Repeat-and-improve", 8),
-                          ("Retelling and summarising", 8),
+                          ("Retelling and summarizing", 8),
                           ("Impromptu speaking", 8),
                           ("Picture or situation description", 8),
                           ("Pair conversation simulation", 8)):
@@ -182,19 +185,23 @@ def main():
             f"{len(CF.COURSE_OUTCOMES)} authored outcomes")
     c.check("All 32 unit outcomes in Student Book",
             sum(1 for n in range(1, 9) for o in CF.UNIT_CURRICULUM[n]["outcomes"]
-                if o in s_text) >= 32)
+                if EP.normalize_text(o) in s_text) >= 32)
     for criterion in SE.RUBRIC:
         c.check(f"Rubric criterion in Student Book: {criterion['name']}",
                 criterion["name"] in s_text)
     for marker in ("Baseline speaking assessment", "Assessment points through the course",
                    "STUDENT PROGRESS RECORD", "FINAL SPEAKING ASSESSMENT",
                    "LISTENING RESOURCE STATUS", "Optional grammar support",
-                   "Fluency progression", "Pronunciation and intelligibility"):
+                   "Fluency progression", "Pronunciation and intelligibility",
+                   "PARALLEL BASELINE AND FINAL FORMS", "IMPLEMENTATION AND PACING",
+                   "RESEARCH AND CLAIMS NOTES", "EDITORIAL AND CULTURAL USE NOTES",
+                   "LISTENING: ORIGINAL CLASSROOM PASSAGE"):
         c.check(f"Student Book section: {marker}", marker in s_text)
     c.check("Non-disclosure rule in Student Book", SE.NON_DISCLOSURE_RULE in s_text)
     remaining = [old for old in SE.CULTURAL_PROMPT_EDITS if old in s_text]
-    c.check("Disclosure-demanding prompts revised", not remaining,
-            f"{len(remaining)} unrevised prompts")
+    remaining += [old for old in FQ.EDITORIAL_EXACT_EDITS if old in s_text]
+    c.check("Disclosure-demanding prompts and obsolete research wording revised",
+            not remaining, f"{len(remaining)} unrevised strings")
     c.check("Eight optional grammar cross-references in Student Book",
             sum(1 for n in range(1, 9)
                 if SE.GRAMMAR_INTEGRATION[n]["student_reference"] in s_text) == 8)
@@ -235,6 +242,13 @@ def main():
                    "LISTENING RESOURCE INVENTORY",
                    "GRAMMAR INTEGRATION MAP",
                    "CULTURAL AND CONTEXTUAL GUIDANCE",
+                   "IMPLEMENTATION, PLACEMENT AND PACING",
+                   "PARALLEL ASSESSMENT FORMS AND MODERATION",
+                   "SOURCE AND CLAIMS VERIFICATION",
+                   "STUDENT TALKING TIME AUDIT",
+                   "COMPLETE STUDENT-ACTIVITY GUIDANCE INDEX",
+                   "LISTENING AUDIT AND ANSWER-GUIDANCE POLICY",
+                   "CULTURAL SUITABILITY REVIEW",
                    "One shared six-criterion speaking rubric",
                    "Placement guidance", "Recommended course pacing",
                    "Classroom management for speaking time",
@@ -242,15 +256,16 @@ def main():
                    "Rater consistency and fair scoring",
                    "Final course assessment", "FINAL PERFORMANCE AND TEACHER RECORD"):
         c.check(f"Teacher Book section: {marker}", marker in t_text)
-    for marker, count in (("Learning objective", 40), ("Time allocation", 40),
-                          ("Required materials", 40), ("Preparation", 40),
-                          ("Common learner difficulties", 40),
-                          ("Correction strategies", 40),
-                          ("Differentiation — support", 40),
-                          ("Differentiation — extension", 40),
-                          ("Assessment guidance", 40),
-                          ("Homework instructions", 40),
-                          ("Suggested teacher language", 40),
+    for marker, count in (("Learning objective", 48), ("Time allocation", 48),
+                          ("Required materials", 48), ("Preparation", 48),
+                          ("Pair/group organization", 48),
+                          ("Common learner difficulties", 48),
+                          ("Correction strategies", 48),
+                          ("Differentiation — support", 48),
+                          ("Differentiation — extension", 48),
+                          ("Assessment guidance", 48),
+                          ("Homework instructions", 48),
+                          ("Suggested teacher language", 48),
                           ("LESSON PLANS AND TEACHING PROCEDURE", 8),
                           ("Speaking Studio — teacher guidance", 8),
                           ("pronunciation workshop — teacher notes", 8)):
@@ -291,8 +306,8 @@ def main():
                 SE.PRONUNCIATION_WORKSHOPS[n]["title"] in t_text
                 for n in range(1, 9)))
     c.check("All eight unit first outcomes aligned",
-            all(CF.UNIT_CURRICULUM[n]["outcomes"][0] in s_text and
-                CF.UNIT_CURRICULUM[n]["outcomes"][0] in t_text
+            all(EP.normalize_text(CF.UNIT_CURRICULUM[n]["outcomes"][0]) in s_text and
+                EP.normalize_text(CF.UNIT_CURRICULUM[n]["outcomes"][0]) in t_text
                 for n in range(1, 9)))
 
     # ---- PDF editions ----
@@ -312,16 +327,27 @@ def main():
             s_a4 and len(s_pdf_text) > 30000,
             f"{s_pages} A4 pages, {len(s_pdf_text)} extracted characters, {s_images} images")
     c.check("Student PDF has no blank pages", not s_blank, f"blank pages: {s_blank}")
-    c.check("Student PDF embeds the manuscript's 24 illustrations",
-            s_images >= 24, f"{s_images} images detected on rendered pages")
-    c.check("Student PDF has 17 curated bookmarks", len(s_bookmarks) == 17,
-            ", ".join(t for _, t, _ in s_bookmarks[:3]) + " ...")
+    c.check("Student PDF embeds all 16 retained source illustrations",
+            s_images >= 16,
+            f"{s_images} images detected; 8 third-party video stills were "
+            "intentionally retired with their unverified listening blocks")
+    student_pdf_topics = [t for _, t, _ in s_bookmarks]
+    c.check("Student PDF has curated bookmarks including final QA sections",
+            len(s_bookmarks) >= 17 and
+            all(topic in student_pdf_topics for topic in (
+                "Parallel Baseline and Final Forms", "Implementation and Pacing",
+                "Research and Claims Notes", "Editorial and Cultural Use Notes")),
+            ", ".join(student_pdf_topics[:3]) + " ...")
+    student_pdf_headings = (
+        "COURSE FRAMEWORK AND LEARNING OUTCOMES", "SPEAKING ASSESSMENT SYSTEM",
+        "STUDENT PROGRESS RECORD", "FINAL SPEAKING ASSESSMENT",
+        "LISTENING RESOURCE STATUS", "PRONUNCIATION WORKSHOP 1",
+        "ASSESSED SPEAKING PERFORMANCE")
+    missing_student_pdf = contains_all_headings(s_pdf_text, student_pdf_headings)
     c.check("Student PDF contains course, assessment and unit sections",
-            all(m in s_pdf_text for m in (
-                "COURSE FRAMEWORK AND LEARNING OUTCOMES", "SPEAKING ASSESSMENT SYSTEM",
-                "STUDENT PROGRESS RECORD", "FINAL SPEAKING ASSESSMENT",
-                "LISTENING RESOURCE STATUS", "PRONUNCIATION WORKSHOP 1",
-                "ASSESSED SPEAKING PERFORMANCE")))
+            not missing_student_pdf,
+            "renderer-independent heading check; missing: " +
+            (", ".join(missing_student_pdf) or "none"))
     c.check("Student PDF page numbers are present",
             "MASTER SPEAKING" in s_pdf_text.upper() and
             bool(re.search(r"MASTER SPEAKING\s*\|\s*\d+", s_pdf_text, re.I)),
@@ -354,20 +380,25 @@ def main():
         # whitespace before comparing to the authored source URL.
         flat = re.sub(r"\s+", "", text)
         c.check(f"{label} PDF prints all seven third-party addresses",
-                flat.count("ted.com/talks/") == 7 and
+                flat.count("ted.com/talks/") >= 7 and
                 all(url.replace("https://www.", "") in flat for url in external_urls),
-                "non-clickable print fallback can still be used offline")
+                "non-clickable print fallback can still be used offline; the "
+                "Teacher Book repeats each address in its audit and delivery sections")
     c.check("Teacher PDF is fully A4 and searchable",
             t_a4 and len(t_pdf_text) > 50000,
             f"{t_pages} A4 pages, {len(t_pdf_text)} extracted characters")
     c.check("Teacher PDF has no blank pages", not t_blank, f"blank pages: {t_blank}")
     c.check("Teacher PDF has curated navigation", len(t_bookmarks) >= 20,
             f"{len(t_bookmarks)} bookmarks")
+    teacher_pdf_headings = (
+        "COURSE OVERVIEW, LEVEL AND PLACEMENT",
+        "LESSON ARCHITECTURE AND TIMING", "SPEAKING ASSESSMENT SYSTEM",
+        "LESSON PLANS AND TEACHING PROCEDURE", "GRAMMAR INTEGRATION MAP")
+    missing_teacher_pdf = contains_all_headings(t_pdf_text, teacher_pdf_headings)
     c.check("Teacher PDF contains course and lesson-plan sections",
-            all(m in t_pdf_text for m in (
-                "COURSE OVERVIEW, LEVEL AND PLACEMENT",
-                "LESSON ARCHITECTURE AND TIMING", "SPEAKING ASSESSMENT SYSTEM",
-                "LESSON PLANS AND TEACHING PROCEDURE", "GRAMMAR INTEGRATION MAP")))
+            not missing_teacher_pdf,
+            "renderer-independent heading check; missing: " +
+            (", ".join(missing_teacher_pdf) or "none"))
     c.check("Teacher PDF page numbers are present",
             "MASTER SPEAKING" in t_pdf_text.upper() and
             bool(re.search(r"MASTER SPEAKING[^\n]{0,40}\|\s*\d+", t_pdf_text, re.I)))
@@ -412,15 +443,23 @@ def main():
     with zipfile.ZipFile(str(STUDENT) + ".epub") as z:
         student_epub_images = sum(1 for n in z.namelist()
                                   if re.search(r"\.(png|jpe?g|gif|svg)$", n, re.I))
-    c.check("Student EPUB preserves all 24 source images",
-            student_epub_images == 24, f"{student_epub_images} embedded images")
+    c.check("Student EPUB preserves all 16 retained source illustrations",
+            student_epub_images == 16 and
+            "**intentionally retired video dependent images:** 8" in build_report,
+            f"{student_epub_images} embedded images; 8 video-dependent stills "
+            "retired with their unverified questions")
     c.check("Build report agrees with generated EPUB image count",
             f"**epub embedded images:** {student_epub_images}" in build_report,
             "detects the Pandoc 3.9 image-dropping regression")
     c.check("Portable Pandoc is pinned to the tested 3.6.1 wheel",
             "pypandoc-binary==1.15" in (ROOT / "build_spec" / "requirements.txt").read_text(encoding="utf-8"))
-    c.check("Student EPUB navigation has 12 topics + 5 course sections",
-            len(nav_links(Path(str(STUDENT) + ".epub"))) == 17)
+    student_epub_links = nav_links(Path(str(STUDENT) + ".epub"))
+    c.check("Student EPUB navigation includes course and final QA sections",
+            len(student_epub_links) >= 17 and
+            all(topic in student_epub_links for topic in (
+                "Parallel Baseline and Final Forms", "Implementation and Pacing",
+                "Research and Claims Notes", "Editorial and Cultural Use Notes")),
+            f"{len(student_epub_links)} navigation entries")
 
     # ---- HTML editions ----
     for label, path in (("Student", STUDENT), ("Teacher", TEACHER)):
@@ -463,6 +502,17 @@ def main():
         "quality-audit-20-dimensions.md",
         "master-speaking-epubcheck-results.md",
         "master-speaking-final-implementation-report.md",
+        "master-speaking-parallel-assessments.md",
+        "master-speaking-listening-audit.md",
+        "master-speaking-claims-verification.md",
+        "master-speaking-implementation-pacing.md",
+        "master-speaking-cultural-suitability-review.md",
+        "master-speaking-student-talking-time-audit.md",
+        "master-speaking-editorial-qa.md",
+        "master-speaking-accessibility-publication-qa.md",
+        "master-speaking-final-qa-results.md",
+        "master-speaking-automated-test-results.md",
+        "master-speaking-ci-failure-diagnosis.md",
     ]
     for name in required_docs:
         c.check(f"Documentation exists: {name}", (ROOT / "docs" / name).is_file())
@@ -470,11 +520,16 @@ def main():
     c.check("Listening inventory uses required status vocabulary",
             all(s in inventory for s in SE.LISTENING_INVENTORY["status_vocabulary"]))
     c.check("Listening inventory honestly marks external media unverified",
-            inventory.count("Playback NOT VERIFIED") >= 7 and
-            "Needs permission review" in inventory and
-            "Needs transcript" in inventory)
-    c.check("Listening inventory marks eight offline originals ready",
-            inventory.count("Offline-ready") >= 8)
+            inventory.count("NOT VERIFIED") >= 7 and
+            "reuse/translation permission NOT VERIFIED" in inventory and
+            "no Afghanistan availability claim" in inventory,
+            "7 optional external pages; rights, captions and playback unverified")
+    c.check("Listening inventory documents eight core offline routes",
+            all(f"Unit {n} — " in inventory for n in range(1, 9)) and
+            "Core offline teacher procedure" in inventory and
+            "Complete original offline question sets and answer keys" in inventory and
+            "Offline-ready" in inventory,
+            "8 original scripts, short-answer keys and a no-internet fallback")
     outcomes = (ROOT / "docs" / "master-speaking-learning-outcomes.md").read_text(encoding="utf-8")
     outcomes_lower = outcomes.casefold()
     c.check("Outcomes doc includes entry, exit, prerequisites and all 8 units",
@@ -531,7 +586,9 @@ def main():
               "reliability, third-party rights, live media and a physical "
               "print proof remains outstanding; see the final implementation "
               "report.", ""]
-    REPORT.write_text("\n".join(lines), encoding="utf-8")
+    REPORT.write_text(
+        EP.normalize_text(FQ.redact_retired_wording("\n".join(lines))),
+        encoding="utf-8")
     print(f"MASTER_VALIDATION: {passed} passed, {failed} failed, {len(c.rows)} checks")
     for name, _, detail in c.failures:
         print("FAIL:", name, "-", detail)

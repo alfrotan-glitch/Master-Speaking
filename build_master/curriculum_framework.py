@@ -72,10 +72,14 @@ LEVEL_PROFILE = {
         "caution": "Placement is a teaching decision. It is not a CEFR certificate, "
             "a TOEFL score or a fixed ability group.",
     },
-    "pacing": "One 60–90 minute lesson per chapter plus one 60-minute Speaking "
-        "Studio per unit: approximately 40 taught sessions, or 12–16 weeks at "
-        "three sessions per week. Shorten by combining Chapters 1 and 2; never "
-        "remove the studio, the assessed performance or the repeat-and-improve step.",
+    "pacing": "Assumption (no institutional timetable is present in the "
+        "repository): 48 contact sessions of 60–75 minutes — five taught "
+        "lessons plus one assessed Speaking Studio in each of eight units, "
+        "i.e. 40 lessons + 8 Studios. Standard A: three sessions per week for "
+        "16 weeks. Intensive B: four sessions per week for 12 weeks. Shorten "
+        "only by combining reading and vocabulary preparation as homework; "
+        "never remove a Studio, assessed performance, follow-up questions, "
+        "feedback or the repeat-and-improve step.",
     "classroom_management": [
         "Aim for at least 60% student talking time in every lesson; the teacher "
         "models for no more than 60–90 seconds at a time.",
@@ -469,6 +473,81 @@ CHAPTER_BLUEPRINTS = [
     },
 ]
 
+# The fifth taught lesson prepares the authored Speaking Studio; the assessed
+# Studio is a separate sixth contact session. This yields 40 lessons + 8 Studios
+# without deleting any speaking, listening, feedback or repeat-and-improve work.
+CHAPTER_BLUEPRINTS[4]["name"] = "Studio preparation and transfer"
+CHAPTER_BLUEPRINTS[4]["lesson_label"] = "Lesson 5 — Studio preparation"
+
+LESSON_GROUPING = {
+    "Chapter 1": "Individual keyword notes, then simultaneous pairs; one "
+                 "volunteer demonstration only after all pairs have spoken.",
+    "Chapter 2": "Whole-class first listening, simultaneous pairs for oral "
+                 "retelling, then groups of three for follow-up questions.",
+    "Chapter 3": "Rapid individual stance, rotating pairs, then groups of three "
+                 "with a rotating observer who records two interaction moves.",
+    "Chapter 4": "Pairs rehearse from keywords; groups of four act as audience "
+                 "and ask two unscripted questions of each speaker.",
+    "Speaking Studio": "A/B role pairs for the first attempt, new pairs for the "
+                       "improved repeat, and a group of three for the twist.",
+    "Studio performance": "Assessed pairs with a timed individual turn; other "
+                          "learners work simultaneously as listeners and "
+                          "evidence recorders before rotating.",
+}
+
+for _blueprint in CHAPTER_BLUEPRINTS:
+    _blueprint["grouping"] = LESSON_GROUPING[_blueprint["code"]]
+    _blueprint.setdefault("lesson_label",
+                          f"Lesson {CHAPTER_BLUEPRINTS.index(_blueprint) + 1} — "
+                          f"{_blueprint['code']}")
+
+# Separate 60-minute assessed Studio session. It repeats the ten-stage
+# architecture but concentrates on the evaluated performance, feedback and an
+# improved repeat. It is not a grammar lesson or a teacher-led lecture.
+STUDIO_SESSION_BLUEPRINT = {
+    **CHAPTER_BLUEPRINTS[4],
+    "code": "Studio performance",
+    "name": "Assessed Studio performance",
+    "lesson_label": "Studio session — assessed performance",
+    "grouping": LESSON_GROUPING["Studio performance"],
+    "objective": "Complete the unit's assessed speaking performance under fair, "
+                 "stated conditions, respond to an unscripted question, and "
+                 "repeat one improved communicative move.",
+    "stages": [
+        ("Speaking Warm-up", 4,
+         "'State one position in 20 seconds. You may use a fictional case.'",
+         "One short spoken position per learner."),
+        ("Vocabulary and Useful Expressions", 4,
+         "'Choose three phrases you can say without reading them.'",
+         "Three usable phrases spoken in context."),
+        ("Listening and Language Modeling", 4,
+         "Model one 20-second exchange; learners identify the repair move.",
+         "One observed clarification or paraphrase move."),
+        ("Pronunciation Workshop", 4,
+         "Rehearse one key sentence with clear thought groups.",
+         "One intelligible rehearsed sentence."),
+        ("Controlled Speaking Practice", 8,
+         "Use the stated keyword preparation, then attempt the task once.",
+         "First complete timed attempt."),
+        ("Fluency Development", 10,
+         "Repeat the same communicative task to a new partner with one "
+         "improvement.", "Improved second attempt."),
+        ("Pair and Group Communication", 8,
+         "Ask and answer one follow-up question; clarify one point.",
+         "A question, a response and one repair."),
+        ("Speaking Challenge", 6,
+         "Give the unscripted twist card and allow no extra preparation.",
+         "One spontaneous, relevant response."),
+        ("Presentation and Feedback", 10,
+         "Score the six criteria with written evidence; peer gives one "
+         "observable comment.", "Six criterion levels and one peer comment."),
+        ("Reflection and Homework", 2,
+         "'Name one change you made between attempts and one transfer action.'",
+         "Completed reflection and transfer task."),
+    ],
+    "student_talk_minutes": 40,
+}
+
 # ---------------------------------------------------------------------------
 # 3. Unit-level measurable outcomes and lesson-specific content
 # ---------------------------------------------------------------------------
@@ -838,10 +917,12 @@ def validate_framework():
         for key in ("lesson_objectives", "lesson_examples", "lesson_outputs",
                     "lesson_homework"):
             assert len(data[key]) == 4, (unit, key)
-    for blueprint in CHAPTER_BLUEPRINTS:
+    for blueprint in [*CHAPTER_BLUEPRINTS, STUDIO_SESSION_BLUEPRINT]:
         assert sum(stage[1] for stage in blueprint["stages"]) == blueprint["minutes"], blueprint["code"]
         assert [s[0] for s in blueprint["stages"]] == LESSON_ARCHITECTURE
         assert blueprint["student_talk_minutes"] >= blueprint["minutes"] * 0.6
+        assert blueprint["grouping"] and blueprint["lesson_label"]
+    assert len(CHAPTER_BLUEPRINTS) == 5
     for unit, indices in FUNCTION_COVERAGE.items():
         assert all(1 <= i <= 12 for i in indices), unit
     # Every function is taught, practised and revisited across the course.
@@ -852,5 +933,5 @@ def validate_framework():
 
 if __name__ == "__main__":
     validate_framework()
-    print("CURRICULUM FRAMEWORK OK: 8 units, 5 lesson blueprints, "
-          "12 speaking functions, 9 course outcomes")
+    print("CURRICULUM FRAMEWORK OK: 8 units, 5 lesson blueprints + 1 Studio "
+          "blueprint, 12 speaking functions, 9 course outcomes")

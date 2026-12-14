@@ -1,8 +1,9 @@
 """Render the Master Speaking curriculum framework into both book editions.
 
 This module owns layout helpers only. All wording lives in
-``curriculum_framework.py`` and ``speaking_enrichment.py`` so the Student Book,
-Teacher's Book and generated documentation stay aligned.
+``curriculum_framework.py``, ``speaking_enrichment.py`` and
+``final_curriculum.py`` so the Student Book, Teacher's Book and generated
+documentation stay aligned.
 """
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ from docx.shared import Inches, Pt, RGBColor
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import curriculum_framework as CF
 import speaking_enrichment as SE
+import final_curriculum as FQ
 
 NAVY = RGBColor(27, 52, 76)
 TEAL = RGBColor(13, 105, 110)
@@ -183,9 +185,13 @@ def student_front_matter(doc):
 
     section(doc, "How each unit is built", 2)
     body(doc, "Each of the eight thematic units keeps its original four chapters "
-        "and one Speaking Studio. A ten-stage framework runs through all five "
-        "lessons; the amount of reading, listening or pronunciation in a stage "
-        "changes with the purpose of the lesson.")
+        "and the authored Speaking Studio. The Teacher's Book schedules five "
+        "60-minute lessons plus one separate 60-minute assessed Studio per unit: "
+        "40 lessons and eight Studios in total. A ten-stage framework runs "
+        "through all six sessions; the amount of reading, listening or "
+        "pronunciation changes with the purpose of the session. The fifth "
+        "lesson prepares the Studio; the sixth session assesses, gives feedback "
+        "and repeats one improved performance.")
     table(doc, ["Stage", "Purpose in speaking lessons"],
           [[name, purpose] for name, purpose in zip(
               CF.LESSON_ARCHITECTURE,
@@ -201,10 +207,11 @@ def student_front_matter(doc):
                   "Give a short structured talk and get criterion-based feedback.",
                   "Record one improvement and transfer it outside class.",
               ])], [2.0, 4.6])
-    body(doc, "Lesson plans in the Teacher's Book protect at least 60% student "
-        "talking time. A lesson is not successful because the class finished a "
-        "reading; it is successful because every learner spoke, responded and "
-        "improved one attempt.")
+    body(doc, "Lesson plans in the Teacher's Book protect at least 60% planned "
+        "student talking time in all 48 sessions. A lesson is not successful "
+        "because the class finished a reading; it is successful because every "
+        "learner spoke, responded, asked a follow-up question and improved one "
+        "attempt. Classroom observation is still needed to verify delivery.")
     labelled(doc, "Recommended pacing", CF.LEVEL_PROFILE["pacing"])
 
     section(doc, "Unit outcomes at a glance", 2)
@@ -389,7 +396,7 @@ def student_unit_frame(doc, unit):
     section(doc, "Interaction focus in this unit", 2)
     body(doc, ", ".join(CF.SPEAKING_FUNCTIONS[i - 1]
                         for i in CF.FUNCTION_COVERAGE[unit]) + ".")
-    section(doc, "Five-lesson speaking roadmap", 2)
+    section(doc, "Five lessons plus one assessed Studio", 2)
     rows = []
     for i, blueprint in enumerate(CF.CHAPTER_BLUEPRINTS):
         chapter = blueprint["code"]
@@ -398,13 +405,19 @@ def student_unit_frame(doc, unit):
         else:
             objective = u["lesson_objectives"][i]
         rows.append([
-            f"{chapter}\n{blueprint['minutes']} min\n≥ {blueprint['student_talk_minutes']} min student talk",
+            f"{blueprint['lesson_label']}\n{blueprint['minutes']} min\n≥ {blueprint['student_talk_minutes']} min student talk",
             objective + "  Measurable output: " + u["lesson_outputs"][i]
             if i < 4 else objective,
             u["lesson_homework"][i] if i < 4
             else SE.STUDIO_UPGRADES[unit]["homework"],
         ])
-    table(doc, ["Lesson", "Objective and measurable spoken output", "Homework"],
+    studio = CF.STUDIO_SESSION_BLUEPRINT
+    rows.append([
+        f"Studio session\n{studio['minutes']} min\n≥ {studio['student_talk_minutes']} min student talk",
+        "Assessed performance: " + SE.FLUENCY_LADDER[unit]["assessed"]["task"],
+        SE.STUDIO_UPGRADES[unit]["homework"],
+    ])
+    table(doc, ["Session", "Objective and measurable spoken output", "Homework / transfer"],
           rows, [1.35, 3.5, 1.85])
     section(doc, "Language model for this unit", 2)
     numbered(doc, u["lesson_examples"])
@@ -541,17 +554,19 @@ def teacher_front_matter(doc):
 
     section(doc, "LESSON ARCHITECTURE AND TIMING", page_break=True)
     body(doc, "The ten-stage architecture below is a framework, not a rigid "
-        "template. Each of the five lessons per unit has its own objective, "
-        "materials, preparation, procedure, teacher language, expected output, "
-        "difficulties, correction, differentiation, assessment and homework in "
-        "the unit lesson plans that follow.")
-    for blueprint in CF.CHAPTER_BLUEPRINTS:
-        section(doc, f"{blueprint['code']} — {blueprint['name']} "
+        "template. Each of the five lessons and each separate assessed Studio "
+        "per unit has its own objective, materials, preparation, procedure, "
+        "teacher language, expected output, pair/group organization, "
+        "difficulties, correction, differentiation, assessment, homework and "
+        "transfer in the 48 session plans that follow.")
+    for blueprint in [*CF.CHAPTER_BLUEPRINTS, CF.STUDIO_SESSION_BLUEPRINT]:
+        section(doc, f"{blueprint['lesson_label']} — {blueprint['name']} "
                 f"({blueprint['minutes']} min; ≥ {blueprint['student_talk_minutes']} "
                 f"min learner talk)", 2)
         labelled(doc, "Learning objective", blueprint["objective"])
         labelled(doc, "Materials", blueprint["materials"])
         labelled(doc, "Preparation", blueprint["preparation"])
+        labelled(doc, "Pair/group organization", blueprint["grouping"])
         table(doc, ["Stage", "Min", "Suggested teacher language", "Expected output"],
               [[s[0], str(s[1]), s[2], s[3]] for s in blueprint["stages"]],
               [1.3, 0.4, 3.1, 1.8])
@@ -668,18 +683,19 @@ def teacher_unit_plans(doc, unit):
     section(doc, f"UNIT {unit} | LESSON PLANS AND TEACHING PROCEDURE")
     box(doc, "Unit speaking outcome", u["outcomes"][0])
     for i, blueprint in enumerate(CF.CHAPTER_BLUEPRINTS):
-        section(doc, f"Lesson {i + 1} — {blueprint['code']}: "
-                f"{blueprint['name']} ({blueprint['minutes']} minutes)", 2)
+        section(doc, f"{blueprint['lesson_label']} — {blueprint['name']} "
+                f"({blueprint['minutes']} minutes)", 2)
         labelled(doc, "Learning objective",
                  u["lesson_objectives"][i] if i < 4
-                 else "Complete the studio negotiation and the unit's assessed "
-                      "speaking performance.")
+                 else "Prepare the studio negotiation, the unscripted twist and "
+                      "the assessed speaking performance without rehearsing a script.")
         labelled(doc, "Time allocation",
                  f"{blueprint['minutes']} minutes total; at least "
                  f"{blueprint['student_talk_minutes']} minutes of learner "
                  f"talking time. Teacher modeling is limited to short turns.")
         labelled(doc, "Required materials", blueprint["materials"])
         labelled(doc, "Preparation", blueprint["preparation"])
+        labelled(doc, "Pair/group organization", blueprint["grouping"])
         if i < 4:
             labelled(doc, "Unit-specific example", u["lesson_examples"][i])
         table(doc, ["Stage", "Min", "Suggested teacher language",
@@ -697,6 +713,33 @@ def teacher_unit_plans(doc, unit):
         labelled(doc, "Homework instructions",
                  u["lesson_homework"][i] if i < 4
                  else SE.STUDIO_UPGRADES[unit]["homework"])
+
+    studio = CF.STUDIO_SESSION_BLUEPRINT
+    section(doc, f"Studio session — {studio['name']} "
+            f"({studio['minutes']} minutes)", 2)
+    labelled(doc, "Learning objective", studio["objective"])
+    labelled(doc, "Time allocation",
+             f"{studio['minutes']} minutes total; at least "
+             f"{studio['student_talk_minutes']} minutes of learner talking "
+             "time. Teacher modeling is limited to short turns.")
+    labelled(doc, "Required materials", studio["materials"])
+    labelled(doc, "Preparation", studio["preparation"])
+    labelled(doc, "Pair/group organization", studio["grouping"])
+    labelled(doc, "Unit-specific example", u["lesson_examples"][0])
+    table(doc, ["Stage", "Min", "Suggested teacher language",
+                "Expected student output"],
+          [[s[0], str(s[1]), s[2], s[3]] for s in studio["stages"]],
+          [1.3, 0.4, 3.1, 1.8])
+    labelled(doc, "Expected measurable output",
+             SE.FLUENCY_LADDER[unit]["assessed"]["task"])
+    labelled(doc, "Common learner difficulties", studio["difficulty"])
+    labelled(doc, "Correction strategies", studio["correction"])
+    labelled(doc, "Differentiation — support", studio["support"])
+    labelled(doc, "Differentiation — extension", studio["extension"])
+    labelled(doc, "Assessment guidance", studio["assessment"])
+    labelled(doc, "Homework instructions",
+             SE.STUDIO_UPGRADES[unit]["homework"])
+
     section(doc, f"Unit {unit} pronunciation workshop — teacher notes", 2)
     w = SE.PRONUNCIATION_WORKSHOPS[unit]
     labelled(doc, "Focus", ", ".join(w["focus"]))
@@ -720,9 +763,219 @@ def teacher_unit_plans(doc, unit):
     doc.add_page_break()
 
 
+def student_final_qa_appendix(doc):
+    """Final QA sections shared with the generated documentation."""
+    ensure_course_styles(doc)
+    section(doc, "PARALLEL BASELINE AND FINAL FORMS", page_break=True)
+    body(doc, FQ.PARALLEL_FORMS["principle"])
+    labelled(doc, "Administration conditions", FQ.PARALLEL_FORMS["conditions"])
+    for form in FQ.PARALLEL_FORMS["forms"]:
+        section(doc, f"{form['form']} — {form['when']}", 2)
+        labelled(doc, "Prompt", form["prompt"])
+        labelled(doc, "Examiner follow-up", form["examiner_followup"])
+        labelled(doc, "Required moves", form["required_moves"])
+    section(doc, "Why the forms are comparable", 2)
+    table(doc, FQ.PARALLEL_FORMS["equivalence"][0],
+          FQ.PARALLEL_FORMS["equivalence"][1:], [1.1, 1.8, 1.8, 2.0])
+    body(doc, FQ.PARALLEL_FORMS["capstone"], "Course Note")
+    body(doc, "The six criteria, four levels and /24 total are an internal "
+        "criterion-referenced record. They are not an official CEFR level, a "
+        "TOEFL score, a certification, or proof of statistical reliability.",
+        "Course Note")
+
+    section(doc, "IMPLEMENTATION AND PACING", page_break=True)
+    body(doc, FQ.IMPLEMENTATION["institutional_evidence"])
+    body(doc, FQ.IMPLEMENTATION["structure"])
+    table(doc, ["Scenario", "Frequency", "Session length", "Duration", "Pattern"],
+          [[s["name"], s["frequency"], s["length"], s["duration"], s["pattern"]]
+           for s in FQ.IMPLEMENTATION["scenarios"]], [1.0, 1.0, 1.0, 1.5, 2.2])
+    section(doc, "Essential speaking work", 2)
+    bullets(doc, FQ.IMPLEMENTATION["essential"])
+    section(doc, "Optional extensions only", 2)
+    bullets(doc, FQ.IMPLEMENTATION["optional"])
+    section(doc, "Teacher decisions for different class speeds", 2)
+    numbered(doc, FQ.IMPLEMENTATION["decision_rules"])
+
+    section(doc, "RESEARCH AND CLAIMS NOTES", page_break=True)
+    body(doc, "The reading passages, role cards and offline listening scripts "
+        "are teaching texts. Fictional names, budgets, percentages and future "
+        "scenarios are invented for discussion; they are not research findings "
+        "or claims about Afghanistan or any other real community.")
+    for source in FQ.RESEARCH_SOURCES:
+        section(doc, f"{source['id']} — {source['citation']}", 2)
+        labelled(doc, "DOI", source["doi"])
+        labelled(doc, "Accessible record", source["url"])
+        labelled(doc, "Supports", source["supports"])
+        labelled(doc, "Limitation", source["limits"])
+    section(doc, "Claim decisions", 2)
+    table(doc, ["ID", "Location / kind", "Decision", "Status"],
+          [[c["id"], c["location"] + " — " + c["kind"], c["action"], c["status"]]
+           for c in FQ.CLAIMS], [0.5, 2.0, 2.7, 1.5])
+    body(doc, "Use the source's author, date and DOI or stable record when "
+        "presenting a factual claim. An unnamed 'experts say' frame is not "
+        "evidence. A machine-assisted editorial pass checked these claims; a "
+        "subject specialist should confirm the final wording before publication.",
+        "Course Note")
+
+    section(doc, "EDITORIAL AND CULTURAL USE NOTES", page_break=True)
+    body(doc, FQ.EDITORIAL_STYLE)
+    box(doc, "Your choice", SE.NON_DISCLOSURE_RULE)
+    bullets(doc, FQ.CULTURAL_TEACHER_RULES)
+    body(doc, "Automated checks cover spelling consistency, residual obsolete "
+        "wording, source markers, parallel-form conditions, answer keys and "
+        "cross-format structure. They cannot replace a senior human line edit, "
+        "local cultural review, phonetics review, assessment validation, "
+        "rights clearance, device accessibility testing or a supervised pilot.",
+        "Course Note")
+
+
+def teacher_final_qa_sections(doc):
+    """Practical final-QA instrument sections for the Teacher's Book."""
+    ensure_course_styles(doc)
+    section(doc, "IMPLEMENTATION, PLACEMENT AND PACING", page_break=True)
+    body(doc, FQ.IMPLEMENTATION["institutional_evidence"])
+    body(doc, FQ.IMPLEMENTATION["structure"])
+    table(doc, ["Scenario", "Frequency", "Length", "Duration", "Adjustment"],
+          [[s["name"], s["frequency"], s["length"], s["duration"], s["adjustment"]]
+           for s in FQ.IMPLEMENTATION["scenarios"]], [1.0, 1.0, 1.0, 1.5, 2.2])
+    section(doc, "Essential work that must never be cut", 2)
+    bullets(doc, FQ.IMPLEMENTATION["essential"])
+    section(doc, "Optional extensions", 2)
+    bullets(doc, FQ.IMPLEMENTATION["optional"])
+    section(doc, "Placement and progression decisions", 2)
+    for key in ("when", "task", "decision", "recording", "caution"):
+        labelled(doc, key.title(), CF.LEVEL_PROFILE["placement"][key])
+    numbered(doc, FQ.IMPLEMENTATION["decision_rules"])
+    body(doc, "CEFR labels are a transparent planning reference only. No "
+        "official CEFR certificate, TOEFL score or fixed ability group is "
+        "created by this course.", "Course Note")
+
+    section(doc, "PARALLEL ASSESSMENT FORMS AND MODERATION", page_break=True)
+    body(doc, FQ.PARALLEL_FORMS["principle"])
+    labelled(doc, "Administration conditions", FQ.PARALLEL_FORMS["conditions"])
+    for form in FQ.PARALLEL_FORMS["forms"]:
+        section(doc, f"{form['form']} — {form['when']}", 2)
+        labelled(doc, "Prompt", form["prompt"])
+        labelled(doc, "Examiner follow-up", form["examiner_followup"])
+        labelled(doc, "Required moves", form["required_moves"])
+    table(doc, FQ.PARALLEL_FORMS["equivalence"][0],
+          FQ.PARALLEL_FORMS["equivalence"][1:], [1.1, 1.8, 1.8, 2.0])
+    body(doc, FQ.PARALLEL_FORMS["capstone"], "Course Note")
+    section(doc, "Scoring instructions", 2)
+    numbered(doc, FQ.ASSESSMENT_ADMIN["scoring"])
+    section(doc, "Observable boundary evidence", 2)
+    table(doc, ["Criterion", "Level 2", "Level 3", "Level 4", "Borderline cue"],
+          [[r["criterion"], r["level2"], r["level3"], r["level4"], r["borderline"]]
+           for r in FQ.RUBRIC_BOUNDARY_EVIDENCE], [1.1, 1.4, 1.4, 1.4, 1.4])
+    section(doc, "Sample evidence notes", 2)
+    bullets(doc, FQ.ASSESSMENT_ADMIN["sample_evidence"])
+    section(doc, "Moderation", 2)
+    numbered(doc, FQ.ASSESSMENT_ADMIN["moderation"])
+    section(doc, "Borderline-score procedure", 2)
+    numbered(doc, FQ.ASSESSMENT_ADMIN["borderline"])
+    section(doc, "Fair-comparison guidance", 2)
+    bullets(doc, FQ.ASSESSMENT_ADMIN["fair_comparison"])
+    section(doc, "Progress-record fields", 2)
+    bullets(doc, FQ.ASSESSMENT_ADMIN["progress_fields"])
+    body(doc, "A /24 total is not an official CEFR level. Do not claim proven "
+        "parallel-form reliability without a validation study.", "Course Note")
+
+    section(doc, "SOURCE AND CLAIMS VERIFICATION", page_break=True)
+    body(doc, f"Audit date: {FQ.AUDIT_DATE}. Sources were checked against "
+        "accessible publisher, PubMed, ERIC or institutional records. This is "
+        "a qualified teaching inventory, not a systematic review or rights "
+        "clearance.")
+    for source in FQ.RESEARCH_SOURCES:
+        section(doc, f"{source['id']} — {source['citation']}", 2)
+        labelled(doc, "DOI", source["doi"])
+        labelled(doc, "Record", source["url"])
+        labelled(doc, "What it supports", source["supports"])
+        labelled(doc, "Limits", source["limits"])
+    section(doc, "Claim inventory and actions", 2)
+    table(doc, ["ID", "Retired issue / classification", "Finding", "Action", "Sources / status"],
+          [[c["id"], FQ.claim_inventory_text(c), c["finding"], c["action"],
+            ", ".join(c["sources"]) + " · " + c["status"]] for c in FQ.CLAIMS],
+          [0.4, 1.8, 1.8, 1.8, 1.0])
+    body(doc, "Fictional teaching scenarios are labeled as such. No third-party "
+        "transcript is reproduced and no statistic is invented to replace a "
+        "retired claim.", "Course Note")
+
+    section(doc, "STUDENT TALKING TIME AUDIT", page_break=True)
+    body(doc, "The table is a conservative plan based on stage outputs, not "
+        "an observed classroom measurement. Teacher modeling, silent reading, "
+        "listening-only time and written reflection are not counted as learner "
+        "talk. Every session type still reaches at least 60%.")
+    table(doc, ["Session type", "Minutes", "Claimed learner talk",
+                "Conservative estimate", "Percent", "Evidence categories"],
+          [[r["session"], str(r["minutes"]), str(r["claimed"]),
+            str(r["conservative"]), f"{r['percent']}%",
+            ", ".join(FQ.STT_EVIDENCE_CATEGORIES)]
+           for r in FQ.stt_rows()], [1.4, 0.6, 0.9, 0.9, 0.7, 2.2])
+    body(doc, "During a pilot, sample two complete sessions with a simple "
+        "tally of learner and teacher speech. Revise the plan if observed "
+        "learner talk falls below 60%. A green automated build cannot verify "
+        "actual classroom behavior.", "Course Note")
+
+    section(doc, "COMPLETE STUDENT-ACTIVITY GUIDANCE INDEX", page_break=True)
+    body(doc, "Every recurring Student Book activity family is mapped to "
+        "teacher guidance, answer/suggested-answer policy, grouping, timing "
+        "and differentiation. Lesson-specific procedures appear in the 48 "
+        "session plans; closed listening keys appear in the Listening Delivery "
+        "and Answer Guidance section.")
+    table(doc, ["Session type", "Activity families covered"],
+          [[code, "; ".join(families)] for code, families in
+           FQ.LESSON_ACTIVITY_COVERAGE.items()], [1.5, 5.2])
+    for item in FQ.ACTIVITY_GUIDANCE:
+        section(doc, item["family"], 2)
+        labelled(doc, "Student Book activities", item["student_activities"])
+        labelled(doc, "Teacher guidance", item["guidance"])
+        labelled(doc, "Answers / suggested answers", item["answers"])
+        labelled(doc, "Pair/group organization", item["grouping"])
+        labelled(doc, "Timing", item["timing"])
+        labelled(doc, "Differentiation", item["differentiation"])
+
+    section(doc, "LISTENING AUDIT AND ANSWER-GUIDANCE POLICY", page_break=True)
+    body(doc, "The original teacher-read passage is the core listening route "
+        "for every unit. External publisher pages are optional, unassessed "
+        "enrichment. No playback, caption, transcript, regional availability "
+        "or reuse permission is claimed as verified.")
+    numbered(doc, FQ.LISTENING_TEACHER_PROCEDURE)
+    for (unit, title, status, availability, url, regional, captions,
+         transcript, rights, alignment, offline, instructions) in FQ.LISTENING_AUDIT_ROWS:
+        section(doc, f"Unit {unit} — {title}", 2)
+        labelled(doc, "Original / external status", status)
+        labelled(doc, "Availability", availability)
+        labelled(doc, "URL", url)
+        labelled(doc, "Regional accessibility", regional)
+        labelled(doc, "Captions", captions)
+        labelled(doc, "Transcript / rights", transcript + " " + rights)
+        labelled(doc, "Question alignment", alignment)
+        labelled(doc, "Offline alternative", offline)
+        labelled(doc, "Teacher instructions", instructions)
+    body(doc, "All suggested discussion answers are illustrative, not "
+        "exclusive. Accept equivalent wording when it is supported by the "
+        "original passage. Do not grade an external video learners could not "
+        "access.", "Course Note")
+
+    section(doc, "CULTURAL SUITABILITY REVIEW", page_break=True)
+    body(doc, "This review covers all eight units. It makes no invented claim "
+        "about Afghan culture. Uncertain contextual matters are flagged for a "
+        "local human reviewer; intellectual demand is maintained through "
+        "third-person analysis, evidence questions and fictional cases.")
+    numbered(doc, FQ.CULTURAL_TEACHER_RULES)
+    for unit, theme, risk, action, alternative, flag in FQ.CULTURAL_UNIT_REVIEW:
+        section(doc, f"Unit {unit} — {theme}", 2)
+        labelled(doc, "Risk", risk)
+        labelled(doc, "Revision", action)
+        labelled(doc, "Neutral alternative", alternative)
+        labelled(doc, "Human-review flag", flag)
+    doc.add_page_break()
+
+
 def validate_render_data():
     CF.validate_framework()
     SE.validate_enrichment()
+    FQ.validate_final_curriculum()
     return True
 
 

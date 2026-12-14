@@ -13,9 +13,7 @@ an EPUB chapter or PDF bookmark without editorial review.
 | Heading 2 | Speaking through Reading | 8 |
 | Heading 1 | Are You a Good Listener? | 1 |
 | Heading 2 | Think – Pair – Share | 8 |
-| Heading 2 | Before Listening | 8 |
-| Heading 2 | Listening Strategy | 8 |
-| Heading 2 | Listening Comprehension | 8 |
+| Heading 2 | LISTENING: ORIGINAL CLASSROOM PASSAGE | 8 |
 | Heading 2 | Homework | 6 |
 | Heading 1 | The Importance of Communication | 1 |
 | Heading 2 | Speaking Toolbox | 8 |
@@ -31,11 +29,10 @@ an EPUB chapter or PDF bookmark without editorial review.
 | Heading 2 | Research Task | 7 |
 | Heading 2 | Organizing Your Presentation | 7 |
 | Heading 1 | The Power of Emotional Intelligence | 2 |
-| Heading 1 | Can Money Buy Happiness? | 3 |
+| Heading 1 | Can Money Buy Happiness? | 2 |
 | Heading 1 | Living with AI: Friend or Foe? | 1 |
 | Heading 1 | Job Creator or Job Destroyer? | 1 |
 | Heading 1 | Is Love Enough? | 1 |
-| Heading 1 | The Science of a Lasting Relationship | 1 |
 | Heading 1 | The World Is Getting Smaller | 1 |
 | Heading 1 | Globalization: Opportunity or Threat? | 1 |
 | Heading 1 | English: From a Local Language to a Global Lingua Franca | 1 |

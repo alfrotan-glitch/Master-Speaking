@@ -22,9 +22,12 @@ from publish_fallback import (pandoc_command, libreoffice_available, render_pdf,
                               set_page_number_footer)
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"build_master"))
 from integrate_studios import insert_studios
+from offline_listening import OFFLINE
 import render_curriculum as RC
 import curriculum_framework as CF
 import speaking_enrichment as SE
+import final_curriculum as FQ
+import final_editorial_pass as EP
 from export_curriculum_docs import main as export_curriculum_docs
 from docx.enum.style import WD_STYLE_TYPE
 from docx.oxml import OxmlElement
@@ -75,6 +78,10 @@ NAV_TOPICS = [
     "Student Progress Record",
     "Final Speaking Assessment",
     "Listening Resource Status",
+    "Parallel Baseline and Final Forms",
+    "Implementation and Pacing",
+    "Research and Claims Notes",
+    "Editorial and Cultural Use Notes",
 ]
 
 
@@ -208,10 +215,12 @@ def _append_student_listening_index(document):
     document.add_page_break()
     document.add_heading("LISTENING AND VIDEO RESOURCE INDEX",level=1)
     document.add_paragraph(
-        "These original-publisher resources correspond to the listening questions "
-        "in Units 2–8. Open the official link before class and listen twice. "
-        "An internet connection may be required. The external videos are not "
-        "reproduced in this book.")
+        "These original-publisher pages are optional enrichment for Units 2–8. "
+        "They are not required for any answer, score, homework or progression "
+        "decision. The core listening task in every unit is an original "
+        "teacher-read passage with matched questions and an answer key. Open a "
+        "link before class only if local playback, captions and permissions "
+        "have been checked. The external videos are not reproduced in this book.")
     for number,unit,speaker,url in LISTENING_SOURCES:
         document.add_heading(f"Unit {number} — {unit}",level=2)
         paragraph=document.add_paragraph()
@@ -223,16 +232,20 @@ def _append_student_listening_index(document):
                 "A teacher-read original script and answer guide are included "
                 "in the companion Teacher Listening Guide.")
     document.add_paragraph(
-        "Before assigning the questions, the teacher should check that each "
-        "source can be played in the classroom. If a video cannot be accessed, "
-        "use an appropriate teacher-provided alternative instead.")
+        "Regional accessibility, captions, transcript accuracy and reuse "
+        "permission are NOT VERIFIED in this edition; no claim is made about "
+        "availability in Afghanistan. If a link cannot be played, use the "
+        "unit's original offline passage. Never grade learners on media they "
+        "could not hear.")
     document.add_heading("Optional research note — money and well-being",level=2)
     source=document.add_paragraph()
     source.add_run(
         "Research on income and happiness is more nuanced than a fixed income "
-        "threshold; results differ across individuals and measures. "
-        "For a research-based discussion see Killingsworth, Kahneman & Mellers (2023), "
-        "Income and emotional well-being: A conflict resolved. ")
+        "threshold; results differ across individuals and measures. For the "
+        "qualified course wording, complete citations and claim decisions, see "
+        "RESEARCH AND CLAIMS NOTES in the back matter. One starting point is "
+        "Killingsworth, Kahneman & Mellers (2023), Income and emotional "
+        "well-being: A conflict resolved. ")
     _append_hyperlink(source,"Read the open research abstract",
         "https://pubmed.ncbi.nlm.nih.gov/36857342/")
     return sum(url is not None for _,_,_,url in LISTENING_SOURCES)
@@ -385,6 +398,97 @@ def _editorial_and_cultural_edits(document):
     return applied
 
 
+def _replace_legacy_listening_with_offline_tasks(document):
+    """Retire video-dependent question blocks and insert offline-aligned tasks.
+
+    The original manuscript stays untouched. In the working proof, each
+    'Before Listening' section is replaced by a complete teacher-read passage
+    task whose questions match `build_master/offline_listening.py`. This removes
+    answer items that depend on unverified playback, captions or transcripts.
+    """
+    all_paragraphs = list(document.paragraphs)
+    heading_positions = [
+        i for i, p in enumerate(all_paragraphs)
+        if p.text.strip() == "Before Listening"
+        and p.style.name.startswith("Heading")
+    ]
+    if len(heading_positions) != 8:
+        raise AssertionError(
+            f"Expected 8 Before Listening sections, found {len(heading_positions)}")
+    replaced = []
+    for unit, start in enumerate(heading_positions, 1):
+        heading = all_paragraphs[start]
+        # Replace the full video-dependent block: Before Listening, Listening
+        # Strategy, Listening Comprehension and its answer items, up to the
+        # next independent activity heading (Group Discussion or Homework).
+        end = None
+        for candidate in all_paragraphs[start + 1:]:
+            text = candidate.text.strip()
+            if (candidate.style.name.startswith("Heading")
+                    and text and (
+                        text.casefold().startswith("group discussion")
+                        or text.casefold() == "homework"
+                        or text.casefold().startswith("discuss the following questions"))):
+                end = candidate
+                break
+        if end is None:
+            raise AssertionError(f"Unit {unit} listening section has no following activity heading")
+        # Remove every body node between the section heading and the next real
+        # heading, including blank paragraphs and page-break paragraphs.
+        node = heading._p.getnext()
+        removed = 0
+        while node is not None and node is not end._p:
+            following = node.getnext()
+            node.getparent().remove(node)
+            removed += 1
+            node = following
+        if removed < 8:
+            raise AssertionError(f"Unit {unit} listening block unexpectedly short: {removed}")
+
+        _edit_text_in_runs(heading, "Before Listening",
+                           "LISTENING: ORIGINAL CLASSROOM PASSAGE")
+        passage = OFFLINE[unit]
+        specs = [
+            ("Normal (Web)", f"Unit {unit} | {passage['title']}"),
+            ("Normal", "Your teacher will read an original passage twice. Do "
+                       "not read the script in advance. First listening: listen "
+                       "for the main idea without writing. Second listening: note "
+                       "keywords only, not a full transcript."),
+            ("Normal", "Before listening: in pairs, predict two ideas the "
+                       "passage might contain and give one reason for each "
+                       "prediction. You may use a fictional example."),
+            ("Normal", "Listening strategy: listen for the main message, one "
+                       "specific detail and one reason. If you miss a phrase, "
+                       "ask for repetition or clarification."),
+            ("Speaking Exercise Label 2", "Listening Comprehension"),
+            ("Normal", "Answer every question in a complete sentence. Use "
+                       "evidence from the passage; equivalent wording is "
+                       "acceptable. These are short-answer items, not a video quiz."),
+        ]
+        specs += [("Speaking Exercise Label 3", f"{i}. {question}")
+                  for i, (question, _answer) in enumerate(passage["checks"], 1)]
+        specs += [
+            ("Normal", "After listening: compare one answer with a partner, "
+                       "ask one genuine follow-up question, and give a 30–45-second "
+                       "retell with one improved sentence."),
+            ("Normal", "Your teacher has the original script and answer key. "
+                       "No internet connection, caption file or third-party "
+                       "transcript is needed. Discussion answers are "
+                       "illustrative, not exclusive."),
+        ]
+        new_paragraphs = []
+        for style, text in specs:
+            try:
+                new_paragraphs.append(document.add_paragraph(text, style=style))
+            except KeyError:
+                new_paragraphs.append(document.add_paragraph(text))
+        for paragraph in reversed(new_paragraphs):
+            heading._p.addnext(paragraph._p)
+        replaced.append({"unit": unit, "removed_blocks": removed,
+                         "offline_questions": len(passage["checks"])})
+    return replaced
+
+
 def _insert_student_front_matter(document):
     """Place the new course framework after 'How to Use This Book'.
 
@@ -531,11 +635,21 @@ def main():
     copyedit_counts = _verified_copyedits(original)
     contextual_fixes = _fix_contextual_listening_errors(original)
     editorial_cultural_edits = _editorial_and_cultural_edits(original)
+    offline_listening_replacements = _replace_legacy_listening_with_offline_tasks(original)
     inserted_studios = insert_studios(original)
     front_matter_blocks = _insert_student_front_matter(original)
     verified_external_listening_links = _append_student_listening_index(original)
     RC.student_back_matter(original)
+    RC.student_final_qa_appendix(original)
     set_page_number_footer(original, "Master Speaking")
+    editorial_pass = EP.apply_editorial_pass(original)
+    editorial_residuals = EP.validate_editorial_pass(original)
+    qa_dir = ROOT / ".qa" / "final"
+    qa_dir.mkdir(parents=True, exist_ok=True)
+    (qa_dir / "editorial_student.json").write_text(
+        json.dumps({"editorial_pass": editorial_pass,
+                    "editorial_residuals": editorial_residuals},
+                   ensure_ascii=False, indent=2), encoding="utf-8")
     original.save(WORKING)
 
     if libreoffice_available():
@@ -576,9 +690,17 @@ def main():
     for marker in ("COURSE FRAMEWORK AND LEARNING OUTCOMES",
                    "SPEAKING ASSESSMENT SYSTEM", "STUDENT PROGRESS RECORD",
                    "FINAL SPEAKING ASSESSMENT", "LISTENING RESOURCE STATUS",
+                   "PARALLEL BASELINE AND FINAL FORMS",
+                   "IMPLEMENTATION AND PACING", "RESEARCH AND CLAIMS NOTES",
+                   "EDITORIAL AND CULTURAL USE NOTES",
+                   "LISTENING: ORIGINAL CLASSROOM PASSAGE",
                    "You never have to talk about your own family"):
         if marker not in all_text:
             raise AssertionError(f"Working Student Book lost new section: {marker}")
+    for passage in OFFLINE.values():
+        for question, _answer in passage["checks"]:
+            if question not in all_text:
+                raise AssertionError(f"Working Student Book lost offline question: {question}")
     for n in range(1, 9):
         for marker in (f"UNIT {n} LEARNING FRAMEWORK",
                        f"PRONUNCIATION WORKSHOP {n}",
@@ -648,6 +770,9 @@ def main():
         "verified_copyedit_counts": copyedit_counts,
         "contextual_listening_edits": contextual_fixes,
         "editorial_and_cultural_edits": editorial_cultural_edits,
+        "offline_listening_replacements": offline_listening_replacements,
+        "final_editorial_pass": editorial_pass,
+        "final_editorial_residuals": editorial_residuals,
         "authored_speaking_studios": inserted_studios,
         "student_front_matter_blocks": front_matter_blocks,
         "curriculum_unit_frameworks": 8,
@@ -667,6 +792,14 @@ def main():
         "curated_epub_topics": [v[0] for v in curated_epub],
         "source_media_files": source_media,
         "epub_embedded_images": epub_images,
+        "retained_source_illustrations": epub_images,
+        "intentionally_retired_video_dependent_images": len(offline_listening_replacements),
+        "image_inventory_note": (
+            "The source has 25 media files: 24 convertible illustrations plus "
+            "one unsupported WDP/HD Photo file. Eight third-party video stills "
+            "inside the retired Before Listening blocks were removed together "
+            "with their unverified questions; all 16 remaining illustrations "
+            "are preserved. No decorative image was added or invented."),
         "source_graphic_properties": sum(1 for _ in original.element.body.iter(qn("wp:docPr"))),
         "proof_files": {p.name: p.stat().st_size for p in (WORKING, PDF, EPUB, HTML)},
     }
@@ -694,7 +827,7 @@ def main():
         lines.append(f"| {style_name} | {display} | {count} |")
     outline_report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     report["distinct_heading_1_2_labels"] = len(heading_inventory)
-    REPORT.write_text(
+    report_text = (
         "# Master Speaking — publication proof audit\n\n"
         "> PROOF BUILDS ONLY. This report establishes structural conversion checks, "
         "not an editorial signoff, perfect image parity, accessible EPUB, third-party "
@@ -702,8 +835,9 @@ def main():
         + "\n".join(f"- **{k.replace('_', ' ')}:** {v}" for k, v in report.items()) + "\n\n"
         "The original Master Speaking.docx is preserved unchanged. "
         "Review all pages, graphics, exercise keys, media links, navigation and EPUB "
-        "rendition on real devices before approving a release.\n",
-        encoding="utf-8")
+        "rendition on real devices before approving a release.\n")
+    REPORT.write_text(EP.normalize_text(FQ.redact_retired_wording(report_text)),
+                      encoding="utf-8")
     print("MASTER_PUBLICATION_REPORT=" + json.dumps(report, ensure_ascii=False))
     return 0
 

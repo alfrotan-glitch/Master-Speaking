@@ -4,20 +4,47 @@
 
 Grammar for Special Speaking is a separate 16-lesson course. Master Speaking remains a speaking-performance course. A teacher may take a 5–10 minute pattern focus from the grammar book only when it solves a problem observed in that unit's speaking task. Do not re-teach a whole grammar lesson inside a studio, and do not create separate learner tracks.
 
-| Master Speaking unit | Optional grammar lessons | Why it helps this speaking task | Short classroom use | Avoid |
-|---|---|---|---|---|
-| 1 — Communication | L3: Questions, Auxiliary Verbs, and Follow-up Questions; L12: Relative Clauses and Concise Descriptions | Unit 1 requires open questions, clarification and concise paraphrases of a partner's concern. | After attempt 1, drill two question forms and one short descriptive clause; return immediately to the role play. | Do not turn the studio into a question-form worksheet. |
-| 2 — Goals and Habits | L1: Tenses for Real Communication; L5: Conditionals for Decisions and Possibilities | Plans need a clear present routine, a future aim and an 'if ... then ...' fallback. | Use one timeline and one conditional frame while learners revise their coaching advice. | Do not drill all conditional types; only the real contingency. |
-| 3 — Emotional Intelligence | L4: Modal Verbs for Real-Life Situations; L6: Wishes, Regrets, and Hypothetical Situations | Polite requests, boundaries and alternative interpretations need modals and hypothetical language. | Contrast 'You must ...' with 'Could we ...?' and 'What if ...?' before the second role-play attempt. | Do not require personal regrets as practice content. |
-| 4 — Money and Happiness | L7: Comparisons Beyond the Basics; L8: Linking Ideas and Building Arguments | Budget decisions require explicit comparison criteria and a clear trade-off chain. | Give one comparative frame and one concession linker; learners apply them in the 75-second recommendation. | Do not make the arithmetic a grammar exercise. |
-| 5 — Artificial Intelligence | L9: Passive Voice in Natural English; L15: Hedging, Emphasis, and Natural Inversion | Policy language needs qualified claims and focus on the action or evidence rather than the speaker. | Model 'The claim should be checked' and 'Only if ... can we ...' for the policy briefing. | Do not reward impressive-sounding hedges that hide an unverified claim. |
-| 6 — Relationships | L10: Causative Structures; L11: Gerunds and Infinitives | Negotiating responsibilities involves arranging actions and committing to what someone will do. | Practise 'We'll have the room cleaned by ...' style arrangements and 'I can do ... / I can't promise ...' in the agreement. | Do not use real relationship histories as example sentences. |
-| 7 — Globalization | L13: Reported Speech and Reporting Verbs; L14: Participles and Advanced Sentence Patterns | Briefings retell a speaker's prediction and compress a causal chain into a longer turn. | Use one reporting verb and one reduced clause when learners retell the listening in 45 seconds. | Do not let the retelling become a written summary. |
-| 8 — English and Opportunity | L2: Telling Stories and Describing Experiences; L16: Grammar in Real Conversation | The capstone needs a specific example and responsive, unscripted answers. | Use one short past-tense example and two clarification moves during capstone rehearsal. | Do not assess memorised complexity as a proxy for communication. |
+| Grammar lesson | Master Speaking unit | Communicative function | Timing | Practical speaking task | Status |
+|---:|---|---|---|---|---|
+| L1: Tenses for Real Communication | Unit 2 — Goals and Habits | Describe routines and contingencies | 5–8 min after attempt 1 | Use one timeline and one conditional frame while learners revise their coaching advice. | Reinforcement — non-blocking |
+| L2: Telling Stories and Describing Experiences | Unit 8 — English and Opportunity | Tell a relevant story and manage a live exchange | 5–8 min after attempt 1 | Use one short past-tense example and two clarification moves during capstone rehearsal. | Reinforcement — non-blocking |
+| L3: Questions, Auxiliary Verbs, and Follow-up Questions | Unit 1 — Communication | Ask, clarify and paraphrase | 5–8 min after attempt 1 | After attempt 1, drill two question forms and one short descriptive clause; return immediately to the role-play. | Reinforcement — non-blocking |
+| L4: Modal Verbs for Real-Life Situations | Unit 3 — Emotional Intelligence | Soften requests and discuss alternatives | 5–8 min after attempt 1 | Contrast 'You must ...' with 'Could we ...?' and 'What if ...?' before the second role-play attempt. | Reinforcement — non-blocking |
+| L5: Conditionals for Decisions and Possibilities | Unit 2 — Goals and Habits | Describe routines and contingencies | 5–10 min optional extension or homework | Use one timeline and one conditional frame while learners revise their coaching advice. | Optional extension — non-blocking |
+| L6: Wishes, Regrets, and Hypothetical Situations | Unit 3 — Emotional Intelligence | Soften requests and discuss alternatives | 5–10 min optional extension or homework | Contrast 'You must ...' with 'Could we ...?' and 'What if ...?' before the second role-play attempt. | Optional extension — non-blocking |
+| L7: Comparisons Beyond the Basics | Unit 4 — Money and Happiness | Compare options and build an argument | 5–8 min after attempt 1 | Give one comparative frame and one concession linker; learners apply them in the 75-second recommendation. | Reinforcement — non-blocking |
+| L8: Linking Ideas and Building Arguments | Unit 4 — Money and Happiness | Compare options and build an argument | 5–10 min optional extension or homework | Give one comparative frame and one concession linker; learners apply them in the 75-second recommendation. | Optional extension — non-blocking |
+| L9: Passive Voice in Natural English | Unit 5 — Artificial Intelligence | Qualify claims and focus on evidence | 5–8 min after attempt 1 | Model 'The claim should be checked' and 'Only if ... can we ...' for the policy briefing. | Reinforcement — non-blocking |
+| L10: Causative Structures | Unit 6 — Relationships | Negotiate responsibilities and commitments | 5–8 min after attempt 1 | Practice 'We'll have the room cleaned by ...' style arrangements and 'I can do ... / I can't promise ...' in the agreement. | Reinforcement — non-blocking |
+| L11: Gerunds and Infinitives | Unit 6 — Relationships | Negotiate responsibilities and commitments | 5–10 min optional extension or homework | Practice 'We'll have the room cleaned by ...' style arrangements and 'I can do ... / I can't promise ...' in the agreement. | Optional extension — non-blocking |
+| L12: Relative Clauses and Concise Descriptions | Unit 1 — Communication | Ask, clarify and paraphrase | 5–10 min optional extension or homework | After attempt 1, drill two question forms and one short descriptive clause; return immediately to the role-play. | Optional extension — non-blocking |
+| L13: Reported Speech and Reporting Verbs | Unit 7 — Globalization | Report sources and add concise detail | 5–8 min after attempt 1 | Use one reporting verb and one reduced clause when learners retell the listening in 45 seconds. | Reinforcement — non-blocking |
+| L14: Participles and Advanced Sentence Patterns | Unit 7 — Globalization | Report sources and add concise detail | 5–10 min optional extension or homework | Use one reporting verb and one reduced clause when learners retell the listening in 45 seconds. | Optional extension — non-blocking |
+| L15: Hedging, Emphasis, and Natural Inversion | Unit 5 — Artificial Intelligence | Qualify claims and focus on evidence | 5–10 min optional extension or homework | Model 'The claim should be checked' and 'Only if ... can we ...' for the policy briefing. | Optional extension — non-blocking |
+| L16: Grammar in Real Conversation | Unit 8 — English and Opportunity | Tell a relevant story and manage a live exchange | 5–10 min optional extension or homework | Use one short past-tense example and two clarification moves during capstone rehearsal. | Optional extension — non-blocking |
+
+## Why each link exists
+
+- **L1 → Unit 2:** Plans need a clear present routine, a future aim and an 'if ... then ...' fallback. *Avoid:* Do not drill all conditional types; only the real contingency.
+- **L2 → Unit 8:** The capstone needs a specific example and responsive, unscripted answers. *Avoid:* Do not assess memorised complexity as a proxy for communication.
+- **L3 → Unit 1:** Unit 1 requires open questions, clarification and concise paraphrases of a partner's concern. *Avoid:* Do not turn the studio into a question-form worksheet.
+- **L4 → Unit 3:** Polite requests, boundaries and alternative interpretations need modals and hypothetical language. *Avoid:* Do not require personal regrets as practice content.
+- **L5 → Unit 2:** Plans need a clear present routine, a future aim and an 'if ... then ...' fallback. *Avoid:* Do not drill all conditional types; only the real contingency.
+- **L6 → Unit 3:** Polite requests, boundaries and alternative interpretations need modals and hypothetical language. *Avoid:* Do not require personal regrets as practice content.
+- **L7 → Unit 4:** Budget decisions require explicit comparison criteria and a clear trade-off chain. *Avoid:* Do not make the arithmetic a grammar exercise.
+- **L8 → Unit 4:** Budget decisions require explicit comparison criteria and a clear trade-off chain. *Avoid:* Do not make the arithmetic a grammar exercise.
+- **L9 → Unit 5:** Policy language needs qualified claims and focus on the action or evidence rather than the speaker. *Avoid:* Do not reward impressive-sounding hedges that hide an unverified claim.
+- **L10 → Unit 6:** Negotiating responsibilities involves arranging actions and committing to what someone will do. *Avoid:* Do not use real relationship histories as example sentences.
+- **L11 → Unit 6:** Negotiating responsibilities involves arranging actions and committing to what someone will do. *Avoid:* Do not use real relationship histories as example sentences.
+- **L12 → Unit 1:** Unit 1 requires open questions, clarification and concise paraphrases of a partner's concern. *Avoid:* Do not turn the studio into a question-form worksheet.
+- **L13 → Unit 7:** Briefings retell a speaker's prediction and compress a causal chain into a longer turn. *Avoid:* Do not let the retelling become a written summary.
+- **L14 → Unit 7:** Briefings retell a speaker's prediction and compress a causal chain into a longer turn. *Avoid:* Do not let the retelling become a written summary.
+- **L15 → Unit 5:** Policy language needs qualified claims and focus on the action or evidence rather than the speaker. *Avoid:* Do not reward impressive-sounding hedges that hide an unverified claim.
+- **L16 → Unit 8:** The capstone needs a specific example and responsive, unscripted answers. *Avoid:* Do not assess memorised complexity as a proxy for communication.
 
 ## Coverage
 
-All 16 grammar lessons are referenced once. The references are optional: a teacher uses a brief pattern only when an observed speaking problem makes it useful. The main course remains focused on speaking performance, with no duplicated grammar explanations inside the studios.
+All 16 grammar lessons are referenced once. No grammar lesson is a prerequisite, a gate or a condition for entering a Master Speaking unit. A teacher uses a brief pattern only when an observed speaking problem makes it useful. The main course remains focused on speaking performance, with no duplicated grammar explanations inside the studios.
 
 ## Student-facing cross-references
 

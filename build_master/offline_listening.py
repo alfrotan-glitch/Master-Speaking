@@ -1,10 +1,34 @@
-"""Teacher-owned original offline listening passages for Units 2–8.
+"""Teacher-owned original offline listening passages for Units 1–8.
 
 These passages are written specifically for the new Speaking Studios and have
 their OWN comprehension questions. They are alternatives to, not transcriptions
-of, the third-party TED/TED-Ed videos in the original manuscript.
+of, the third-party TED/TED-Ed videos in the original manuscript. They are the
+core assessed listening route; external videos are optional enrichment only.
 """
 OFFLINE = {
+    1: {
+        "title": "A conversation that felt heard",
+        "script": [
+            "Imagine that a classmate wants to tell you about a difficult day. You put your phone away, turn toward them, and give them time to speak. You are not trying to win an argument, deliver a perfect speech, or offer advice immediately. Your first goal is to understand what happened and help your classmate feel heard.",
+            "Good listening starts before the conversation. Find a place with fewer distractions. Silence notifications when possible, and prepare to pay attention. As the other person speaks, notice the main idea, not just the individual words. Do not spend the whole time planning what you will say next.",
+            "Questions can help. Open-ended questions such as 'What happened next?' or 'How did that affect you?' invite fuller explanations. A yes-or-no question can be useful, but it does not always give someone much room to express an idea.",
+            "Sometimes your attention drifts. That happens to everyone. Rather than pretending you understood, say, 'Sorry, I missed the last part. Could you say that again?' Asking for clarification shows that understanding matters to you.",
+            "Finally, listening does not require agreement. You can listen carefully and still disagree respectfully. When people feel safe to explain themselves without being interrupted or judged immediately, they are more willing to share honest thoughts. Over time, that kind of listening can build trust and stronger relationships."
+        ],
+        "checks": [
+            ("What is the listener's first goal?",
+             "To understand what happened and help the classmate feel heard."),
+            ("What should the listener do before an important conversation?",
+             "Find a place with fewer distractions and silence notifications when possible."),
+            ("What type of questions can invite a fuller explanation?",
+             "Open-ended questions, such as 'What happened next?' or 'How did that affect you?'"),
+            ("What should the listener do if attention drifts?",
+             "Ask the speaker to repeat what was missed instead of pretending to understand."),
+            ("Does careful listening require agreement?",
+             "No. A listener can understand and still disagree respectfully.")
+        ],
+        "talk": "Which action in the passage most clearly shows respect? Explain using a fictional classroom example."
+    },
     2: {
         "title": "A goal that survived a busy week",
         "script": [

@@ -1,6 +1,8 @@
 # Master Speaking — content/evidence inventory
 
 > Machine-extracted REVIEW QUEUE, not an editorial verdict. URLs are unverified; research claims and media instructions are flagged for qualified human checking.
+>
+> **Historical source evidence (14 December 2026):** this file quotes the original manuscript verbatim. Retired claims, video-dependent questions and outdated wording here are audit evidence, not current course text. Use the rebuilt Student/Teacher books and `docs/master-speaking-claims-verification.md` for current wording.
 
 - Non-empty body paragraphs: **2084**
 - Embedded external relationship URLs: **0**

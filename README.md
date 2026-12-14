@@ -88,11 +88,16 @@ python3 -m venv .venv
 .venv/bin/python tools/validate_publication.py
 .venv/bin/python tools/quality_audit_20.py
 .venv/bin/python tools/validate_master_improvements.py
-.venv/bin/python -m pip install -r tools/requirements-qa.txt   # optional official EPUBCheck
+.venv/bin/python tools/test_pdf_heading_normalisation.py
+.venv/bin/python tools/validate_final_qa.py
+.venv/bin/python tools/render_visual_qa.py
+.venv/bin/python tools/generate_editorial_report.py
+.venv/bin/python tools/generate_automated_test_results.py   # complete local suite + report
+.venv/bin/python -m pip install -r tools/requirements-qa.txt   # official EPUBCheck + portable JRE
 .venv/bin/python tools/run_epubcheck.py
 ```
 
-`validate_master_improvements.py` inspects the **generated** Student and Teacher DOCX, PDF, EPUB and HTML editions: curriculum coverage, 40 lesson plans, book alignment, the six-criterion rubric, accessibility metadata, A4 PDF text and bookmarks, EPUB XML/navigation/links/alt attributes, HTML anchors, resource links and honest listening statuses. It writes `docs/master-speaking-automated-validation.md`. `run_epubcheck.py` runs the official W3C EPUBCheck 5.4.0 jar on all four EPUBs using a portable JRE and writes `docs/master-speaking-epubcheck-results.md`.
+`validate_master_improvements.py` inspects the **generated** Student and Teacher DOCX, PDF, EPUB and HTML editions: curriculum coverage, 48 session plans (40 lessons + 8 assessed Studios), book alignment, the six-criterion rubric, accessibility metadata, A4 PDF text and bookmarks, EPUB XML/navigation/links/alt attributes, HTML anchors, resource links and honest listening statuses. It writes `docs/master-speaking-automated-validation.md`. `validate_final_qa.py` adds cross-format checks for the final-QA sections, parallel forms, qualified claims, offline keys, cultural review, grammar links, student-talk-time audit and report residuals. `test_pdf_heading_normalisation.py` regression-tests the LibreOffice wrapped-heading CI defect. `run_epubcheck.py` runs the official W3C EPUBCheck 5.4.0 jar on all four EPUBs using a portable JRE and writes `docs/master-speaking-epubcheck-results.md`. `generate_automated_test_results.py` rebuilds both books and records the complete local suite in `docs/master-speaking-automated-test-results.md`.
 
 The source QA checks syllabus titles, all 16 lesson frameworks, pathways, practice/answer-key counts, assessment order and scope, the final-assessment matrix, known grammar regressions, DOCX headings, A4 layout, Lesson 1's approved revision (three core rule groups, 5+4 practice), Pair Speaking vs Real Talk separation, and heading-to-content flow. The publication validator checks **both the Student Book and Teacher's Book** independently for DOCX structure, searchable A4 PDF text and bookmarks, EPUB XML/package/navigation/local links, and required-section consistency across formats.
 
@@ -126,19 +131,18 @@ A source-aware, reproducible [20-dimension audit](docs/quality-audit-20-dimensio
 
 ## Master Speaking listening resources and teacher companion
 
-The **Master Speaking** working edition contains an accessible *Listening and Video Resource Index*: seven original-publisher TED/TED-Ed links aligned to Units 2–8. Unit 1 instead has an original teacher-delivered [listening script and complete answer key](docs/master-speaking-teacher-listening-guide.md), because the original manuscript did not identify a verifiable video. [Read the source-matching and rights register](docs/master-speaking-listening-rights-register.md). The videos are linked, **not copied or redistributed**; their availability and reuse permissions must be checked separately.
+The **Master Speaking** working edition uses an original teacher-read passage as the core assessed listening route in **all eight units**; all eight scripts, short-answer questions and complete keys are in `build_master/offline_listening.py`, the Teacher's Book and `docs/master-speaking-listening-audit.md`. The optional *Listening and Video Resource Index* retains seven original-publisher TED/TED-Ed links for Units 2–8. Those pages are marked **Optional / Unverified / Not assessed**: playback, regional availability, captions, transcript accuracy and reuse permission are not verified, and no question, score or progression decision depends on them. [Read the source-matching and rights register](docs/master-speaking-listening-rights-register.md). The videos are linked, **not copied or redistributed**.
 
 The [content-evidence inventory](docs/master-speaking-content-evidence.md) and [complete listening question review](docs/listening-lesson-review.md) make specific language edits, missing sources and dated statements auditable. Both publications are still labelled proof or unapproved where independent print, pedagogy and licensing signoffs are absent.
 
 ### Building Master Speaking from the authoritative sources
 
 ```bash
-python tools/build_master_publication.py        # Student DOCX/PDF/EPUB/HTML + generated curriculum docs
+python tools/build_master_publication.py          # Student DOCX/PDF/EPUB/HTML + curriculum/QA docs
 python tools/build_master_teacher_publication.py  # Teacher DOCX/PDF/EPUB/HTML
-python tools/quality_audit_20.py
-python tools/validate_master_improvements.py
+python tools/generate_automated_test_results.py    # full reproducible local suite
 ```
 
-The original manuscript is not overwritten. `build_master/speaking_studios.py` supplies the eight speaking studios, `build_master/offline_listening.py` supplies the seven original no-internet listening passages, and the new `build_master/curriculum_framework.py`, `speaking_enrichment.py` and `render_curriculum.py` supply the outcomes, workshops, fluency ladder, assessments and 40 lesson plans. The publisher saves the working copies to `proof/` and regenerates five curriculum documents under `docs/`.
+The original manuscript is not overwritten. `build_master/speaking_studios.py` supplies the eight speaking studios, `build_master/offline_listening.py` supplies eight original no-internet listening passages, and `build_master/curriculum_framework.py`, `speaking_enrichment.py`, `final_curriculum.py`, `final_editorial_pass.py` and `render_curriculum.py` supply the outcomes, workshops, fluency ladder, assessments, parallel forms, source/claim audit, cultural review and 48 session plans. The publisher saves the working copies to `proof/` and regenerates eleven curriculum/final-QA documents plus the publication and validation reports under `docs/`.
 
-**Publisher portability.** CI uses LibreOffice Writer for A4 PDF and the pinned `pypandoc-binary==1.15` wheel (Pandoc 3.6.1) for EPUB/HTML. That version is preferred because Pandoc 3.9 drops two embedded images from this manuscript's EPUB; set `MASTER_SPEAKING_USE_SYSTEM_PANDOC=1` only after checking a system Pandoc for image fidelity. When LibreOffice is unavailable, `tools/publish_fallback.py` renders a searchable A4 PDF with PyMuPDF Story (bookmarks and page numbers included). The fallback PDF's pagination differs from LibreOffice's; the build report records the engine used. Both paths produce the same DOCX source content and are validated independently.
+**Publisher portability.** CI uses LibreOffice Writer for A4 PDF and the pinned `pypandoc-binary==1.15` wheel (Pandoc 3.6.1) for EPUB/HTML. That version is preferred because Pandoc 3.9 dropped two of the 24 then-convertible source illustrations in testing. Final QA intentionally retired eight third-party video stills together with their unverified video-dependent questions; all **16 remaining source illustrations** are preserved by Pandoc 3.6.1. Set `MASTER_SPEAKING_USE_SYSTEM_PANDOC=1` only after checking a system Pandoc for image fidelity. When LibreOffice is unavailable, `tools/publish_fallback.py` renders a searchable A4 PDF with PyMuPDF Story (bookmarks and page numbers included). The fallback PDF's pagination differs from LibreOffice's; the build report records the engine used. Both paths produce the same DOCX source content and are validated independently.

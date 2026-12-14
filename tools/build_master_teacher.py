@@ -3,11 +3,13 @@
 
 Both volumes share build_master/speaking_studios.py as their lesson authority.
 This manuscript includes implementable procedures, spoken models, feedback,
-common corrections, assessment anchors, original Unit 1 listening script and
-publisher-hosted (not copied) video resources for Units 2–8.
+common corrections, assessment anchors, eight original offline listening
+scripts with answer keys, and optional publisher-hosted (not copied) video
+links for Units 2–8. External media is never required for assessment.
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -28,6 +30,8 @@ from speaking_studios import UNITS  # noqa
 from offline_listening import OFFLINE
 from listening_resources import LISTENING_SOURCES  # noqa
 import render_curriculum as RC  # noqa
+import final_curriculum as FQ  # noqa
+import final_editorial_pass as EP  # noqa
 from publish_fallback import set_page_number_footer  # noqa
 
 OUT=ROOT/"proof"/"Master Speaking — Teacher's Book (TOEFL House).docx"
@@ -247,10 +251,12 @@ def unit_guide(doc,U):
     heading(doc,"Short model exchange",2)
     for line in U["model"]:
         para(doc,line,style="Studio Quote")
-    if n in OFFLINE:
+    if n in OFFLINE and n != 1:
+        # Unit 1's original script and full key are in the dedicated Listening
+        # Delivery section, avoiding a duplicate passage in the unit guide.
         offline=OFFLINE[n]
         heading(doc,"No-internet alternative listening",2)
-        para(doc,"Read this original passage once without interruptions, then a second time for note-taking. This is NOT the transcript of the publisher-hosted video. Students use the corresponding questions in their speaking studio.",style="Studio Note")
+        para(doc,"Core offline route: read this original passage once without interruptions, then a second time for note-taking. It is NOT the transcript of a publisher-hosted video. Students answer the matching short-answer questions in Chapter 2 and use the same passage for the Studio retell. Use the key below; suggested discussion answers are illustrative, not exclusive.",style="Studio Note")
         para(doc,offline["title"],bold=True,color=TEAL)
         for paragraph in offline["script"]:
             para(doc,paragraph)
@@ -276,35 +282,60 @@ def unit_guide(doc,U):
 
 def listening(doc):
     heading(doc,"LISTENING DELIVERY AND ANSWER GUIDANCE")
-    para(doc,"The Master Speaking student edition contains a resource index. It links to publicly hosted publisher pages; it does not contain licensed recordings. Preview every video locally, check captions and playback, and do not grade learners on media they cannot access. The following original Unit 1 recording script is provided for immediate classroom use.")
+    para(doc,"The eight original teacher-read passages below are the core, "
+         "offline listening route. Every Student Book Chapter 2 task and every "
+         "Studio retell uses one of these passages and its matching short-answer "
+         "key. Optional publisher-hosted pages are listed at the end for "
+         "enrichment only: no playback, regional accessibility, caption, "
+         "transcript accuracy or reuse permission is claimed as verified.")
+    heading(doc,"Standard two-reading procedure",2)
+    for i,step in enumerate(FQ.LISTENING_TEACHER_PROCEDURE,1):
+        para(doc,f"{i}. {step}")
     heading(doc,"Unit 1 | Original active-listening passage",2)
-    script=[
-        "Imagine that a classmate wants to tell you about a difficult day. You put your phone away, turn toward them, and give them time to speak. You are not trying to win an argument, deliver a perfect speech, or offer advice immediately. Your first goal is to understand what happened and help your classmate feel heard.",
-        "Good listening starts before the conversation. Find a place with fewer distractions. Silence notifications when possible, and prepare to pay attention. As the other person speaks, notice the main idea, not just the individual words. Do not spend the whole time planning what you will say next.",
-        "Questions can help. Open-ended questions such as 'What happened next?' or 'How did that affect you?' invite fuller explanations. A yes-or-no question can be useful, but it does not always give someone much room to express an idea.",
-        "Sometimes your attention drifts. That happens to everyone. Rather than pretending you understood, say, 'Sorry, I missed the last part. Could you say that again?' Asking for clarification shows that understanding matters to you.",
-        "Finally, listening does not require agreement. You can listen carefully and still disagree respectfully. When people feel safe to explain themselves without being interrupted or judged immediately, they are more willing to share honest thoughts. Over time, that kind of listening can build trust and stronger relationships."
-    ]
-    para(doc,"Read the passage once for its main idea, and once for specific answers. Do not distribute the passage until after the first listening attempt.",style="Studio Note")
-    for p in script:para(doc,p)
+    unit1=OFFLINE[1]
+    para(doc,unit1["title"],bold=True,color=TEAL)
+    para(doc,"Read the passage once for its main idea and once for specific "
+         "answers. Do not distribute the script until after the first listening "
+         "attempt.",style="Studio Note")
+    for paragraph in unit1["script"]:
+        para(doc,paragraph)
     heading(doc,"Unit 1 | Answer key",3)
-    para(doc,"Multiple choice: 1 B (feel understood), 2 A (remove distractions), 3 B (open-ended questions), 4 B (request repetition), 5 B (trust and stronger relationships).")
-    para(doc,"True/False: 1 True. 2 False — interruption does not show interest. 3 True. 4 False — listening does not require agreement. 5 True.")
-    heading(doc,"Units 2–8 | Original-publisher video index",2)
+    for i,(question,answer) in enumerate(unit1["checks"],1):
+        para(doc,f"{i}. {question}  Answer: {answer}")
+    lead(doc,"After-listening interaction",unit1["talk"])
+    para(doc,"Accept equivalent wording when it is supported by the passage. "
+         "Suggested discussion answers in this book are illustrative, not "
+         "exclusive.",style="Studio Note")
+    heading(doc,"All eight offline routes and key locations",2)
+    for n in range(1,9):
+        passage=OFFLINE[n]
+        location=("this section" if n==1
+                  else f"the Unit {n} guide, 'No-internet alternative listening'")
+        para(doc,f"Unit {n} — {passage['title']}: {len(passage['checks'])} "
+             f"short-answer items with a complete key in {location}. "
+             f"Transfer question: {passage['talk']}")
+    heading(doc,"Units 2–8 | Optional publisher-page index",2)
+    para(doc,"These links are not required for any answer or score. Keep "
+         "third-party media on its original host; do not reproduce a "
+         "proprietary transcript.",style="Studio Note")
     for n,theme,title,url in LISTENING_SOURCES[1:]:
         heading(doc,f"Unit {n}: {theme}",3)
         para(doc,title,bold=True)
-        publisher_link(doc,"Open original video on the publisher's website",url)
+        publisher_link(doc,"Open optional publisher page",url)
         para(doc,f"Printed address for a non-clickable copy: {url}",style="Studio Note")
-        para(doc,"Before assessment: confirm every multiple-choice and True/False key against the actual playable recording. The teacher should have a legal transcript or suitable alternative available. No unverified key is asserted here.",style="Studio Note")
+        para(doc,"Status: optional enrichment; playback, captions, regional "
+             "access, question alignment to the video and reuse permission "
+             "NOT VERIFIED. Use the original offline passage instead.",style="Studio Note")
     heading(doc,"When the source cannot be played",2)
-    para(doc,"Replace a viewing-dependent score with an original teacher-read passage and newly aligned questions. Keep the same speaking goal, but do not silently substitute unrelated media and retain the old answer key.")
+    para(doc,"Use the unit's original passage and key. Keep the same speaking "
+         "goal, follow-up question, paraphrase and improved retell. Do not "
+         "silently substitute unrelated media and retain an old answer key.")
     doc.add_page_break()
 
 
 def close(doc):
     heading(doc,"FINAL PERFORMANCE AND TEACHER RECORD")
-    para(doc,"Use the Unit 8 capstone: a 90-second argument linked to a unit topic, a relevant example, an acknowledged alternative view, and two unscripted follow-up questions. Ask learners to clarify or repair once if necessary. Score all six criteria with written evidence, then complete the learner's progress record.")
+    para(doc,"Administer parallel Form B under the same conditions as baseline Form A before the richer Unit 8 capstone. Form B is the fair progress-comparison task; both forms use a 60-second response, one unscripted examiner question, one learner clarification question, the same preparation and the same six criteria. The capstone is a separate 90-second argument linked to a unit topic, with a relevant example, an acknowledged alternative view and two unscripted follow-up questions. Ask learners to clarify or repair once if necessary. Score all six criteria with written evidence, then complete the learner's progress record. Do not compare the capstone raw total directly with Form A.")
     heading(doc,"Final assessment record — six criteria",2)
     for label in ("Learner / date / prompt", "Preparation and speaking time",
                   "Fluency and coherence /4",
@@ -332,6 +363,7 @@ def main():
     setup(doc)
     cover(doc)
     RC.teacher_front_matter(doc)
+    RC.teacher_final_qa_sections(doc)
     foundation(doc)
     for U in UNITS:
         unit_guide(doc,U)
@@ -339,8 +371,20 @@ def main():
     listening(doc)
     close(doc)
     set_page_number_footer(doc, "Master Speaking — Teacher's Book")
+    editorial_pass = EP.apply_editorial_pass(doc)
+    editorial_residuals = EP.validate_editorial_pass(doc)
+    qa_dir = ROOT / ".qa" / "final"
+    qa_dir.mkdir(parents=True, exist_ok=True)
+    (qa_dir / "editorial_teacher.json").write_text(
+        json.dumps({"editorial_pass": editorial_pass,
+                    "editorial_residuals": editorial_residuals},
+                   ensure_ascii=False, indent=2), encoding="utf-8")
     OUT.parent.mkdir(exist_ok=True)
     doc.save(OUT)
+    print("TEACHER_EDITORIAL_PASS:", editorial_pass["exact_replacements"],
+          "exact,", editorial_pass["style_replacements"], "style,",
+          editorial_pass["whitespace_nodes_normalized"], "whitespace;",
+          "residuals:", editorial_residuals["residual_markers"])
     print("MASTER_TEACHER_BOOK:",OUT,OUT.stat().st_size, "bytes")
     return 0
 

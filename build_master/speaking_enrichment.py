@@ -1084,14 +1084,19 @@ LISTENING_INVENTORY = {
     "environment": "This sandbox permits outbound access to github.com, "
         "codeload.github.com, api.github.com, registry.npmjs.org, pypi.org and "
         "files.pythonhosted.org only. A live request to www.ted.com failed "
-        "(SSL_ERROR_SYSCALL), so no external playback, captions, transcript or "
-        "licence claim is verified here.",
-    "status_vocabulary": ["Verified", "Needs replacement", "Needs transcript",
-                          "Needs permission review", "Offline-ready"],
-    "policy": "Linking to a public publisher page is not permission to reproduce "
-        "audio, video, stills or a proprietary transcript. Third-party media "
-        "remains on its original host. If a stream is unavailable, use the "
-        "original offline passage and never grade content learners could not hear.",
+        "(SSL_ERROR_SYSCALL), so no external playback, regional accessibility, "
+        "captions, transcript or license claim is verified here. This is an "
+        "environment limitation, not evidence that the resources are or are not "
+        "available in Afghanistan.",
+    "status_vocabulary": ["Verified", "Offline-ready", "Optional", "Unverified",
+                          "Not assessed"],
+    "policy": "The eight original teacher-read passages are the core listening "
+        "route and have matched answer keys. Video-dependent questions have been "
+        "retired from the Student Book. Third-party pages are optional enrichment "
+        "only: no score, homework or progression decision may depend on them. "
+        "Linking is not permission to reproduce audio, video, stills or a "
+        "proprietary transcript. Regional access, captions and rights remain "
+        "unverified; no claim is made about availability in Afghanistan.",
     "items": [],
 }
 
@@ -1146,8 +1151,31 @@ LISTENING_ROWS = [
      "Original offline passage 'An interview that measured understanding'"),
 ]
 
-# Each external row has a matching offline original for Units 2–8.
+# Final QA decision: the original teacher-read passage is the core listening
+# route in every unit. Third-party videos are optional enrichment and are never
+# required for an answer, a score or course completion. No live playback,
+# caption, transcript, regional-access or rights claim is made for them.
+LISTENING_ROWS = [
+    (n, title, url,
+     "Optional third-party enrichment; not assessed" if url else "TOEFL HOUSE original",
+     ["Optional", "Unverified", "Not assessed"] if url
+     else ["Verified", "Offline-ready"],
+     "Not reproduced; captions/transcript NOT VERIFIED" if url
+     else "Original teacher-read script supplied",
+     "Playback and regional access NOT VERIFIED" if url
+     else "Not applicable — the teacher reads the original script aloud",
+     "Legacy video-dependent questions retired; offline questions and key aligned"
+     if url else "Matched short-answer key verified in the repository",
+     "Reuse permission NOT VERIFIED; link only" if url
+     else "No third-party permission needed for the original text",
+     offline)
+    for (n, title, url, kind, statuses, transcript, playback, alignment,
+         rights, offline) in LISTENING_ROWS
+]
+
+# Each unit has a matching offline original with questions and answers.
 LISTENING_OFFLINE_ROWS = [
+    (1, "A conversation that felt heard", ["Verified", "Offline-ready"]),
     (2, "A goal that survived a busy week", ["Verified", "Offline-ready"]),
     (3, "A deadline and two explanations", ["Verified", "Offline-ready"]),
     (4, "A grant with more than one good use", ["Verified", "Offline-ready"]),
@@ -1251,6 +1279,9 @@ def validate_enrichment():
     assert len(RUBRIC) == 6
     assert all(len(c["levels"]) == 4 for c in RUBRIC)
     assert set(GRAMMAR_INTEGRATION) >= set(range(1, 9))
+    assert [row[0] for row in LISTENING_ROWS] == list(range(1, 9))
+    assert [row[0] for row in LISTENING_OFFLINE_ROWS] == list(range(1, 9))
+    assert all("Optional" in row[4] for row in LISTENING_ROWS if row[2])
     required = ("title", "focus", "explanation", "examples", "teacher_model",
                 "controlled", "guided", "communicative", "feedback", "teacher_notes")
     for unit, workshop in PRONUNCIATION_WORKSHOPS.items():

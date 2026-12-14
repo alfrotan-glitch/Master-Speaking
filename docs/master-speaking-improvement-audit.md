@@ -6,6 +6,8 @@
 **Scope:** the *Master Speaking* product only. `Grammar for Special Speaking` is audited as a complementary resource, not merged.
 
 > **Evidence convention.** **[V]** = verified in this workspace by reading files or running a command on 14 December 2026. **[A]** = an assumption or professional judgement that still needs human/classroom verification. No external media link, copyright permission, CEFR certificate, expert review or classroom outcome is claimed as verified.
+>
+> **Status note (final QA):** this is a historical pre-implementation audit. Its early pacing assumption has been superseded by `docs/master-speaking-implementation-pacing.md` and both revised books: 48 contact sessions = 40 lessons + 8 assessed Studios. Do not use this document's earlier timing estimate for delivery.
 
 ---
 
@@ -77,7 +79,7 @@ A separate 16-lesson course with Student and Teacher editions (`build_spec/` →
 
 ## 4. Structural inconsistencies [V]
 
-* Eight units are described as **four chapters each** in "How to Use This Book" (Chapter 4 = Research & Presentation), but the publication build curates only 12 chapter/topic bookmarks and the studio insertion anchors on eight "Chapter 1" starts. The visible unit headings in the source contents use different titles from the thematic unit names requested by the programme (e.g. `UNIT 6: MARRIAGE`, `UNIT 8: LINGUA FRANCA`).
+* Eight units are described as **four chapters each** in "How to Use This Book" (Chapter 4 = Research & Presentation), but the publication build curates only 12 chapter/topic bookmarks and the studio insertion anchors on eight "Chapter 1" starts. The visible unit headings in the source contents use different titles from the thematic unit names requested by the program (e.g. `UNIT 6: MARRIAGE`, `UNIT 8: LINGUA FRANCA`).
 * The source's fixed page-number contents (`Page 2`, `Page 42`, …) no longer matches any generated edition; `integrate_studios._refresh_contents()` removes eight of them, but the underlying source still contains a hard-coded table of contents and "Forward" (not "Foreword") plus letter-based page labels (`A`, `C`). **[V]**
 * Heading semantics are inconsistent: 133 `Heading 1`, 91 `Heading 2`, 286 `Heading 3` paragraphs in the original, with exercise questions styled as headings. The proof pipeline demotes 305 prompt headings, but the underlying document remains semantically noisy. **[V]**
 * Terminology varies: `Speaking Through Listening` / `Speaking through Listening`, `MINI-DEBATE` / `Mini Debate`, `Pronunciation Clinic` / `Skill: …`, `True or False` / `True/False`, `TED-Ed lesson` used for talks that are not TED-Ed. **[V]**
@@ -86,14 +88,14 @@ A separate 16-lesson course with Student and Teacher editions (`build_spec/` →
 
 ## 5. Missing learning outcomes [V]
 
-Absent: recommended entry level; prerequisite skills; target exit level; CEFR rationale; course-completion outcomes; per-unit measurable outcomes with conditions (time, support, observable behaviour); placement and progression guidance; differentiation policy. No document states what a learner can *do* at the end of the course that they could not do at the start.
+Absent: recommended entry level; prerequisite skills; target exit level; CEFR rationale; course-completion outcomes; per-unit measurable outcomes with conditions (time, support, observable behavior); placement and progression guidance; differentiation policy. No document states what a learner can *do* at the end of the course that they could not do at the start.
 
 **Level evidence (not a label):** reading passages and tasks use B2–C1 lexis and demands (*prosocial spending, psychologically safe environment, systemic risk, self-fulfilling prophecy, prohibitive, far-reaching consequences, reappraisal, resilience*), authentic TED talks, mini-debates, research presentations and 2-minute individual talks. Studio language frames and role cards are accessible to a strong B1/B2 learner. **[V]** **[A]** This suggests a **B1+–B2 entry / B2 target with C1-oriented stretch**, not a uniform B2 or C1 course; a formal CEFR alignment needs a qualified reviewer and a placement sample.
 
 ## 6. Speaking practice gaps [V]
 
-* No explicit student-talk-time target per lesson; no timed 30/60/120-second strand; no impromptu-speaking strand; no picture/situation description; no systematic retelling/summarising; no repeat-and-improve recording; no pair conversation simulations beyond the studios; no follow-up-question drill.
-* Clarifying, paraphrasing, agreeing/disagreeing politely, comparing/evaluating, problem/solution, negotiating and spontaneous repair are practised in some studios but are neither sequenced nor assessed.
+* No explicit student-talk-time target per lesson; no timed 30/60/120-second strand; no impromptu-speaking strand; no picture/situation description; no systematic retelling/summarizing; no repeat-and-improve recording; no pair conversation simulations beyond the studios; no follow-up-question drill.
+* Clarifying, paraphrasing, agreeing/disagreeing politely, comparing/evaluating, problem/solution, negotiating and spontaneous repair are practiced in some studios but are neither sequenced nor assessed.
 * The original "Speaking Challenge" sections mostly ask for a prepared research presentation; very few require an unscripted response to a partner.
 
 ## 7. Pronunciation gaps [V]
@@ -170,8 +172,8 @@ The Teacher's Book has course-method notes, a 60-minute studio plan, unit guides
 
 ## 14. Assumptions requiring human confirmation [A]
 
-1. Classes meet 1–2 times per week for 60–90 minutes over roughly 12–16 weeks; the existing Teacher's Book specifies a 60-minute studio.
+1. Historical assumption, now superseded: classes meet 1–2 times per week for 60–90 minutes over roughly 12–16 weeks; the existing Teacher's Book specifies a 60-minute studio. See the final pacing guide for the adopted 40-lessons-plus-8-Studios plan.
 2. Learners are Afghan adolescents/adults in TOEFL House Special Speaking classes with mixed B1+–B2 ability.
 3. Audio for pronunciation modeling is delivered live by the teacher; no recorded audio assets are currently in the repository.
 4. The original 24 chapters remain teachable content; the new framework overlays sequence and speaking purpose rather than replacing them.
-5. The eight existing studio themes match the eight requested thematic units (Communication, Goals and Habits, Emotional Intelligence, Money and Happiness, AI, Relationships, Globalization, English and Opportunity) — verified by data, but the mapping of the original unit titles to the programme labels needs publisher confirmation.
+5. The eight existing studio themes match the eight requested thematic units (Communication, Goals and Habits, Emotional Intelligence, Money and Happiness, AI, Relationships, Globalization, English and Opportunity) — verified by data, but the mapping of the original unit titles to the program labels needs publisher confirmation.

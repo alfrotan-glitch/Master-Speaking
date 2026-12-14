@@ -14,11 +14,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import curriculum_framework as CF
 import speaking_enrichment as SE
+import final_curriculum as FQ
+from final_editorial_pass import normalize_text
+from offline_listening import OFFLINE
 
 
 def _write(name: str, text: str):
     path = ROOT / "docs" / name
-    path.write_text(text.rstrip() + "\n", encoding="utf-8")
+    path.write_text(normalize_text(text.rstrip()) + "\n", encoding="utf-8")
     print("DOC:", path.relative_to(ROOT))
 
 
@@ -58,10 +61,10 @@ def learning_outcomes():
     lines += [f"{i}. {o}" for i, o in enumerate(CF.COURSE_OUTCOMES, 1)]
     lines += ["", "## Ten-stage lesson architecture", ""]
     lines += [f"{i}. {s}" for i, s in enumerate(CF.LESSON_ARCHITECTURE, 1)]
-    lines += ["", "| Lesson | Minutes | Minimum learner talk | Objective |",
+    lines += ["", "| Session type | Minutes | Minimum learner talk | Objective |",
               "|---|---:|---:|---|"]
-    for b in CF.CHAPTER_BLUEPRINTS:
-        lines.append(f"| {b['code']} — {b['name']} | {b['minutes']} | "
+    for b in [*CF.CHAPTER_BLUEPRINTS, CF.STUDIO_SESSION_BLUEPRINT]:
+        lines.append(f"| {b['lesson_label']} — {b['name']} | {b['minutes']} | "
                      f"{b['student_talk_minutes']} | {b['objective']} |")
     lines += ["", "## Unit-level measurable speaking outcomes", ""]
     for n in range(1, 9):
@@ -69,17 +72,21 @@ def learning_outcomes():
         lines += [f"### Unit {n} — {u['theme']} ({u['band']})", "",
                   f"Original unit: {u['original_title']}.", ""]
         lines += [f"- {o}" for o in u["outcomes"]]
-        lines += ["", "**Five-lesson roadmap (objective → measurable output → homework)**", "",
-                  "| Lesson | Objective | Output | Homework |", "|---|---|---|---|"]
+        lines += ["", "**Five lessons plus one assessed Studio (objective → measurable output → homework)**", "",
+                  "| Session | Objective | Output | Homework |", "|---|---|---|---|"]
         for i, b in enumerate(CF.CHAPTER_BLUEPRINTS):
             objective = (u["lesson_objectives"][i] if i < 4
-                         else "Complete the studio negotiation and the assessed "
-                              "speaking performance.")
+                         else "Prepare the studio negotiation, the unscripted "
+                              "twist and the assessed speaking performance.")
             output = (u["lesson_outputs"][i] if i < 4
-                      else SE.FLUENCY_LADDER[n]["assessed"]["task"])
+                      else "A first and improved studio attempt with one clearer repair.")
             homework = (u["lesson_homework"][i] if i < 4
                         else SE.STUDIO_UPGRADES[n]["homework"])
-            lines.append(f"| {b['code']} | {objective} | {output} | {homework} |")
+            lines.append(f"| {b['lesson_label']} | {objective} | {output} | {homework} |")
+        lines.append(f"| Studio session — assessed performance | "
+                     f"{CF.STUDIO_SESSION_BLUEPRINT['objective']} | "
+                     f"{SE.FLUENCY_LADDER[n]['assessed']['task']} | "
+                     f"{SE.STUDIO_UPGRADES[n]['homework']} |")
         lines += ["", "**Interaction focus:** " + ", ".join(
             CF.SPEAKING_FUNCTIONS[i - 1] for i in CF.FUNCTION_COVERAGE[n]) + ".", ""]
     lines += ["## Twelve-ability coverage matrix", "",
@@ -132,11 +139,45 @@ def assessment_rubric():
     lines += ["", "## Rater consistency and fair scoring", ""]
     lines += [f"- {s}" for s in a["rater_guidance"]]
     lines += [f"- {s}" for s in SE.RUBRIC_GUIDANCE]
+    lines += ["", "## Parallel baseline and final forms", "",
+              FQ.PARALLEL_FORMS["principle"], "",
+              f"**Administration conditions:** {FQ.PARALLEL_FORMS['conditions']}", ""]
+    for form in FQ.PARALLEL_FORMS["forms"]:
+        lines += [f"### {form['form']} — {form['when']}", "",
+                  f"- **Prompt:** {form['prompt']}",
+                  f"- **Examiner follow-up:** {form['examiner_followup']}",
+                  f"- **Required moves:** {form['required_moves']}", ""]
+    for row in FQ.PARALLEL_FORMS["equivalence"]:
+        lines.append("| " + " | ".join(row) + " |")
+        if row[0] == "Feature":
+            lines.append("|---|---|---|---|")
+    lines += ["", FQ.PARALLEL_FORMS["capstone"], "",
+              "## Observable boundary evidence", "",
+              "| Criterion | Level 2 | Level 3 | Level 4 | Borderline cue |",
+              "|---|---|---|---|---|"]
+    for r in FQ.RUBRIC_BOUNDARY_EVIDENCE:
+        lines.append(f"| {r['criterion']} | {r['level2']} | {r['level3']} | "
+                     f"{r['level4']} | {r['borderline']} |")
+    for heading, items in (("Scoring instructions", "scoring"),
+                           ("Sample evidence notes", "sample_evidence"),
+                           ("Moderation", "moderation"),
+                           ("Borderline-score procedure", "borderline"),
+                           ("Fair-comparison guidance", "fair_comparison"),
+                           ("Progress-record fields", "progress_fields")):
+        lines += ["", f"## {heading}", ""]
+        lines += [f"{i}. {item}" if heading in (
+            "Scoring instructions", "Moderation", "Borderline-score procedure")
+            else f"- {item}" for i, item in enumerate(FQ.ASSESSMENT_ADMIN[items], 1)]
     lines += ["", "## Limits", "",
-              "A rubric is not evidence of reliability. Moderation with a second "
-              "rater, a real learner pilot and a review of recorded performances "
-              "remain human review requirements. Raw totals from differently "
-              "structured tasks must not be presented as gain scores.", ""]
+              "A rubric is not evidence of reliability. The /24 total is an "
+              "internal criterion-referenced record, not an official CEFR "
+              "level, a TOEFL score or a certification. Parallel forms are "
+              "designed for comparable administration, but no statistical "
+              "equivalence or reliability coefficient is claimed without "
+              "validation data. Moderation with a second rater, a real learner "
+              "pilot and a review of recorded performances remain human review "
+              "requirements. Raw totals from differently structured tasks must "
+              "not be presented as gain scores.", ""]
     _write("master-speaking-assessment-rubric.md", "\n".join(lines))
 
 
@@ -151,21 +192,26 @@ def grammar_map():
         "",
         g["principle"],
         "",
-        "| Master Speaking unit | Optional grammar lessons | Why it helps this "
-        "speaking task | Short classroom use | Avoid |",
-        "|---|---|---|---|---|",
+        "| Grammar lesson | Master Speaking unit | Communicative function | "
+        "Timing | Practical speaking task | Status |",
+        "|---:|---|---|---|---|---|",
     ]
-    for n in range(1, 9):
-        item = g[n]
-        lessons = "; ".join(f"L{num}: {title}" for num, title in item["lessons"])
-        lines.append(f"| {n} — {CF.UNIT_CURRICULUM[n]['theme']} | {lessons} | "
-                     f"{item['why']} | {item['use']} | {item['avoid']} |")
+    for row in FQ.grammar_map_rows():
+        lines.append(
+            f"| L{row['lesson']}: {row['title']} | Unit {row['unit']} — "
+            f"{row['theme']} | {row['function']} | {row['timing']} | "
+            f"{row['task']} | {row['status']} |")
+    lines += ["", "## Why each link exists", ""]
+    for row in FQ.grammar_map_rows():
+        lines.append(f"- **L{row['lesson']} → Unit {row['unit']}:** {row['why']} "
+                     f"*Avoid:* {row['avoid']}")
     lines += ["", "## Coverage", "",
-              "All 16 grammar lessons are referenced once. The references are "
-              "optional: a teacher uses a brief pattern only when an observed "
-              "speaking problem makes it useful. The main course remains focused "
-              "on speaking performance, with no duplicated grammar explanations "
-              "inside the studios.", "",
+              "All 16 grammar lessons are referenced once. No grammar lesson is "
+              "a prerequisite, a gate or a condition for entering a Master "
+              "Speaking unit. A teacher uses a brief pattern only when an "
+              "observed speaking problem makes it useful. The main course "
+              "remains focused on speaking performance, with no duplicated "
+              "grammar explanations inside the studios.", "",
               "## Student-facing cross-references", ""]
     for n in range(1, 9):
         lines.append(f"- Unit {n}: {g[n]['student_reference']}")
@@ -177,10 +223,10 @@ def grammar_map():
     _write("master-speaking-grammar-integration-map.md", "\n".join(lines))
 
 
-def listening_inventory():
+def _listening_audit_body(title):
     inv = SE.LISTENING_INVENTORY
     lines = [
-        "# Master Speaking — listening-resource verification inventory",
+        f"# Master Speaking — {title}",
         "",
         f"**Audit date:** {inv['verification_date']}",
         "",
@@ -196,53 +242,270 @@ def listening_inventory():
         "",
         "## Resource-by-resource inventory",
         "",
-        "| Unit | Resource / source | Type | Status | Transcript | Playback / "
-        "question alignment | Rights | Offline alternative |",
-        "|---:|---|---|---|---|---|---|---|",
+        "| Unit | Title | Original / external status | Availability | URL | "
+        "Regional accessibility | Captions | Transcript / rights | "
+        "Question alignment | Offline alternative | Teacher instructions |",
+        "|---:|---|---|---|---|---|---|---|---|---|---|",
     ]
-    for (n, title, url, kind, statuses, transcript, playback, alignment,
-         rights, offline) in SE.LISTENING_ROWS:
-        resource = f"[{title}]({url})" if url else title
-        lines.append(f"| {n} | {resource} | {kind} | {', '.join(statuses)} | "
-                     f"{transcript} | {playback}; {alignment} | {rights} | "
-                     f"{offline} |")
-    lines += ["", "## Offline originals verified in this workspace", "",
-              "| Unit | Original teacher-read passage | Status |", "|---:|---|---|"]
-    for n, title, statuses in SE.LISTENING_OFFLINE_ROWS:
-        lines.append(f"| {n} | {title} | {', '.join(statuses)} |")
-    lines += ["", "The Unit 1 original script, its multiple-choice and "
-              "True/False key, and the seven additional original passages with "
-              "four matched questions and answers each are present in the "
-              "Teacher's Book and `build_master/offline_listening.py`. "
-              "Their text and answer-key presence were verified locally; this "
-              "does not verify any third-party source.", "",
-              "## What remains unverified", "",
+    for (unit, passage, status, availability, url, regional, captions,
+         transcript, rights, alignment, offline, instructions) in FQ.LISTENING_AUDIT_ROWS:
+        lines.append(
+            f"| {unit} | {passage} | {status} | {availability} | {url} | "
+            f"{regional} | {captions} | {transcript} {rights} | {alignment} | "
+            f"{offline} | {instructions} |")
+    lines += ["", "## Core offline teacher procedure", ""]
+    lines += [f"{i}. {step}" for i, step in
+              enumerate(FQ.LISTENING_TEACHER_PROCEDURE, 1)]
+    lines += ["", "## Complete original offline question sets and answer keys", "",
+              "These are original teacher-owned texts. They are not transcripts "
+              "of third-party media. Equivalent learner wording is acceptable "
+              "when supported by the passage; discussion answers are "
+              "illustrative, not exclusive.", ""]
+    for unit in range(1, 9):
+        passage = OFFLINE[unit]
+        lines += [f"### Unit {unit} — {passage['title']}", "",
+                  "**Teacher-read script:**"]
+        lines += [f"> {paragraph}" for paragraph in passage["script"]]
+        lines += ["", "**Short-answer key:**", ""]
+        for i, (question, answer) in enumerate(passage["checks"], 1):
+            lines.append(f"{i}. {question} **Answer:** {answer}")
+        lines += ["", f"**After-listening speaking transfer:** {passage['talk']}", ""]
+    lines += ["", "## What remains unverified", "",
               "- Live playback and regional availability of all seven "
-              "publisher-hosted TED/TED-Ed pages.",
+              "publisher-hosted TED/TED-Ed pages, including availability in "
+              "Afghanistan; no claim is made in either direction.",
               "- Whether captions or a legally reusable transcript exist for "
-              "each video, and whether the original comprehension questions "
-              "accurately reflect the playable recording.",
-              "- Whether every answer key in the legacy manuscript matches the "
-              "current video; the Teacher's Book therefore refuses to assert "
-              "unverified keys.",
+              "each video, and whether any legacy question ever matched the "
+              "playable recording. All video-dependent questions are retired.",
               "- Reuse, reproduction, translation and commercial permissions "
               "for third-party media, stills, transcripts and brand names.",
-              "- Playback of the optional PubMed research link in the Student "
-              "Book and device-level behaviour of the resource index links.",
               "- Screen-reader access to third-party players and captions for "
-              "learners with disabilities.", "",
+              "learners with disabilities.",
+              "- Device-level behavior of the optional resource links.", "",
               "## Required human actions before publication", "",
               "1. Open each link from the intended classroom network and "
               "confirm playback, captions and current content.",
-              "2. Check each comprehension item against the playable source "
-              "and correct or retire items that no longer match.",
-              "3. Obtain written permission before reproducing any third-party "
-              "audio, video, still or transcript; otherwise keep only the link.",
-              "4. Confirm regional accessibility and provide the offline "
-              "passage to any learner who cannot access the stream.",
-              "5. Record the reviewer, date and evidence for each verified "
-              "resource; update the status column only after that check.", ""]
-    _write("master-speaking-listening-inventory.md", "\n".join(lines))
+              "2. Keep all external video use optional and unassessed unless "
+              "rights and caption/transcript accuracy are verified in writing.",
+              "3. Confirm regional accessibility and always provide the "
+              "offline passage to any learner who cannot access a stream.",
+              "4. Record the reviewer, date and evidence for each verified "
+              "resource; update the status column only after that check.",
+              "5. Have a local reviewer check cultural suitability and "
+              "grouping for the eight fictional scenarios.", ""]
+    return lines
+
+
+def listening_inventory():
+    _write("master-speaking-listening-inventory.md",
+           "\n".join(_listening_audit_body(
+               "listening-resource verification inventory")))
+
+
+def listening_audit():
+    _write("master-speaking-listening-audit.md",
+           "\n".join(_listening_audit_body(
+               "complete listening-resource and offline-route audit")))
+
+
+def implementation_pacing():
+    lines = [
+        "# Master Speaking — implementation and pacing guide",
+        "",
+        f"**Audit date:** {FQ.AUDIT_DATE}. Generated from "
+        "`build_master/final_curriculum.py`; the same data is printed in both books.",
+        "",
+        "## Institutional evidence and assumption",
+        "",
+        FQ.IMPLEMENTATION["institutional_evidence"],
+        "",
+        FQ.IMPLEMENTATION["structure"],
+        "",
+        "## Delivery scenarios",
+        "",
+        "| Scenario | Frequency | Session length | Duration | Pattern | Adjustment |",
+        "|---|---|---|---|---|---|",
+    ]
+    for s in FQ.IMPLEMENTATION["scenarios"]:
+        lines.append(f"| {s['name']} | {s['frequency']} | {s['length']} | "
+                     f"{s['duration']} | {s['pattern']} | {s['adjustment']} |")
+    lines += ["", "## Essential speaking work (never removed)", ""]
+    lines += [f"- {item}" for item in FQ.IMPLEMENTATION["essential"]]
+    lines += ["", "## Optional extensions only", ""]
+    lines += [f"- {item}" for item in FQ.IMPLEMENTATION["optional"]]
+    lines += ["", "## Decisions for different class speeds", ""]
+    lines += [f"{i}. {item}" for i, item in
+              enumerate(FQ.IMPLEMENTATION["decision_rules"], 1)]
+    lines += ["", "## Placement and differentiation", ""]
+    for key in ("when", "task", "decision", "recording", "caution"):
+        lines.append(f"- **{key.title()}:** {CF.LEVEL_PROFILE['placement'][key]}")
+    lines += ["", "CEFR is a transparent reference framework only. This course "
+              "does not issue an official CEFR certificate, a TOEFL score or a "
+              "fixed ability label. B1+ support and C1-oriented extensions are "
+              "task options, not separate tracks.", ""]
+    _write("master-speaking-implementation-pacing.md", "\n".join(lines))
+
+
+def claims_verification():
+    lines = [
+        "# Master Speaking — source and claims verification inventory",
+        "",
+        f"**Audit date:** {FQ.AUDIT_DATE}. Generated from "
+        "`build_master/final_curriculum.py`; the same decisions are printed in "
+        "the Student and Teacher books.",
+        "",
+        "This is a qualified teaching inventory based on accessible publisher, "
+        "PubMed, ERIC or institutional records. It is not a systematic review, "
+        "a rights clearance or a claim that a senior human subject editor "
+        "approved the material.",
+        "",
+        "## Sources consulted",
+        "",
+        "| ID | Citation | DOI | Accessible record | What it supports | Limits |",
+        "|---|---|---|---|---|---|",
+    ]
+    for source in FQ.RESEARCH_SOURCES:
+        lines.append(f"| {source['id']} | {source['citation']} | "
+                     f"{source['doi']} | {source['url']} | "
+                     f"{source['supports']} | {source['limits']} |")
+    lines += ["", "## Claim-by-claim decisions", "",
+              "The 'Original wording or issue' column quotes retired wording "
+              "only as audit evidence. It is not a current instruction or a "
+              "claim made by this edition.", "",
+              "| ID | Location / kind | Original wording or issue | Finding | "
+              "Action | Sources | Status |",
+              "|---|---|---|---|---|---|---|"]
+    for claim in FQ.CLAIMS:
+        lines.append(f"| {claim['id']} | {claim['location']} — {claim['kind']} | "
+                     f"{claim['original']} | {claim['finding']} | "
+                     f"{claim['action']} | {', '.join(claim['sources']) or '—'} | "
+                     f"{claim['status']} |")
+    lines += ["", "## Fictional and educational material", "",
+              "Farid, Mina, Omid, Zahra, Laila, Haroon, the 30,000-afghani "
+              "grant, the microphone order, the scholarship panel, the 80% and "
+              "90% figures and the 2050 scenario are invented teaching cases. "
+              "They are not research findings or claims about Afghanistan. "
+              "No third-party transcript is reproduced and no statistic was "
+              "invented to replace a retired claim.", "",
+              "## Remaining human review", "",
+              "- A subject specialist should confirm the qualified research "
+              "wording and source list before publication.",
+              "- A local reviewer should confirm cultural and contextual "
+              "suitability; no Afghan cultural claim has been invented.",
+              "- A rights reviewer should check any optional external media, "
+              "image, font or brand use before public distribution.", ""]
+    _write("master-speaking-claims-verification.md", "\n".join(lines))
+
+
+def parallel_assessments():
+    lines = [
+        "# Master Speaking — parallel baseline and final assessment forms",
+        "",
+        "> Generated from `build_master/final_curriculum.py`. The same forms, "
+        "rubric and administration rules appear in both books.",
+        "",
+        FQ.PARALLEL_FORMS["principle"], "",
+        f"**Administration conditions:** {FQ.PARALLEL_FORMS['conditions']}", "",
+    ]
+    for form in FQ.PARALLEL_FORMS["forms"]:
+        lines += [f"## {form['form']} — {form['when']}", "",
+                  f"- **Prompt:** {form['prompt']}",
+                  f"- **Examiner follow-up:** {form['examiner_followup']}",
+                  f"- **Required moves:** {form['required_moves']}", ""]
+    lines += ["## Equivalence map", ""]
+    for row in FQ.PARALLEL_FORMS["equivalence"]:
+        lines.append("| " + " | ".join(row) + " |")
+        if row[0] == "Feature":
+            lines.append("|---|---|---|---|")
+    lines += ["", FQ.PARALLEL_FORMS["capstone"], "",
+              "## Observable boundary evidence", "",
+              "| Criterion | Level 2 | Level 3 | Level 4 | Borderline cue |",
+              "|---|---|---|---|---|"]
+    for r in FQ.RUBRIC_BOUNDARY_EVIDENCE:
+        lines.append(f"| {r['criterion']} | {r['level2']} | {r['level3']} | "
+                     f"{r['level4']} | {r['borderline']} |")
+    for heading, items in (("Scoring instructions", "scoring"),
+                           ("Sample evidence", "sample_evidence"),
+                           ("Moderation", "moderation"),
+                           ("Borderline-score procedure", "borderline"),
+                           ("Fair-comparison guidance", "fair_comparison"),
+                           ("Progress-record template", "progress_fields")):
+        lines += ["", f"## {heading}", ""]
+        lines += [f"{i}. {item}" if heading in (
+            "Scoring instructions", "Moderation", "Borderline-score procedure")
+            else f"- {item}" for i, item in enumerate(FQ.ASSESSMENT_ADMIN[items], 1)]
+    lines += ["", "## Interpretation limits", "",
+              "Six criteria x four levels gives an internal /24 record. It is "
+              "not an official CEFR level, a TOEFL score, a certification or "
+              "proof of reliability. Parallel forms have comparable authored "
+              "conditions, but no statistical equivalence or rater-reliability "
+              "coefficient is claimed without a validation study.", ""]
+    _write("master-speaking-parallel-assessments.md", "\n".join(lines))
+
+
+def cultural_suitability():
+    lines = [
+        "# Master Speaking — eight-unit cultural suitability review",
+        "",
+        f"**Audit date:** {FQ.AUDIT_DATE}. Generated from "
+        "`build_master/final_curriculum.py`; the same review is printed in the "
+        "Teacher's Book.",
+        "",
+        "This review makes no invented claim about Afghan culture. It removes "
+        "forced private disclosure, keeps intellectual demand through "
+        "third-person analysis and evidence questions, and flags uncertain "
+        "contextual matters for a local human reviewer.",
+        "",
+        "## Teacher rules", "",
+    ]
+    lines += [f"{i}. {rule}" for i, rule in
+              enumerate(FQ.CULTURAL_TEACHER_RULES, 1)]
+    lines += ["", "## Unit-by-unit review", ""]
+    for unit, theme, risk, action, alternative, flag in FQ.CULTURAL_UNIT_REVIEW:
+        lines += [f"### Unit {unit} — {theme}", "",
+                  f"- **Risk:** {risk}",
+                  f"- **Revision:** {action}",
+                  f"- **Neutral fictional/third-person alternative:** {alternative}",
+                  f"- **Human-review flag:** {flag}", ""]
+    lines += ["## Remaining human review", "",
+              "- A local Afghan educational reviewer should confirm grouping, "
+              "topic framing and classroom language.",
+              "- A safeguarding reviewer should confirm the no-disclosure rule "
+              "and alternatives for a specific institution.",
+              "- An ELT reviewer should confirm that the fictional alternatives "
+              "preserve B2/C1-level cognitive demand.", ""]
+    _write("master-speaking-cultural-suitability-review.md", "\n".join(lines))
+
+
+def student_talking_time():
+    lines = [
+        "# Master Speaking — planned student talking time audit",
+        "",
+        "> Generated from `build_master/final_curriculum.py` and "
+        "`build_master/curriculum_framework.py`. This is a conservative plan, "
+        "not an observed classroom measurement.",
+        "",
+        "Teacher modeling, silent reading, listening-only time and written "
+        "reflection are not counted as learner talk. Stage weights are explicit "
+        "in `STT_STAGE_WEIGHTS`; all six session types reach at least 60%.",
+        "",
+        "| Session type | Minutes | Claimed learner talk | Conservative estimate | "
+        "Percent | Evidence categories |",
+        "|---|---:|---:|---:|---:|---|",
+    ]
+    for row in FQ.stt_rows():
+        lines.append(f"| {row['session']} | {row['minutes']} | "
+                     f"{row['claimed']} | {row['conservative']} | "
+                     f"{row['percent']}% | {', '.join(FQ.STT_EVIDENCE_CATEGORIES)} |")
+    lines += ["", "## Evidence categories", ""]
+    lines += [f"- {item}" for item in FQ.STT_EVIDENCE_CATEGORIES]
+    lines += ["", "## Verification limits", "",
+              "A green build proves that the authored stage allocations meet "
+              "the threshold. It does not prove that a teacher delivered 60% "
+              "learner talk. During a supervised pilot, sample two complete "
+              "sessions with a simple learner/teacher speech tally and revise "
+              "the plan if observed learner talk falls below 60%.", ""]
+    _write("master-speaking-student-talking-time-audit.md", "\n".join(lines))
 
 
 def pronunciation_fluency_map():
@@ -290,10 +553,17 @@ def pronunciation_fluency_map():
 def main():
     CF.validate_framework()
     SE.validate_enrichment()
+    FQ.validate_final_curriculum()
     learning_outcomes()
     assessment_rubric()
+    parallel_assessments()
     grammar_map()
     listening_inventory()
+    listening_audit()
+    claims_verification()
+    implementation_pacing()
+    cultural_suitability()
+    student_talking_time()
     pronunciation_fluency_map()
     return 0
 

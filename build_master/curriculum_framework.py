@@ -30,7 +30,7 @@ LEVEL_PROFILE = {
         "The authored Speaking Studios provide sentence frames and role cards that "
         "a strong B1 learner can use with teacher support.",
         "The confirmed course model gives every unit one 70-minute assessed "
-        "Studio session in a six-day week, with a single shared class rather "
+        "Studio session in a four-day week, with a single shared class rather "
         "than separate proficiency tracks.",
     ],
     "prerequisites": [
@@ -78,14 +78,15 @@ LEVEL_PROFILE = {
         "caution": "Placement is a teaching decision. It is not a CEFR certificate, "
             "a TOEFL score or a fixed ability group.",
     },
-    "pacing": "Confirmed TOEFL House delivery model: 2 months, 6 sessions per "
-        "week, exactly 48 sessions of 70 minutes each, 56 instructional hours. "
-        "Each week delivers one thematic unit: five core lessons on Days 1–5 "
-        "and one assessed Speaking Studio on Day 6. Month 1 covers Units 1–4 "
-        "(Sessions 1–24); Month 2 covers Units 5–8 (Sessions 25–48). "
-        "Placement happens before Session 1 and is not a counted session. "
-        "Never remove a Studio, assessed performance, follow-up questions, "
-        "feedback or the repeat-and-improve step.",
+    "pacing": "Corrected TOEFL House delivery model: 2 months, 8 teaching weeks, "
+        "4 sessions per week, exactly 32 sessions of 70 minutes each, "
+        "2,240 minutes = 37 hours and 20 minutes. Each week delivers one thematic "
+        "unit: three consolidated core sessions on Days 1–3 and one assessed "
+        "Speaking Studio on Day 4. Month 1 covers Units 1–4 (Sessions 1–16); "
+        "Month 2 covers Units 5–8 (Sessions 17–32). Placement happens before "
+        "Session 1 and is not a counted session. The 40 original core lessons "
+        "are consolidated into 24 core sessions; no Studio, assessed performance, "
+        "follow-up question, feedback or repeat-and-improve step is removed.",
     "classroom_management": [
         "Aim for at least 60% student talking time in every lesson; the teacher "
         "models for no more than 60–90 seconds at a time.",
@@ -468,13 +469,20 @@ CHAPTER_BLUEPRINTS = [
     },
 ]
 
-# The fifth taught lesson prepares the authored Speaking Studio; the assessed
-# Studio is a separate sixth contact session. This yields 40 lessons + 8 Studios
-# without deleting any speaking, listening, feedback or repeat-and-improve work.
+# In the historical source, the fifth taught lesson prepared the authored
+# Speaking Studio and the Studio was a separate sixth contact session. These
+# five original blueprints are preserved below as provenance for the corrected
+# four-day consolidation; they are not the active weekly timetable.
 CHAPTER_BLUEPRINTS[4]["name"] = "Studio preparation and transfer"
 CHAPTER_BLUEPRINTS[4]["lesson_label"] = "Lesson 5 — Studio preparation"
 
 LESSON_GROUPING = {
+    "Core A": "Individual keyword notes, simultaneous pairs for a dual-input "
+              "comparison, then rotating pairs for the improved repeat.",
+    "Core B": "Whole-class short model, simultaneous pairs for a three-turn "
+              "exchange, then groups of three with a rotating observer.",
+    "Core C": "Pairs rehearse from keywords; groups of four act as audience and "
+              "ask two unscripted questions; Studio roles are previewed in pairs.",
     "Chapter 1": "Individual keyword notes, then simultaneous pairs; one "
                  "volunteer demonstration only after all pairs have spoken.",
     "Chapter 2": "Whole-class first listening, simultaneous pairs for oral "
@@ -505,11 +513,139 @@ for _blueprint in CHAPTER_BLUEPRINTS:
     _blueprint["student_talk_minutes"] = DM.blueprint_talk_minutes(
         _blueprint["code"])
 
+# Preserve the five original authored core blueprints after their conversion
+# to the eight required 70-minute timing categories. They are the source for
+# an intelligent 5 -> 3 consolidation, not three deleted lessons.
+ORIGINAL_CORE_BLUEPRINTS = list(CHAPTER_BLUEPRINTS)
+
+COMBINED_STAGE_SOURCES = {
+    # For each required stage, choose the original blueprint whose authored
+    # teacher language/output best serves the new consolidated session.
+    "Core A": [0, 1, 0, 0, 1, 0, 1, 0],
+    "Core B": [2, 1, 2, 2, 2, 1, 2, 2],
+    "Core C": [3, 3, 3, 3, 4, 3, 4, 3],
+}
+
+COMBINED_BLUEPRINT_META = {
+    "Core A": {
+        "name": "Input to intelligible speech",
+        "lesson_label": "Core session A — Input to intelligible speech",
+        "objective": "Convert one short reading claim and one short original "
+                     "listening passage into a clear 45-second spoken comparison "
+                     "with a reason, an example and an improved repeat.",
+        "materials": "Short reading extract, original offline passage, four-phrase "
+                     "bank, timer, unit pronunciation workshop, progress record",
+        "preparation": "Select one speakable line from the reading and one 20-second "
+                       "teacher-read model from the offline passage. Prepare one weak "
+                       "and one clear 30-second comparison.",
+        "difficulty": "Learners summarise both inputs in writing or read notes aloud; "
+                      "the comparison becomes two unrelated mini-talks.",
+        "correction": "Recast one unclear comparison stem, then ask the learner to say "
+                      "the same idea again with one concrete example.",
+        "support": "Provide 'The reading says ... whereas the speaker ...' and allow "
+                   "a fictional example plus three keywords.",
+        "extension": "Require a qualified limitation or an alternative interpretation "
+                     "before the final view.",
+        "assessment": "Note whether the 45-second comparison contains two sourced "
+                      "ideas, a reason, an example and an improved repeat; record one "
+                      "criterion level for Fluency and coherence.",
+        "homework": "Record one 45-second comparison of the reading and listening "
+                    "ideas; listen once and write one improvement.",
+    },
+    "Core B": {
+        "name": "Listening to interaction",
+        "lesson_label": "Core session B — Listening to interaction",
+        "objective": "Use a short model exchange to sustain a three-turn discussion "
+                     "with a follow-up question, one clarification, one paraphrase "
+                     "and a polite partial disagreement.",
+        "materials": "20-second model exchange, discussion questions, clarification "
+                     "phrase bank, A/B role cards, observation grid, timer",
+        "preparation": "Select four neutral or fictional questions; prepare one model "
+                       "paraphrase and one polite disagreement stem.",
+        "difficulty": "A few confident learners dominate; paraphrase is skipped; "
+                      "personal topics cause silence.",
+        "correction": "Pause and model 'So you mean ... ? Is that right?' before a "
+                      "rebuttal; require a paraphrase before disagreement.",
+        "support": "Give a two-item observer checklist, keyword cards and a "
+                   "three-turn frame; allow fictional examples.",
+        "extension": "Assign a facilitator who invites a quieter member in and "
+                     "summarises two opposing views before the group decision.",
+        "assessment": "Record Interaction and communication strategies plus "
+                      "Vocabulary range and appropriateness for two learners per "
+                      "session; note two observable interaction moves.",
+        "homework": "Write and say aloud two follow-up questions and one "
+                    "clarification question for the next discussion.",
+    },
+    "Core C": {
+        "name": "Integrated performance preparation",
+        "lesson_label": "Core session C — Integrated performance preparation",
+        "objective": "Turn unit evidence and Studio role material into a structured "
+                     "60–90 second spoken performance, repeat it after feedback and "
+                     "prepare keyword-only Studio interaction without a script.",
+        "materials": "Presentation Toolbox, evidence card, signposting bank, Studio "
+                     "role cards, keyword outline, timer, peer feedback slips",
+        "preparation": "Limit evidence to two unit sources or one teacher-provided "
+                       "card; prepare one weak and one strong 30-second opening.",
+        "difficulty": "Learners read a script, memorise complex wording or treat "
+                      "research/role cards as the objective instead of input for speaking.",
+        "correction": "Replace a written sentence with a spoken signpost; ask the "
+                      "learner to deliver one point from three keywords only.",
+        "support": "Allow a five-keyword card, a shorter talk and one paired rehearsal "
+                   "before the assessed Studio.",
+        "extension": "Add an acknowledged alternative view, a data point or an "
+                     "unexpected audience question.",
+        "assessment": "Score Task achievement and Pronunciation and intelligibility "
+                      "on one rehearsal; check that keyword notes are not a script.",
+        "homework": "Record the improved short talk and prepare three keywords for "
+                    "the Day 4 Studio; complete one progress-record next action.",
+    },
+}
+
+
+def _combined_blueprint(code):
+    meta = COMBINED_BLUEPRINT_META[code]
+    sources = COMBINED_STAGE_SOURCES[code]
+    timings = DM.SESSION_TIMINGS[code]
+    stages = []
+    for stage_index, (stage_name, minutes, talk) in enumerate(timings):
+        source = ORIGINAL_CORE_BLUEPRINTS[sources[stage_index]]
+        lookup = {stage[0]: stage for stage in source["stages"]}
+        old = lookup[stage_name]
+        stages.append((stage_name, minutes, old[2], old[3], talk))
+    return {
+        **ORIGINAL_CORE_BLUEPRINTS[sources[0]],
+        "code": code,
+        "name": meta["name"],
+        "lesson_label": meta["lesson_label"],
+        "objective": meta["objective"],
+        "materials": meta["materials"],
+        "preparation": meta["preparation"],
+        "grouping": LESSON_GROUPING[code],
+        "stages": stages,
+        "difficulty": meta["difficulty"],
+        "correction": meta["correction"],
+        "support": meta["support"],
+        "extension": meta["extension"],
+        "assessment": meta["assessment"],
+        "homework": meta["homework"],
+        "minutes": DM.SESSION_MINUTES,
+        "student_talk_minutes": DM.blueprint_talk_minutes(code),
+    }
+
+
+# Exactly three consolidated core blueprints remain active. The five original
+# blueprints are retained above for traceability and stage-text provenance.
+CHAPTER_BLUEPRINTS = [
+    _combined_blueprint("Core A"),
+    _combined_blueprint("Core B"),
+    _combined_blueprint("Core C"),
+]
+
 # Separate 70-minute assessed Studio session. The original authored stage
 # text is rebuilt into the same eight-stage architecture, with a longer main
 # performance and feedback stage. It is not a grammar lesson or a lecture.
 STUDIO_SESSION_BLUEPRINT = {
-    **CHAPTER_BLUEPRINTS[4],
+    **ORIGINAL_CORE_BLUEPRINTS[4],
     "code": "Studio performance",
     "name": "Assessed Studio performance",
     "lesson_label": "Studio session — assessed performance",
@@ -549,7 +685,7 @@ STUDIO_SESSION_BLUEPRINT = {
          "'Name one change you made between attempts and one transfer action.'",
          "Completed reflection and transfer task."),
     ],
-    "student_talk_minutes": 40,
+    "student_talk_minutes": 46,
 }
 
 STUDIO_SESSION_BLUEPRINT["stages"] = DM.rebuilt_blueprint_stages(
@@ -917,6 +1053,49 @@ UNIT_CURRICULUM = {
 }
 
 
+# Preserve the four original chapter-level objectives/examples/outputs/homework
+# for the 40-lesson traceability map, then derive three coherent 70-minute
+# core-session outcomes for the corrected four-day week.
+for _unit, _data in UNIT_CURRICULUM.items():
+    for _key in ("lesson_objectives", "lesson_examples", "lesson_outputs",
+                 "lesson_homework"):
+        _data["original_" + _key] = list(_data[_key])
+    o = _data["original_lesson_objectives"]
+    ex = _data["original_lesson_examples"]
+    out = _data["original_lesson_outputs"]
+    hw = _data["original_lesson_homework"]
+    _data["lesson_objectives"] = [
+        f"Consolidate the reading and listening routes: {o[0]} Then use one "
+        f"detail from the original passage to compare the two inputs orally. {o[1]}",
+        f"Turn listening into interaction: {o[2]} Reuse the oral retelling and "
+        f"follow-up question from the listening route: {o[1]}",
+        f"Prepare the assessed Studio through a short structured performance: "
+        f"{o[3]} Adapt the Studio role-card rehearsal so learners use keywords, "
+        f"a follow-up question, an unscripted adjustment and an improved repeat.",
+    ]
+    _data["lesson_examples"] = [
+        f"Reading: {ex[0]} Listening: {ex[1]}",
+        f"Model: {ex[1]} Interaction: {ex[2]}",
+        f"Performance: {ex[3]} Studio rehearsal: use three keywords, one "
+        f"follow-up question and one repair move; no full script.",
+    ]
+    _data["lesson_outputs"] = [
+        f"A 45-second dual-input comparison plus an improved repeat, incorporating {out[0]} and {out[1]}",
+        f"A three-turn discussion with one paraphrase, one clarification, one "
+        f"polite disagreement and one agreed next step, incorporating {out[1]} and {out[2]}",
+        f"A 60–90 second keyword-only performance, two audience answers, an "
+        f"improved repeat and Studio readiness notes, incorporating {out[3]}",
+    ]
+    _data["lesson_homework"] = [
+        f"Record one 45-second comparison of the reading and listening ideas; "
+        f"{hw[0]}",
+        f"Say aloud two follow-up questions and one clarification question; {hw[2]}",
+        f"Record the improved short talk, prepare three Studio keywords and "
+        f"complete one progress-record next action; {hw[3]}",
+    ]
+
+
+
 def validate_framework():
     """Fail fast if the authored curriculum data is incomplete or inconsistent."""
     assert list(UNIT_CURRICULUM) == list(range(1, 9))
@@ -926,6 +1105,9 @@ def validate_framework():
         assert len(data["outcomes"]) >= 3, unit
         for key in ("lesson_objectives", "lesson_examples", "lesson_outputs",
                     "lesson_homework"):
+            assert len(data[key]) == 3, (unit, key)
+        for key in ("original_lesson_objectives", "original_lesson_examples",
+                    "original_lesson_outputs", "original_lesson_homework"):
             assert len(data[key]) == 4, (unit, key)
     for blueprint in [*CHAPTER_BLUEPRINTS, STUDIO_SESSION_BLUEPRINT]:
         assert blueprint["minutes"] == DM.SESSION_MINUTES
@@ -938,7 +1120,9 @@ def validate_framework():
         assert talk >= DM.MIN_STUDENT_TALK_MINUTES, (blueprint["code"], talk)
         assert all(0 <= stage[4] <= stage[1] for stage in blueprint["stages"])
         assert blueprint["grouping"] and blueprint["lesson_label"]
-    assert len(CHAPTER_BLUEPRINTS) == 5
+    assert len(CHAPTER_BLUEPRINTS) == 3
+    assert len(ORIGINAL_CORE_BLUEPRINTS) == 5
+    assert [b["code"] for b in CHAPTER_BLUEPRINTS] == ["Core A", "Core B", "Core C"]
     for unit, indices in FUNCTION_COVERAGE.items():
         assert all(1 <= i <= 12 for i in indices), unit
     # Every function is taught, practised and revisited across the course.
@@ -949,6 +1133,6 @@ def validate_framework():
 
 if __name__ == "__main__":
     validate_framework()
-    print("CURRICULUM FRAMEWORK OK: 8 units, 5 core-lesson blueprints + 1 "
-          "Studio blueprint, 8 x 70-minute stages, 12 speaking functions, "
-          "9 course outcomes")
+    print("CURRICULUM FRAMEWORK OK: 8 units, 3 consolidated core-session "
+          "blueprints + 1 Studio blueprint, 8 x 70-minute stages, "
+          "12 speaking functions, 9 course outcomes")

@@ -201,6 +201,7 @@ def main():
                    "Fluency progression", "Pronunciation and intelligibility",
                    "PARALLEL BASELINE AND FINAL FORMS", "IMPLEMENTATION AND PACING",
                    "RESEARCH AND CLAIMS NOTES", "EDITORIAL AND CULTURAL USE NOTES",
+                   "CURRICULUM CONSOLIDATION AND TRACEABILITY",
                    "LISTENING: ORIGINAL CLASSROOM PASSAGE"):
         c.check(f"Student Book section: {marker}", marker in s_text)
     c.check("Non-disclosure rule in Student Book", SE.NON_DISCLOSURE_RULE in s_text)
@@ -242,6 +243,7 @@ def main():
             'w:instr="PAGE"' in teacher_footer_xml)
     for marker in ("COURSE OVERVIEW, LEVEL AND PLACEMENT",
                    "COURSE AND UNIT LEARNING OUTCOMES",
+                   "CORE LESSON CONSOLIDATION AND TRACEABILITY",
                    "LESSON ARCHITECTURE AND TIMING",
                    "SPEAKING ASSESSMENT SYSTEM",
                    "PRONUNCIATION AND FLUENCY PROGRESSION",
@@ -251,7 +253,7 @@ def main():
                    "TWO-MONTH DELIVERY CALENDAR",
                    "70-MINUTE SESSION TIMING TEMPLATES",
                    "ASSESSMENT AND PROGRESS SCHEDULE",
-                   "48-SESSION ACTIVE STUDENT TALK VERIFICATION",
+                   "32-SESSION ACTIVE STUDENT TALK VERIFICATION",
                    "IMPLEMENTATION, PLACEMENT AND PACING",
                    "PARALLEL ASSESSMENT FORMS AND MODERATION",
                    "SOURCE AND CLAIMS VERIFICATION",
@@ -266,19 +268,19 @@ def main():
                    "Rater consistency and fair scoring",
                    "Final course assessment", "FINAL PERFORMANCE AND TEACHER RECORD"):
         c.check(f"Teacher Book section: {marker}", marker in t_text)
-    for marker, count in (("Learning objective", 48), ("Time allocation", 48),
-                          ("Required materials", 48), ("Preparation", 48),
-                          ("Pair/group organization", 48),
-                          ("Common learner difficulties", 48),
-                          ("Correction strategies", 48),
-                          ("Differentiation — support", 48),
-                          ("Differentiation — extension", 48),
-                          ("Assessment guidance", 48),
-                          ("Homework instructions", 48),
-                          ("Suggested teacher language", 48),
-                          ("Talk min", 48),
-                          ("Talk evidence by stage", 48),
-                          ("Active student speaking time", 48),
+    for marker, count in (("Learning objective", 32), ("Time allocation", 32),
+                          ("Required materials", 32), ("Preparation", 32),
+                          ("Pair/group organization", 32),
+                          ("Common learner difficulties", 32),
+                          ("Correction strategies", 32),
+                          ("Differentiation — support", 32),
+                          ("Differentiation — extension", 32),
+                          ("Assessment guidance", 32),
+                          ("Homework instructions", 32),
+                          ("Suggested teacher language", 32),
+                          ("Talk min", 32),
+                          ("Talk evidence by stage", 32),
+                          ("Active student speaking time", 32),
                           ("LESSON PLANS AND TEACHING PROCEDURE", 8),
                           ("Speaking Studio — teacher guidance", 8),
                           ("pronunciation workshop — teacher notes", 8)):
@@ -288,7 +290,7 @@ def main():
             all(criterion["name"] in t_text for criterion in SE.RUBRIC))
     t_lower = t_text.casefold()
     c.check("Baseline, unit, mid-course and final assessment in Teacher Book",
-            all(k in t_lower for k in ("baseline", "unit's assessed performance",
+            all(k in t_lower for k in ("baseline", "unit's assessed studio performance",
                                        "mid-course", "final assessment")))
     from offline_listening import OFFLINE
     c.check("Eight offline listening passages and keys in Teacher Book",
@@ -323,7 +325,7 @@ def main():
                 EP.normalize_text(CF.UNIT_CURRICULUM[n]["outcomes"][0]) in t_text
                 for n in range(1, 9)))
 
-    # ---- Confirmed 48 x 70-minute delivery model ----
+    # ---- Corrected 32 x 70-minute delivery model ----
     c.check("Exactly one confirmed delivery model",
             len(FQ.IMPLEMENTATION["scenarios"]) == 1 and DM.validate_delivery_model())
     scenario = FQ.IMPLEMENTATION["scenarios"][0]
@@ -332,27 +334,29 @@ def main():
             all(norm(scenario["name"]) in norm(text) for text in
                 (s_text, t_text, pacing_doc)),
             scenario["duration"])
-    c.check("Exact 48 x 70-minute / 56-hour calculation in both books and guide",
-            all(norm("48 sessions x 70 minutes = 3,360 minutes = 56 instructional hours") in norm(text)
+    c.check("Exact 32 x 70-minute / 37-hour-20-minute calculation in both books and guide",
+            all(norm("32 sessions x 70 minutes = 2,240 minutes = 37 hours and 20 minutes") in norm(text)
                 for text in (s_text, t_text, pacing_doc)),
-            "3,360 minutes / 56.0 hours")
-    c.check("40 core lessons + 8 integrated Studios stated consistently",
-            all(norm("40 core lessons + 8 assessed speaking studios") in norm(text) or
-                norm("40 core lessons + 8 speaking studios") in norm(text)
+            "2,240 minutes / 37 hours and 20 minutes")
+    c.check("24 core sessions + 8 integrated Studios stated consistently",
+            all(norm("24 core sessions + 8 assessed Speaking Studios") in norm(text)
                 for text in (s_text, t_text, pacing_doc)),
-            "48 taught sessions")
-    c.check("Source model has 48 sessions, 70 minutes and 56 hours",
-            DM.SESSION_COUNT == 48 and DM.SESSION_MINUTES == 70 and
-            DM.TOTAL_MINUTES == 3360 and DM.TOTAL_HOURS == 56.0)
-    c.check("All 48 numbered session plans appear in the Teacher Book",
-            all(norm(f"Session {i} — Unit {((i - 1) // 6) + 1}") in norm(t_text)
-                for i in range(1, 49)),
-            "Sessions 1–48")
-    c.check("All 48 plans carry explicit stage talk minutes and evidence",
-            t_text.count("Talk min") >= 48 and
-            t_text.count("Talk evidence by stage") >= 48 and
-            t_text.count("Active student speaking time") >= 48,
+            "32 taught sessions")
+    c.check("Source model has 32 sessions, 70 minutes and 37 hours 20 minutes",
+            DM.SESSION_COUNT == 32 and DM.SESSION_MINUTES == 70 and
+            DM.TOTAL_MINUTES == 2240 and DM.TOTAL_HOURS_TEXT == "37 hours and 20 minutes")
+    c.check("All 32 numbered session plans appear in the Teacher Book",
+            all(norm(f"Session {i} — Unit {((i - 1) // 4) + 1}") in norm(t_text)
+                for i in range(1, 33)),
+            "Sessions 1–32")
+    c.check("All 32 plans carry explicit stage talk minutes and evidence",
+            t_text.count("Talk min") >= 32 and
+            t_text.count("Talk evidence by stage") >= 32 and
+            t_text.count("Active student speaking time") >= 32,
             "8 stages per plan, >=42 min talk per session")
+    c.check("Teacher Book contains all 40 original lesson traceability IDs",
+            all(f"U{unit}-L{slot}" in t_text
+                for unit in range(1, 9) for slot in range(1, 6)))
     for label, text in (("Student DOCX", s_text), ("Teacher DOCX", t_text)):
         residuals = [phrase for phrase in FQ.VALIDATION_BANNED_PHRASES
                      if norm(phrase) in norm(text)]

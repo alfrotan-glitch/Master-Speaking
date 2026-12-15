@@ -38,6 +38,7 @@ def run(*args):
 COURSE_SECTIONS = (
     "COURSE OVERVIEW, LEVEL AND PLACEMENT",
     "COURSE AND UNIT LEARNING OUTCOMES",
+    "CORE LESSON CONSOLIDATION AND TRACEABILITY",
     "LESSON ARCHITECTURE AND TIMING",
     "SPEAKING ASSESSMENT SYSTEM",
     "PRONUNCIATION AND FLUENCY PROGRESSION",
@@ -149,6 +150,7 @@ def validate():
                    "One shared six-criterion speaking rubric",
                    "COURSE OVERVIEW, LEVEL AND PLACEMENT",
                    "COURSE AND UNIT LEARNING OUTCOMES",
+                   "CORE LESSON CONSOLIDATION AND TRACEABILITY",
                    "LESSON ARCHITECTURE AND TIMING",
                    "SPEAKING ASSESSMENT SYSTEM",
                    "PRONUNCIATION AND FLUENCY PROGRESSION",
@@ -175,10 +177,10 @@ def validate():
     with pymupdf.open(PDF) as pdf:
         count=len(pdf)
         contents="\n".join(p.get_text() for p in pdf)
-        # The improved Teacher's Book contains eight course sections and five
-        # full lesson plans per unit (40 plans). A4 page count is therefore
-        # higher than the earlier 30-page proof; the upper bound still detects
-        # runaway pagination or a broken renderer.
+        # The corrected Teacher's Book contains the course sections, the
+        # 40-lesson traceability map and four full session plans per unit
+        # (32 plans). The upper bound detects runaway pagination or a broken
+        # renderer.
         if count<20 or count>240:
             raise AssertionError(f"Unexpected teacher page count {count}")
         if not all(abs(p.rect.width-595.28)<3 and abs(p.rect.height-841.89)<3 for p in pdf):
@@ -216,7 +218,7 @@ def validate():
         "teacher_paragraphs":len(doc.paragraphs),
         "teacher_files":{p.name:p.stat().st_size for p in [DOCX,PDF,EPUB,HTML]},
         "teacher_course_sections":len(COURSE_SECTIONS),
-        "teacher_session_plans":48,
+        "teacher_session_plans":32,
         "scope":"Technical edition checks, not signed pedagogical/rights/visual approval",
     }
     report_text = ("# Master Speaking — Teacher edition proof audit\n\n"+

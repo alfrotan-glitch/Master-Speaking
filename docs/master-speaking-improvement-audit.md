@@ -7,7 +7,7 @@
 
 > **Evidence convention.** **[V]** = verified in this workspace by reading files or running a command on 14 December 2026. **[A]** = an assumption or professional judgement that still needs human/classroom verification. No external media link, copyright permission, CEFR certificate, expert review or classroom outcome is claimed as verified.
 >
-> **Status note (final delivery alignment):** this is a historical pre-implementation audit. Its early pacing assumption is superseded by `docs/master-speaking-implementation-pacing.md` and both revised books. The confirmed institutional model is 2 months, 6 days per week, 48 sessions x 70 minutes = 56 instructional hours, with 40 core lessons and 8 integrated assessed Studios. The 60-minute and alternative-weekly-schedule references below are preserved only as historical audit evidence; they are not operative delivery guidance.
+> **Status note — superseded historical evidence only:** this is a historical pre-implementation audit. Its early pacing assumptions and the subsequently implemented 48-session / six-day-week / 56-hour model were explicitly corrected by the course leader and are superseded. The operative institutional model is exactly 2 months / 8 teaching weeks / 4 days per week / 32 sessions of 70 minutes / 2,240 minutes / 37 hours and 20 minutes, with 24 consolidated core sessions and 8 assessed Speaking Studios. All old numbers, 60-minute plans and alternative weekly schedules quoted below are preserved only as superseded historical audit evidence and are not operative delivery guidance. See `docs/master-speaking-implementation-pacing.md`, `docs/master-speaking-core-lesson-traceability.md` and both corrected books.
 
 ---
 

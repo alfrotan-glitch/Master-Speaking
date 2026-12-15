@@ -594,7 +594,7 @@ STUDIO_UPGRADES = {
             "Score the assessed 60-second exchange and record one next step.",
         ],
         "materials": "Role cards, keyword slips, twist card, timer, unit phrase bank",
-        "duration": "70 minutes (confirmed Day 6 Studio session)",
+        "duration": "70 minutes (confirmed Day 4 Studio session)",
         "reflection": "Which question changed what you said next? Write the question.",
         "homework": "In your next real discussion, ask one question before giving "
             "your own opinion; note how the reply changed your answer.",
@@ -622,7 +622,7 @@ STUDIO_UPGRADES = {
             "Score the 45-second coaching response and check the fallback.",
         ],
         "materials": "Role cards, weekly planner, twist card, timer",
-        "duration": "70 minutes (confirmed Day 6 Studio session)",
+        "duration": "70 minutes (confirmed Day 4 Studio session)",
         "reflection": "Which of your three questions produced the most useful answer?",
         "homework": "Record the same one-minute prompt again after Unit 4 and "
             "compare clarity, not speed.",
@@ -648,7 +648,7 @@ STUDIO_UPGRADES = {
             "Score the 60-second response; never ask for personal disclosure.",
         ],
         "materials": "Fictional scenario cards, twist card, phrase bank, timer",
-        "duration": "70 minutes (confirmed Day 6 Studio session)",
+        "duration": "70 minutes (confirmed Day 4 Studio session)",
         "reflection": "Which sentence changed the direction of the conversation?",
         "homework": "Rewrite a blaming sentence as an observation plus a request; "
             "record yourself saying it.",
@@ -674,7 +674,7 @@ STUDIO_UPGRADES = {
             "Score the 75-second recommendation and verify the arithmetic.",
         ],
         "materials": "Budget table, calculator (optional), twist card, timer",
-        "duration": "70 minutes (confirmed Day 6 Studio session)",
+        "duration": "70 minutes (confirmed Day 4 Studio session)",
         "reflection": "Which criterion mattered most in the final decision, and why?",
         "homework": "Ask two classmates what 'good value' means; report the two "
             "views without naming anyone's personal finances.",
@@ -701,7 +701,7 @@ STUDIO_UPGRADES = {
             "Score the 90-second briefing and the 'How would we know?' answer.",
         ],
         "materials": "Policy table, twist card, phrase bank, timer",
-        "duration": "70 minutes (confirmed Day 6 Studio session)",
+        "duration": "70 minutes (confirmed Day 4 Studio session)",
         "reflection": "Which claim in your policy could someone actually test?",
         "homework": "Verify one tool-generated claim against an identifiable "
             "source before repeating it.",
@@ -728,7 +728,7 @@ STUDIO_UPGRADES = {
             "both commitments.",
         ],
         "materials": "Fictional role cards, agreement card, twist card, timer",
-        "duration": "70 minutes (confirmed Day 6 Studio session)",
+        "duration": "70 minutes (confirmed Day 4 Studio session)",
         "reflection": "What made the agreement specific enough to keep?",
         "homework": "Write two sentences: one polite boundary and one way to "
             "check agreement; use a fictional example.",
@@ -755,7 +755,7 @@ STUDIO_UPGRADES = {
             "Score the two-minute briefing and the impromptu response.",
         ],
         "materials": "Benefit/risk chart, supplier cards, twist card, timer",
-        "duration": "70 minutes (confirmed Day 6 Studio session)",
+        "duration": "70 minutes (confirmed Day 4 Studio session)",
         "reflection": "Which criterion changed when the delivery was delayed?",
         "homework": "Choose an everyday object; describe one cross-border "
             "connection and one consequence if it were interrupted.",
@@ -905,7 +905,7 @@ ASSESSMENT_SYSTEM = {
         "record": "Six criterion levels, one observed strength, one priority action, Form A conditions checked.",
     },
     "unit": {
-        "when": "Sessions 6, 12, 18, 24, 30, 36, 42 and 48 — the Day 6 Studio of each unit",
+        "when": "Sessions 4, 8, 12, 16, 20, 24, 28 and 32 — the Day 4 Studio of each unit",
         "task": "The unit's assessed speaking performance in FLUENCY_LADDER, "
             "delivered under the stated time and preparation conditions.",
         "timing": "30 seconds to 2 minutes per learner, progressing across the course",
@@ -914,7 +914,7 @@ ASSESSMENT_SYSTEM = {
         "record": "Unit number, prompt, criterion levels, one strength, one next step.",
     },
     "mid": {
-        "when": "Session 24 (Unit 4 Studio), inside the 70-minute lesson",
+        "when": "Session 16 (Unit 4 Studio), inside the 70-minute lesson",
         "task": "A 75-second comparison of three options with two criteria and a "
             "recommendation, followed by one unscripted challenge question. "
             "Use a new fictional scenario, not a rehearsed studio decision.",
@@ -925,7 +925,7 @@ ASSESSMENT_SYSTEM = {
             "pronunciation intelligibility goal.",
     },
     "final": {
-        "when": "Session 48 (Unit 8 Studio capstone); parallel Form B is in Session 47",
+        "when": "Session 32 (Unit 8 Studio capstone); parallel Form B is in Session 31",
         "task": "A 90-second argument on a question from any unit with a "
             "position, a specific example, an acknowledged alternative view and "
             "a practical implication, plus two unscripted follow-up questions.",

@@ -4,7 +4,7 @@
 
 Grammar for Special Speaking is a separate 16-lesson course. Master Speaking remains a speaking-performance course. A teacher may take a 5–10 minute pattern focus from the grammar book only when it solves a problem observed in that unit's speaking task. Do not re-teach a whole grammar lesson inside a studio, and do not create separate learner tracks.
 
-The confirmed Master Speaking model is fixed at 48 sessions x 70 minutes = 56 hours. A brief grammar reference is used only inside an existing speaking session; it adds no session, replaces no speaking task and is not a prerequisite.
+The corrected Master Speaking model is fixed at 32 sessions x 70 minutes = 2,240 minutes = 37 hours and 20 minutes. A brief grammar reference is used only inside an existing speaking session; it adds no session, replaces no speaking task and is not a prerequisite.
 
 | Grammar lesson | Master Speaking unit | Communicative function | Timing | Practical speaking task | Status |
 |---:|---|---|---|---|---|

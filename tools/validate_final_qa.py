@@ -44,6 +44,7 @@ CURRENT_DOCS = [
     "master-speaking-listening-audit.md",
     "master-speaking-claims-verification.md",
     "master-speaking-implementation-pacing.md",
+    "master-speaking-core-lesson-traceability.md",
     "master-speaking-cultural-suitability-review.md",
     "master-speaking-student-talking-time-audit.md",
     "master-speaking-pronunciation-fluency-map.md",
@@ -60,9 +61,11 @@ CURRENT_DOCS = [
     "master-speaking-heading-inventory.md",
     "master-speaking-epubcheck-results.md",
     "master-speaking-delivery-model-validation.md",
+    "master-speaking-delivery-model-regression-tests.md",
 ]
 
-# These two documents quote retired strings deliberately as audit evidence.
+# These documents quote retired strings deliberately as clearly labelled
+# historical audit evidence; they are not active delivery guidance.
 AUDIT_QUOTE_DOCS = {
     "master-speaking-claims-verification.md",
     "master-speaking-ci-failure-diagnosis.md",
@@ -75,13 +78,15 @@ STUDENT_SECTIONS = (
     "ASSESSMENT AND PROGRESS SCHEDULE",
     "PARALLEL BASELINE AND FINAL FORMS", "IMPLEMENTATION AND PACING",
     "RESEARCH AND CLAIMS NOTES", "EDITORIAL AND CULTURAL USE NOTES",
+    "CURRICULUM CONSOLIDATION AND TRACEABILITY",
     "LISTENING: ORIGINAL CLASSROOM PASSAGE",
 )
 TEACHER_SECTIONS = (
+    "CORE LESSON CONSOLIDATION AND TRACEABILITY",
     "TWO-MONTH DELIVERY CALENDAR",
     "70-MINUTE SESSION TIMING TEMPLATES",
     "ASSESSMENT AND PROGRESS SCHEDULE",
-    "48-SESSION ACTIVE STUDENT TALK VERIFICATION",
+    "32-SESSION ACTIVE STUDENT TALK VERIFICATION",
     "IMPLEMENTATION, PLACEMENT AND PACING",
     "PARALLEL ASSESSMENT FORMS AND MODERATION",
     "SOURCE AND CLAIMS VERIFICATION", "STUDENT TALKING TIME AUDIT",
@@ -263,27 +268,29 @@ def main():
             all(flat(scenario["name"]) in flat(text) for text in
                 (s_text, t_text, pacing_doc)),
             scenario["duration"])
-    c.check("Exact 48 x 70-minute / 56-hour calculation in both books and guide",
-            all(flat("48 sessions x 70 minutes = 3,360 minutes = 56 instructional hours") in flat(text)
+    c.check("Exact 32 x 70-minute / 37-hour-20-minute calculation in both books and guide",
+            all(flat("32 sessions x 70 minutes = 2,240 minutes = 37 hours and 20 minutes") in flat(text)
                 for text in (s_text, t_text, pacing_doc)),
-            "3,360 minutes / 56.0 hours")
-    c.check("40 core lessons + 8 integrated Studios stated consistently",
-            all(flat("40 core lessons + 8 assessed speaking studios") in flat(text) or
-                flat("40 core lessons + 8 speaking studios") in flat(text)
+            "2,240 minutes / 37 hours and 20 minutes")
+    c.check("24 core sessions + 8 integrated Studios stated consistently",
+            all(flat("24 core sessions + 8 assessed Speaking Studios") in flat(text)
                 for text in (s_text, t_text, pacing_doc)),
-            "48 taught sessions")
-    c.check("Source model has 48 sessions, 70 minutes and 56 hours",
-            DM.SESSION_COUNT == 48 and DM.SESSION_MINUTES == 70 and
-            DM.TOTAL_MINUTES == 3360 and DM.TOTAL_HOURS == 56.0)
-    c.check("All 48 numbered session plans appear in the Teacher Book",
-            all(flat(f"Session {i} — Unit {((i - 1) // 6) + 1}") in flat(t_text)
-                for i in range(1, 49)),
-            "Sessions 1–48")
-    c.check("All 48 plans carry explicit stage talk minutes and evidence",
-            t_text.count("Talk min") >= 48 and
-            t_text.count("Talk evidence by stage") >= 48 and
-            t_text.count("Active student speaking time") >= 48,
+            "32 taught sessions")
+    c.check("Source model has 32 sessions, 70 minutes and 37 hours 20 minutes",
+            DM.SESSION_COUNT == 32 and DM.SESSION_MINUTES == 70 and
+            DM.TOTAL_MINUTES == 2240 and DM.TOTAL_HOURS_TEXT == "37 hours and 20 minutes")
+    c.check("All 32 numbered session plans appear in the Teacher Book",
+            all(flat(f"Session {i} — Unit {((i - 1) // 4) + 1}") in flat(t_text)
+                for i in range(1, 33)),
+            "Sessions 1–32")
+    c.check("All 32 plans carry explicit stage talk minutes and evidence",
+            t_text.count("Talk min") >= 32 and
+            t_text.count("Talk evidence by stage") >= 32 and
+            t_text.count("Active student speaking time") >= 32,
             "8 stages per plan, >=42 min talk per session")
+    c.check("Teacher Book contains all 40 original lesson traceability IDs",
+            all(f"U{unit}-L{slot}" in t_text
+                for unit in range(1, 9) for slot in range(1, 6)))
 
     grammar_doc = (ROOT / "docs" / "master-speaking-grammar-integration-map.md").read_text(encoding="utf-8")
     grammar_rows = FQ.grammar_map_rows()
@@ -305,12 +312,12 @@ def main():
                           s_text + t_text, re.I),
             "local human review flagged")
 
-    c.check("All six session types meet >=60% planned student talking time",
-            len(FQ.stt_rows()) == 6 and
+    c.check("All four session types meet >=60% planned student talking time",
+            len(FQ.stt_rows()) == 4 and
             all(r["percent"] >= 60 for r in FQ.stt_rows()),
             ", ".join(f"{r['session']}: {r['percent']}%" for r in FQ.stt_rows()))
-    c.check("All 48 individual session plans meet >=60% planned student talking time",
-            len(DM.session_plans()) == 48 and
+    c.check("All 32 individual session plans meet >=60% planned student talking time",
+            len(DM.session_plans()) == 32 and
             all(p["talk_percent"] >= 60.0 and
                 p["verified_student_talk_minutes"] >= 42 for p in DM.session_plans()),
             f"range {min(p['verified_student_talk_minutes'] for p in DM.session_plans())}–"
@@ -322,8 +329,8 @@ def main():
                    "Differentiation — support", "Differentiation — extension",
                    "Assessment guidance", "Homework instructions"):
         count = t_text.count(marker)
-        c.check(f"Teacher Book has 48 session plans with '{marker}'",
-                count >= 48, f"{count} occurrences")
+        c.check(f"Teacher Book has 32 session plans with '{marker}'",
+                count >= 32, f"{count} occurrences")
 
     c.check("Both books retain six criteria and /24 rubric",
             all(all(criterion["name"] in text for criterion in SE.RUBRIC)

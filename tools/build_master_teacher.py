@@ -178,7 +178,7 @@ def foundation(doc):
     para(doc,"This companion is designed for one shared classroom. All learners follow the same task. Offer a brief sentence frame or preparation time where helpful; invite more independent reasoning and unscripted responses when learners are ready. Never divide activities into separate student-level tracks.")
     para(doc,"The core outcome is communicative action: students must explain a real choice, listen to another person, respond to a challenge, and revise what they say. A complicated sentence that does not communicate its intended meaning earns no special reward.")
     heading(doc,"A repeatable 70-minute Studio session",2)
-    para(doc,"The confirmed model is 2 months, 6 days per week, 48 sessions x 70 minutes = 56 instructional hours. Every Day 6 Studio uses the eight timed stages below. The third column is the conservative active learner-talk allocation; its sum is verified against the 42-minute minimum.")
+    para(doc,"The corrected model is 2 months, 8 teaching weeks, 4 sessions per week, 32 sessions x 70 minutes = 2,240 minutes = 37 hours and 20 minutes. Every Day 4 Studio uses the eight timed stages below. The third column is the conservative active learner-talk allocation; its sum is verified against the 42-minute minimum.")
     timings=DM.SESSION_TIMINGS["Studio performance"]
     t=doc.add_table(rows=1,cols=3)
     t.style="Light Shading Accent 1"
@@ -338,7 +338,7 @@ def listening(doc):
 
 def close(doc):
     heading(doc,"FINAL PERFORMANCE AND TEACHER RECORD")
-    para(doc,"Administer parallel Form B inside Session 47 under the same conditions as baseline Form A in Session 1, before the richer Unit 8 capstone in Session 48. Form B is the fair progress-comparison task; both forms use a 60-second response, one unscripted examiner question, one learner clarification question, the same preparation and the same six criteria. The capstone is a 90-second argument linked to a unit topic, with a relevant example, an acknowledged alternative view and two unscripted follow-up questions. Ask learners to clarify or repair once if necessary. Score all six criteria with written evidence, then complete the learner's progress record. Do not compare the capstone raw total directly with Form A.")
+    para(doc,"Administer parallel Form B inside Session 31 under the same conditions as baseline Form A in Session 1, before the richer Unit 8 capstone in Session 32. Form B is the fair progress-comparison task; both forms use a 60-second response, one unscripted examiner question, one learner clarification question, the same preparation and the same six criteria. The capstone is a 90-second argument linked to a unit topic, with a relevant example, an acknowledged alternative view and two unscripted follow-up questions. Ask learners to clarify or repair once if necessary. Score all six criteria with written evidence, then complete the learner's progress record. Do not compare the capstone raw total directly with Form A.")
     heading(doc,"Final assessment record — six criteria",2)
     for label in ("Learner / date / prompt", "Preparation and speaking time",
                   "Fluency and coherence /4",
@@ -353,7 +353,7 @@ def close(doc):
         para(doc,label+": __________________________________________")
     para(doc,"A learner's strongest performance is not necessarily the longest or most grammatical-sounding one. Listen for a delivered message and a response to another person. Compare criterion-level evidence with the baseline snapshot, never raw totals from differently structured tasks. Accent similarity is not a criterion.",style="Studio Note")
     heading(doc,"Baseline, unit and mid-course records",2)
-    para(doc,"Use the same six criteria for baseline Form A inside Session 1, each unit's assessed Studio performance, mid-course moderation inside Session 24, final Form B inside Session 47 and the Session 48 capstone. Placement is before Session 1 and adds no taught session. The writable Student Progress Record in the Student Book has one row per assessment. Keep recordings or observation sheets for moderation.")
+    para(doc,"Use the same six criteria for baseline Form A inside Session 1, each unit's assessed Studio performance, mid-course moderation inside Session 16, final Form B inside Session 31 and the Session 32 capstone. Placement is before Session 1 and adds no taught session. The writable Student Progress Record in the Student Book has one row per assessment. Keep recordings or observation sheets for moderation.")
     para(doc,"If two teachers are available, independently score the same two performances at the start of a scoring cycle and discuss any criterion that differs by more than one level. If evidence for a criterion is missing, observe another performance rather than guessing.",style="Studio Note")
     heading(doc,"Publication and safeguarding note",2)
     para(doc,"This book is a reproducible teaching resource, not proof of independent classroom effectiveness or third-party video redistribution permission. Review all practice items against the original published source, perform a print/device proof and record professional signoff before commercial release.")

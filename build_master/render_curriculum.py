@@ -156,7 +156,7 @@ def numbered(doc, items):
 
 
 def render_delivery_calendar(doc):
-    """Render the confirmed 48-session / two-month / six-day-week calendar."""
+    """Render the corrected 32-session / two-month / four-day-week calendar."""
     section(doc, "TWO-MONTH DELIVERY CALENDAR", page_break=True)
     body(doc, FQ.IMPLEMENTATION["institutional_evidence"])
     body(doc, FQ.IMPLEMENTATION["structure"] + " " +
@@ -169,26 +169,25 @@ def render_delivery_calendar(doc):
             str(r["month"]), str(r["week"]), str(r["day"]), str(r["session"]),
             f"Unit {r['unit']}", r["label"],
             f"{r['minutes']} / {r['student_talk_minutes']}",
-            f"{r['cumulative_hours']:g}",
+            r["cumulative_time"],
         ])
     table(doc, ["Month", "Week", "Day", "Session", "Unit", "Session focus",
-                "Min / talk", "Cum. h"], rows,
+                "Min / talk", "Cum. time"], rows,
           [0.45, 0.45, 0.4, 0.55, 0.6, 2.65, 0.8, 0.6])
     body(doc, "Min / talk = 70 planned minutes / conservative active learner-talk "
-        "minutes. Cumulative hours reach exactly 56 after Session 48. There are "
-        "six sessions in every week and 24 sessions in each instructional month.",
-        "Course Note")
+        "minutes. Cumulative time reaches exactly 37 h 20 min after Session 32. "
+        "There are four sessions in every week and 16 sessions in each "
+        "instructional month.", "Course Note")
 
 
 def render_session_timing_templates(doc):
-    """Render the eight required timing categories for all six session types."""
+    """Render the eight required timing categories for all four session types."""
     section(doc, "70-MINUTE SESSION TIMING TEMPLATES", page_break=True)
-    body(doc, "Every one of the 48 sessions uses the same eight timed categories. "
+    body(doc, "Every one of the 32 sessions uses the same eight timed categories. "
         "The minutes below are actual activity timings; the second value in each "
-        "cell is the conservative active learner-talk allocation. All six templates "
+        "cell is the conservative active learner-talk allocation. All four templates "
         "total 70 minutes and at least 42 minutes of learner talk.")
-    codes = ["Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4",
-             "Speaking Studio", "Studio performance"]
+    codes = list(DM.ACTIVE_TIMING_CODES)
     rows = []
     for i, stage in enumerate(DM.SESSION_ARCHITECTURE):
         row = [stage]
@@ -196,23 +195,23 @@ def render_session_timing_templates(doc):
             minutes, talk = DM.SESSION_TIMINGS[code][i][1], DM.SESSION_TIMINGS[code][i][2]
             row.append(f"{minutes} / {talk}")
         rows.append(row)
-    table(doc, ["Required timing category", "L1", "L2", "L3", "L4", "L5", "Studio"],
-          rows, [2.1, 0.72, 0.72, 0.72, 0.72, 0.72, 0.72])
-    body(doc, "L1–L5 are the five core lessons; Studio is the assessed Day 6 "
-        "session. Warm-up, guided practice, pair/group work, main performance, "
-        "feedback and the oral exit task preserve substantial learner talk. "
-        "Listening, teacher modeling and written reflection are deliberately "
-        "allocated lower talk values.", "Course Note")
+    table(doc, ["Required timing category", "Core A", "Core B", "Core C", "Studio"],
+          rows, [2.4, 1.0, 1.0, 1.0, 1.0])
+    body(doc, "Core A, Core B and Core C are the three consolidated core sessions; "
+        "Studio is the assessed Day 4 session. Warm-up, guided practice, pair/group "
+        "work, main performance, feedback and the oral exit task preserve "
+        "substantial learner talk. Listening, teacher modeling and written "
+        "reflection are deliberately allocated lower talk values.", "Course Note")
     totals = ["TOTAL"] + [
         f"{sum(t[1] for t in DM.SESSION_TIMINGS[c])} / "
         f"{sum(t[2] for t in DM.SESSION_TIMINGS[c])}" for c in codes
     ]
-    table(doc, ["Total", "L1", "L2", "L3", "L4", "L5", "Studio"], [totals],
-          [2.1, 0.72, 0.72, 0.72, 0.72, 0.72, 0.72])
+    table(doc, ["Total", "Core A", "Core B", "Core C", "Studio"], [totals],
+          [2.4, 1.0, 1.0, 1.0, 1.0])
 
 
 def render_assessment_schedule(doc):
-    """Render assessment/placement/progress fit inside the 48-session model."""
+    """Render assessment/placement/progress fit inside the 32-session model."""
     section(doc, "ASSESSMENT AND PROGRESS SCHEDULE", page_break=True)
     body(doc, FQ.IMPLEMENTATION["assessment_fit"])
     rows = []
@@ -223,13 +222,13 @@ def render_assessment_schedule(doc):
           rows, [0.9, 1.7, 4.0])
     body(doc, "Grammar for Special Speaking is a separate complementary course. "
         "Its 16 lessons are optional non-blocking references; they do not add "
-        "sessions, replace speaking practice or change the 56-hour total.",
+        "sessions, replace speaking practice or change the 37-hour-20-minute total.",
         "Course Note")
 
 
 def render_session_talk_audit(doc):
-    """Verify >=42 learner-talk minutes from the actual timings of all 48 plans."""
-    section(doc, "48-SESSION ACTIVE STUDENT TALK VERIFICATION", page_break=True)
+    """Verify >=42 learner-talk minutes from the actual timings of all 32 plans."""
+    section(doc, "32-SESSION ACTIVE STUDENT TALK VERIFICATION", page_break=True)
     body(doc, "The verification below sums the explicit learner-talk allocation "
         "in each of the eight timed stages of every session plan. It is not a "
         "metadata label or a post-hoc weight. Every row totals 70 minutes and "
@@ -252,9 +251,101 @@ def render_session_talk_audit(doc):
                 "Talk %", "Explicit stage talk allocations"], rows,
           [0.45, 0.95, 1.15, 0.4, 0.55, 0.55, 2.55])
     body(doc, "The full stage-by-stage teacher instructions, expected outputs "
-        "and talk evidence for each of these 48 sessions appear in the unit "
+        "and talk evidence for each of these 32 sessions appear in the unit "
         "lesson-plan sections of this Teacher's Book. Classroom observation is "
         "still required to verify delivered talk time.", "Course Note")
+
+
+# ---------------------------------------------------------------------------
+# Consolidation traceability — shared data, two levels of detail
+# ---------------------------------------------------------------------------
+
+def render_consolidation_summary(doc):
+    """Student-facing summary of the 40 -> 24 core-session consolidation."""
+    section(doc, "CURRICULUM CONSOLIDATION AND TRACEABILITY", 2)
+    body(doc, "The course leader corrected the weekly schedule to four teaching "
+        "days. The previous curriculum's 40 original core lessons were reviewed "
+        "and consolidated into 24 coherent core sessions; no block of 16 lessons "
+        "was simply deleted and no complete old lesson was squeezed unchanged "
+        "into a shorter timetable. The eight Speaking Studios are preserved as "
+        "the fourth session of each unit. The full 40-row traceability map is in "
+        "the Teacher's Book and in `docs/master-speaking-core-lesson-traceability.md`.")
+    rows = []
+    for slot in (1, 2, 3, 4):
+        if slot <= 3:
+            c = DM.CORE_CONSOLIDATION[slot]
+            rows.append([
+                f"Day {slot} — {c['label']}",
+                ", ".join(f"U1–U8 L{n}" for n in c["original_slots"]),
+                c["retained"],
+                c["reason"],
+            ])
+        else:
+            c = DM.STUDIO_CONSOLIDATION
+            rows.append([
+                "Day 4 — Speaking Studio",
+                "U1–U8 L5",
+                c["retained"],
+                c["reason"],
+            ])
+    table(doc, ["Four-day weekly slot", "Original lesson sources",
+                "What is retained", "Why it fits"], rows,
+          [1.35, 1.1, 2.2, 2.0])
+    body(doc, "Lower-priority duplicated worksheets, a standalone generic "
+        "preparation hour, extended in-class research, a second full recording "
+        "and model-dialogue reading were moved to homework, merged or removed "
+        "with reasons recorded in the full map. Speaking-first progression, "
+        "pronunciation, fluency, vocabulary, interaction, measurable outcomes "
+        "and all eight assessed Studios remain.", "Course Note")
+
+
+def render_core_lesson_traceability(doc):
+    """Teacher-facing full 40-lesson / outcome / skill traceability map."""
+    section(doc, "CORE LESSON CONSOLIDATION AND TRACEABILITY", page_break=True)
+    body(doc, "This is the authoritative account of how all 40 original core "
+        "lessons were consolidated into 24 core sessions while the eight "
+        "integrated assessed Speaking Studios were preserved. Each row names "
+        "the original learning outcome, important activities and skills, the "
+        "new session(s), and whether the material was retained, merged, "
+        "adapted or deliberately removed, with a reason. The superseded model "
+        "is historical evidence only and is not operative delivery guidance.")
+    section(doc, "Consolidation principles", 2)
+    bullets(doc, DM.CONSOLIDATION_PRINCIPLES)
+    section(doc, "All 40 original core lessons", 2)
+    rows = []
+    for r in DM.traceability_rows():
+        rows.append([
+            f"{r['original_id']} — {r['original_lesson']}",
+            f"Outcome: {r['learning_outcome']} Activities: {r['important_activities']} Skills: {r['skills']}",
+            r["new_sessions"],
+            f"{r['disposition']}. {r['reason']}",
+        ])
+    table(doc, ["Original lesson", "Outcome / activities / skills",
+                "New session(s)", "Disposition and reason"], rows,
+          [1.25, 2.55, 0.9, 2.0])
+    section(doc, "Nine course completion outcomes", 2)
+    table(doc, ["Course outcome", "Session types", "Disposition", "Reason"],
+          [[r["outcome"], r["sessions"], r["disposition"], r["reason"]]
+           for r in DM.course_outcome_traceability_rows()],
+          [2.5, 1.1, 1.3, 1.8])
+    section(doc, "Twelve speaking abilities", 2)
+    table(doc, ["Ability", "Units", "Corrected sessions", "Disposition", "Reason"],
+          [[r["function"], r["units"], r["sessions"], r["disposition"], r["reason"]]
+           for r in DM.speaking_function_traceability_rows()],
+          [1.35, 0.8, 1.45, 1.2, 1.9])
+    section(doc, "Eight unit outcome sets", 2)
+    table(doc, ["Unit / theme", "Observable outcomes", "Sessions", "Disposition", "Reason"],
+          [[f"Unit {r['unit']} — {r['theme']}", r["outcomes"], r["sessions"],
+            r["disposition"], r["reason"]]
+           for r in DM.unit_outcome_traceability_rows()],
+          [1.1, 2.2, 0.9, 1.1, 1.4])
+    section(doc, "Deliberately removed or relocated lower-priority work", 2)
+    table(doc, ["Work", "Decision", "Where retained", "Reason"],
+          [list(r) for r in DM.removed_work_rows()],
+          [1.6, 1.2, 1.3, 2.6])
+    body(doc, "A full all-page print proof, senior ELT review and a supervised "
+        "pilot are still required to confirm that the consolidated workload is "
+        "achievable with a real class.", "Course Note")
 
 
 # ---------------------------------------------------------------------------
@@ -287,13 +378,14 @@ def student_front_matter(doc):
     numbered(doc, CF.COURSE_OUTCOMES)
 
     section(doc, "How each unit is built", 2)
-    body(doc, "The confirmed TOEFL House delivery model is two instructional "
-        "months, six sessions per week, exactly 48 sessions of exactly 70 "
-        "minutes, and 56 instructional hours. Each of the eight thematic units "
-        "uses five 70-minute core lessons on Days 1–5 and one integrated "
-        "70-minute assessed Speaking Studio on Day 6. The Studios are part of "
-        "the 48-session sequence, not extra sessions. Grammar for Special "
-        "Speaking remains a separate complementary course.")
+    body(doc, "The corrected TOEFL House delivery model is two instructional "
+        "months, eight teaching weeks, four sessions per week, exactly 32 "
+        "sessions of exactly 70 minutes, and 2,240 minutes = 37 hours and 20 "
+        "minutes. Each of the eight thematic units uses three consolidated "
+        "70-minute core sessions on Days 1–3 and one integrated 70-minute "
+        "assessed Speaking Studio on Day 4. The Studios are part of the "
+        "32-session sequence, not extra sessions. Grammar for Special Speaking "
+        "remains a separate complementary course.")
     table(doc, ["Required 70-minute stage", "Purpose in every session"],
           [[name, purpose] for name, purpose in zip(
               DM.SESSION_ARCHITECTURE,
@@ -307,6 +399,7 @@ def student_front_matter(doc):
                   "Give peer comments, self-correct and repeat one improved communicative move.",
                   "State the transfer action orally and receive a short spoken homework task.",
               ])], [2.3, 4.3])
+    render_consolidation_summary(doc)
     body(doc, "Every stage has an explicit active learner-talk allocation. "
         "Lesson plans in the Teacher's Book protect at least 42 minutes (60%) "
         "of learner talk in every 70-minute session, verified from the stage "
@@ -490,7 +583,7 @@ def student_back_matter(doc):
 # ---------------------------------------------------------------------------
 
 def student_unit_frame(doc, unit):
-    """Insert the unit outcomes and its exact six-session / 70-minute roadmap."""
+    """Insert the unit outcomes and its exact four-session / 70-minute roadmap."""
     ensure_course_styles(doc)
     u = CF.UNIT_CURRICULUM[unit]
     section(doc, f"UNIT {unit} LEARNING FRAMEWORK  |  {u['theme'].upper()}",
@@ -502,12 +595,12 @@ def student_unit_frame(doc, unit):
     section(doc, "Interaction focus in this unit", 2)
     body(doc, ", ".join(CF.SPEAKING_FUNCTIONS[i - 1]
                         for i in CF.FUNCTION_COVERAGE[unit]) + ".")
-    section(doc, "Six-session unit roadmap", 2)
-    body(doc, f"Unit {unit} is Week {unit}, with six 70-minute sessions: "
-        "five core lessons on Days 1–5 and the assessed Speaking Studio on "
-        "Day 6. All six sessions are part of the confirmed 48-session / "
-        "56-hour course. The 'Talk' column is the sum of explicit stage "
-        "learner-talk minutes, not a metadata estimate.")
+    section(doc, "Four-session unit roadmap", 2)
+    body(doc, f"Unit {unit} is Week {unit}, with four 70-minute sessions: "
+        "three consolidated core sessions on Days 1–3 and the assessed "
+        "Speaking Studio on Day 4. All four sessions are part of the corrected "
+        "32-session / 37-hour-20-minute course. The 'Talk' column is the sum "
+        "of explicit stage learner-talk minutes, not a metadata estimate.")
     rows = []
     for plan in DM.session_plans():
         if plan["unit"] != unit:
@@ -523,7 +616,7 @@ def student_unit_frame(doc, unit):
                 "Homework / transfer"], rows, [1.25, 1.2, 2.65, 1.5])
     body(doc, "The Teacher's Book gives all eight timed stages, teacher "
         "language, expected output, talk minutes and talk evidence for each "
-        "of these six sessions. The Day 6 Studio is assessed inside its "
+        "of these four sessions. The Day 4 Studio is assessed inside its "
         "70-minute session.", "Course Note")
 
 
@@ -653,9 +746,10 @@ def teacher_front_matter(doc):
         "three units. Coverage is a planning claim about the authored tasks, "
         "not evidence of learner mastery.", "Course Note")
 
+    render_core_lesson_traceability(doc)
     section(doc, "LESSON ARCHITECTURE AND TIMING", page_break=True)
     body(doc, "The confirmed eight-stage / 70-minute architecture is used in "
-        "all 48 sessions. The six templates below give the exact stage minutes "
+        "all 32 sessions. The four templates below give the exact stage minutes "
         "and conservative active learner-talk minutes for each session slot. "
         "The unit lesson-plan sections then apply these timings to every "
         "session with unit-specific objectives, materials, preparation, "
@@ -788,16 +882,17 @@ def teacher_front_matter(doc):
 # ---------------------------------------------------------------------------
 
 def teacher_unit_plans(doc, unit):
-    """Render all six complete 70-minute plans for one unit (48 in total)."""
+    """Render all four complete 70-minute plans for one unit (32 in total)."""
     ensure_course_styles(doc)
     u = CF.UNIT_CURRICULUM[unit]
     plans = [plan for plan in DM.session_plans() if plan["unit"] == unit]
-    assert len(plans) == 6
+    assert len(plans) == 4
     section(doc, f"UNIT {unit} | LESSON PLANS AND TEACHING PROCEDURE")
     box(doc, "Unit speaking outcome", u["outcomes"][0])
     body(doc, f"Unit {unit} is Week {unit} of the two-month course. It contains "
-        "five 70-minute core lessons on Days 1–5 and one integrated 70-minute "
-        "assessed Speaking Studio on Day 6. Every plan below totals exactly "
+        "three consolidated 70-minute core sessions on Days 1–3 and one "
+        "integrated 70-minute assessed Speaking Studio on Day 4. Every plan "
+        "below totals exactly "
         "70 minutes and at least 42 minutes of active learner talk, verified "
         "from the eight stage allocations.")
 
@@ -808,6 +903,9 @@ def teacher_unit_plans(doc, unit):
                  f"Month {plan['month']}, Week {plan['week']}, Day {plan['day']}; "
                  f"Unit {plan['unit']} — {plan['theme']}; {plan['kind']}.")
         labelled(doc, "Session focus", plan["label"])
+        labelled(doc, "Original lessons traced",
+                 ", ".join(plan["original_lessons"]))
+        labelled(doc, "Consolidation trace", plan["traceability"])
         labelled(doc, "Learning objective", plan["objective"])
         labelled(doc, "Time allocation",
                  f"Exactly {plan['total_minutes']} minutes across eight timed "
@@ -1016,7 +1114,7 @@ def teacher_final_qa_sections(doc):
         "retired claim.", "Course Note")
 
     section(doc, "STUDENT TALKING TIME AUDIT", page_break=True)
-    body(doc, "The six blueprints below are conservative plans, not observed "
+    body(doc, "The four blueprints below are conservative plans, not observed "
         "classroom measurements. Teacher modeling, silent reading, "
         "listening-only time and written reflection are not counted as learner "
         "talk. Each 70-minute blueprint reaches at least 42 minutes (60%).")
@@ -1035,7 +1133,7 @@ def teacher_final_qa_sections(doc):
     section(doc, "COMPLETE STUDENT-ACTIVITY GUIDANCE INDEX", page_break=True)
     body(doc, "Every recurring Student Book activity family is mapped to "
         "teacher guidance, answer/suggested-answer policy, grouping, timing "
-        "and differentiation. Lesson-specific procedures appear in the 48 "
+        "and differentiation. Lesson-specific procedures appear in the 32 "
         "session plans; closed listening keys appear in the Listening Delivery "
         "and Answer Guidance section.")
     table(doc, ["Session type", "Activity families covered"],
@@ -1093,12 +1191,13 @@ def validate_render_data():
     SE.validate_enrichment()
     FQ.validate_final_curriculum()
     assert DM.validate_delivery_model()
-    assert len(DM.session_plans()) == 48
-    assert len(DM.calendar_rows()) == 48
+    assert len(DM.session_plans()) == 32
+    assert len(DM.calendar_rows()) == 32
+    assert len(DM.traceability_rows()) == 40
     return True
 
 
 if __name__ == "__main__":
     validate_render_data()
-    print("RENDER DATA OK: 48 x 70-minute session plans, 56 hours, "
+    print("RENDER DATA OK: 32 x 70-minute session plans, 37 hours and 20 minutes, "
           "8 timed stages and >=42 min talk per session")

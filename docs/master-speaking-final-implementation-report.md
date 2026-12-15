@@ -1,6 +1,6 @@
 # Master Speaking — corrected four-day delivery and quality-assurance report
 
-**Audit date:** 14 December 2026 · **Branch:** `arena/ebddfb28-master-speaking` (branched from `main` `1c161c076dc847bf23080ecef2a0663c2e5964d7`) · **PR:** #10, open draft · **Status:** corrected proof editions under final verification · **Merge / publication authorisation:** not given and not performed.
+**Audit date:** 14–15 December 2026 · **Branch:** `arena/ebddfb28-master-speaking` (branched from `main` `1c161c076dc847bf23080ecef2a0663c2e5964d7`) · **PR:** #10, open draft · **Status:** reproducible corrected proof editions, **not a final publication release** · **Merge / publication authorisation:** not given and not performed.
 
 This report replaces the superseded delivery narrative. The course leader explicitly corrected the weekly teaching schedule: the previously implemented model is historical evidence only and is not operative guidance. This report describes the **corrected 2-month / 8-week / 4-day / 32-session / 70-minute / 2,240-minute / 37-hour-20-minute** model. A passing build is not a claim of pedagogical effectiveness, copyright clearance, CEFR certification, assessment validity, learning gains, all-page print approval or unrestricted real-student-pilot readiness.
 
@@ -169,10 +169,12 @@ Two regenerated 12-page contact sheets were inspected: `proof/visual-preview/mas
 
 ## 8. Git, CI and PR evidence
 
-- Implementation commit SHA: `PENDING_IMPLEMENTATION_COMMIT_SHA`.
-- GitHub Actions run on the implementation commit: `PENDING_IMPLEMENTATION_CI_RUN` · status `PENDING_IMPLEMENTATION_CI_STATUS`.
-- The workflow also runs on the final branch head; its result is visible in PR #10 checks. `main` remains `1c161c076dc847bf23080ecef2a0663c2e5964d7`; PR #10 is an open draft and is **not merged**.
-- No release, publication, sale or public distribution has been performed. The original `Master Speaking.docx`, `archive/`, `dist/` and separate Grammar outputs are preserved.
+- **Implementation commit SHA:** `8f87e6a3290da3ed3f5c9e444c3a4de4e871f01b` (`fix: rebuild Master Speaking around corrected 4-day / 32-session / 37h20 model`). This commit contains the corrected source, validators, generated books, documentation, visual QA evidence and workflow.
+- **GitHub Actions run on the implementation commit:** [49476410890](https://github.com/alfrotan-glitch/Master-Speaking/actions/runs/49476410890), job `master-proof` / `152308964654`, conclusion **success**, duration **2m3s**, started `2026-12-15T06:06:17Z`, completed `2026-12-15T06:08:21Z`. All 21 substantive steps succeeded, including `Validate corrected 4-day / 32 x 70-minute / 37h20 delivery model` and `Regression-test delivery-model validator against superseded model`; the editorial-branch auto-commit step was correctly skipped. PR check `master-proof` is **pass**.
+- CI LibreOffice metrics differ from the local fallback as expected: Student PDF **180 A4 pages / 21 bookmarks / 16 EPUB images / 46,808 extracted words / 45,508 EPUB words**; Teacher PDF **198 A4 pages / 37 bookmarks / 36 EPUB navigation links / 120 DOCX headings / 32 session plans**. CI step results include `DELIVERY_MODEL_VALIDATION: 57 passed, 0 failed, 57 checks`, `DELIVERY_MODEL_VALIDATOR_REGRESSION_TESTS: 8 passed, 0 failed`, `20-LENS AUDIT: PASS=4, BLOCKERS=0, REVIEW=16, MACHINE_FAILURES=0`, `VISUAL_ACCESSIBILITY_QA: PASS student_pages 180 teacher_pages 198`, `EDITORIAL_QA_REPORT ... student_blocks 4933 teacher_blocks 5511 cross_format_residuals 0`, `PDF_HEADING_NORMALISATION_TESTS: PASS (4 assertions)`, `MASTER_VALIDATION: 207 passed, 0 failed, 207 checks`, `FINAL_QA_VALIDATION: 88 passed, 0 failed, 88 checks`, `RESULT: ALL QA GATES PASS` for the separate Grammar QA, `RESULT: all available structural and cross-format checks passed`, and `EPUBCHECK_RESULT: PASS` with `No errors or warnings detected` for all four EPUBs.
+- The workflow uploaded `master-speaking-publication-proofs` (artifact ID `16848468764`, 41 files, 21,129,793 bytes, SHA256 `32d7871bd7b288bac750ddd310c9112cde35a4668f8e45947bbad183c05abb56`, `expired=false`). Artifact metadata was inspected through the GitHub API and the CI upload log. The only workflow annotation is an unrelated Node.js 20 deprecation warning for pinned actions.
+- This section was recorded in a subsequent **documentation-only** commit; no source, generated book, validator or workflow behaviour changed after run `49476410890`. The workflow also runs on the final branch head and its result is visible in PR #10 checks. PR #10 remains an open draft; `main` is unchanged at `1c161c076dc847bf23080ecef2a0663c2e5964d7`; no merge, release, sale or public distribution has been performed. The PR body is refreshed with the same corrected model, validation counts and remaining human gates.
+- The original `Master Speaking.docx`, `archive/`, `dist/` and separate Grammar outputs are preserved.
 
 ---
 

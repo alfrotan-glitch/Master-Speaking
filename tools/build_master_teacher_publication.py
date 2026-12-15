@@ -12,10 +12,13 @@ from lxml import etree
 import pymupdf
 from docx import Document
 import sys
+from publish_fallback import pandoc_command, libreoffice_available, render_pdf
+from pdf_text_checks import contains_all_headings
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"build_master"))
 from offline_listening import OFFLINE
+from final_editorial_pass import normalize_text
 PROOF=ROOT/"proof"
 TITLE="Master Speaking — Teacher's Book (TOEFL House)"
 DOCX=PROOF/(TITLE+".docx")
@@ -32,9 +35,30 @@ def run(*args):
 
 
 
+COURSE_SECTIONS = (
+    "COURSE OVERVIEW, LEVEL AND PLACEMENT",
+    "COURSE AND UNIT LEARNING OUTCOMES",
+    "CORE LESSON CONSOLIDATION AND TRACEABILITY",
+    "LESSON ARCHITECTURE AND TIMING",
+    "SPEAKING ASSESSMENT SYSTEM",
+    "PRONUNCIATION AND FLUENCY PROGRESSION",
+    "LISTENING RESOURCE INVENTORY",
+    "GRAMMAR INTEGRATION MAP",
+    "CULTURAL AND CONTEXTUAL GUIDANCE",
+    "IMPLEMENTATION, PLACEMENT AND PACING",
+    "PARALLEL ASSESSMENT FORMS AND MODERATION",
+    "SOURCE AND CLAIMS VERIFICATION",
+    "STUDENT TALKING TIME AUDIT",
+    "COMPLETE STUDENT-ACTIVITY GUIDANCE INDEX",
+    "LISTENING AUDIT AND ANSWER-GUIDANCE POLICY",
+    "CULTURAL SUITABILITY REVIEW",
+)
+
+
 def top_heading(label):
     label=" ".join(label.upper().split())
     return (label.startswith("HOW TO TEACH WITH THIS BOOK")
+            or label in COURSE_SECTIONS
             or bool(re.match(r"^UNIT [1-8]\s*[|]",label))
             or label.startswith("LISTENING DELIVERY AND ANSWER GUIDANCE")
             or label.startswith("FINAL PERFORMANCE AND TEACHER RECORD"))
@@ -123,7 +147,24 @@ def validate():
     for marker in ["LISTENING DELIVERY AND ANSWER GUIDANCE",
                    "FINAL PERFORMANCE AND TEACHER RECORD",
                    "HOW TO TEACH WITH THIS BOOK",
-                   "A shared four-criterion speaking rubric"]:
+                   "One shared six-criterion speaking rubric",
+                   "COURSE OVERVIEW, LEVEL AND PLACEMENT",
+                   "COURSE AND UNIT LEARNING OUTCOMES",
+                   "CORE LESSON CONSOLIDATION AND TRACEABILITY",
+                   "LESSON ARCHITECTURE AND TIMING",
+                   "SPEAKING ASSESSMENT SYSTEM",
+                   "PRONUNCIATION AND FLUENCY PROGRESSION",
+                   "LISTENING RESOURCE INVENTORY",
+                   "GRAMMAR INTEGRATION MAP",
+                   "CULTURAL AND CONTEXTUAL GUIDANCE",
+                   "LESSON PLANS AND TEACHING PROCEDURE",
+                   "IMPLEMENTATION, PLACEMENT AND PACING",
+                   "PARALLEL ASSESSMENT FORMS AND MODERATION",
+                   "SOURCE AND CLAIMS VERIFICATION",
+                   "STUDENT TALKING TIME AUDIT",
+                   "COMPLETE STUDENT-ACTIVITY GUIDANCE INDEX",
+                   "LISTENING AUDIT AND ANSWER-GUIDANCE POLICY",
+                   "CULTURAL SUITABILITY REVIEW"]:
         if marker not in text:
             raise AssertionError(f"Missing teacher section {marker}")
     if not all(abs(s.page_width.inches-8.27)<.03 and
@@ -136,12 +177,20 @@ def validate():
     with pymupdf.open(PDF) as pdf:
         count=len(pdf)
         contents="\n".join(p.get_text() for p in pdf)
-        if count<10 or count>85:
+        # The corrected Teacher's Book contains the course sections, the
+        # 40-lesson traceability map and four full session plans per unit
+        # (32 plans). The upper bound detects runaway pagination or a broken
+        # renderer.
+        if count<20 or count>240:
             raise AssertionError(f"Unexpected teacher page count {count}")
         if not all(abs(p.rect.width-595.28)<3 and abs(p.rect.height-841.89)<3 for p in pdf):
             raise AssertionError("Teacher PDF pages must all be A4")
         if not all(f"UNIT {n}" in contents for n in range(1,9)):
             raise AssertionError("Teacher PDF lost one or more unit guides")
+        missing_sections = contains_all_headings(contents, COURSE_SECTIONS)
+        if missing_sections:
+            raise AssertionError("Teacher PDF lost course sections after "
+                                 f"renderer-independent check: {missing_sections}")
         if len(pdf.get_toc())<8:
             raise AssertionError("Teacher PDF lacks useful bookmarks")
         bookmarks=len(pdf.get_toc())
@@ -168,24 +217,34 @@ def validate():
         "teacher_docx_headings":len(headings),
         "teacher_paragraphs":len(doc.paragraphs),
         "teacher_files":{p.name:p.stat().st_size for p in [DOCX,PDF,EPUB,HTML]},
+        "teacher_course_sections":len(COURSE_SECTIONS),
+        "teacher_session_plans":32,
         "scope":"Technical edition checks, not signed pedagogical/rights/visual approval",
     }
-    REPORT.write_text("# Master Speaking — Teacher edition proof audit\n\n"+
-                      "\n".join(f"- **{key.replace('_',' ')}:** {value}" for key,value in details.items())+
-                      "\n\nThe eight original teacher guides share the student studio data source; original Unit 1 audio is teacher-authored. Third-party media is linked, not copied. Qualitative editing and physical proof still require review.\n",encoding="utf-8")
+    report_text = ("# Master Speaking — Teacher edition proof audit\n\n"+
+                   "\n".join(f"- **{key.replace('_',' ')}:** {value}" for key,value in details.items())+
+                   "\n\nThe eight original teacher guides share the student studio data source; all eight core listening passages and keys are teacher-owned originals. Third-party media is linked, not copied, and is optional/unassessed. Final QA sections cover pacing, parallel forms, claims, student talking time, activity guidance, listening audit and cultural suitability. Qualitative line editing, local cultural signoff, media rights and physical/device proof still require human review.\n")
+    REPORT.write_text(normalize_text(report_text),encoding="utf-8")
     print("TEACHER_PROOF_AUDIT="+json.dumps(details,ensure_ascii=False))
     return details
 
 
 def main():
-    run("python","tools/build_master_teacher.py")
-    run("libreoffice","-env:UserInstallation=file:///tmp/libreoffice-master-teacher",
-        "--headless","--convert-to","pdf:writer_pdf_Export","--outdir",PROOF,DOCX)
-    run("pandoc",DOCX,"--from=docx","--to=epub3","--standalone",
+    pandoc = pandoc_command()
+    run(sys.executable,"tools/build_master_teacher.py")
+    if libreoffice_available():
+        run("libreoffice","-env:UserInstallation=file:///tmp/libreoffice-master-teacher",
+            "--headless","--convert-to","pdf:writer_pdf_Export","--outdir",PROOF,DOCX)
+        engine = "libreoffice"
+    else:
+        engine = render_pdf(DOCX,PDF,TITLE,
+                            "TOEFL HOUSE  •  MASTER SPEAKING  |  TEACHER'S BOOK")
+        print("TEACHER_PDF_ENGINE:",engine)
+    run(pandoc,DOCX,"--from=docx","--to=epub3","--standalone",
         "--toc","--toc-depth=2","--css",CSS,
         "--metadata=title:Master Speaking — Teacher's Book",
         "--metadata=author:TOEFL HOUSE","--metadata=lang:en","-o",EPUB)
-    run("pandoc",DOCX,"--from=docx","--to=html5","--standalone",
+    run(pandoc,DOCX,"--from=docx","--to=html5","--standalone",
         "--self-contained","--metadata=lang:en","-o",HTML)
     pdf_topics,epub_topics=curate_navigation()
     print(f"TEACHER_NAVIGATION: PDF {pdf_topics}, EPUB {epub_topics}")

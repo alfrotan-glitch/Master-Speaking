@@ -1,0 +1,6 @@
+# Optional, reproducible local QA dependencies (PyPI only).
+# Provides the official W3C EPUBCheck 5.4.0 jar and a portable Java runtime.
+# CI installs the same pins and uses tools/run_epubcheck.py with the portable
+# runtime, avoiding a network download of the checker at validation time.
+epubcheck==5.4.0
+jdk4py==21.0.13.1

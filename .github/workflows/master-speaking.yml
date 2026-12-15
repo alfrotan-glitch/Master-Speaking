@@ -8,6 +8,7 @@ on:
       - editorial/master-speaking-publication-20261023
       - editorial/authored-speaking-edition-20261023
       - quality/20-angle-deep-audit-20261023
+      - arena/ebddfb28-master-speaking
   workflow_dispatch:
 
 concurrency:
@@ -27,12 +28,14 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-          cache-dependency-path: build_spec/requirements.txt
+          cache-dependency-path: |
+            build_spec/requirements.txt
+            tools/requirements-qa.txt
       - name: Install print and ebook engines
         run: |
           sudo apt-get update
           sudo apt-get install -y libreoffice-writer pandoc fonts-dejavu-core
-          python -m pip install -r build_spec/requirements.txt
+          python -m pip install -r build_spec/requirements.txt -r tools/requirements-qa.txt
       - name: Map actual student-unit insertion points
         run: python tools/inspect_unit_anchors.py
       - name: Audit original manuscript
@@ -45,8 +48,22 @@ jobs:
         run: python tools/build_master_publication.py
       - name: Build and validate the aligned eight-unit Teacher's Book
         run: python tools/build_master_teacher_publication.py
+      - name: Validate corrected 4-day / 32 x 70-minute / 37h20 delivery model
+        run: python tools/validate_delivery_model.py
+      - name: Regression-test delivery-model validator against superseded model
+        run: python tools/test_validate_delivery_model.py
       - name: Enforce twenty-lens structural audit and record expert review gaps
         run: python tools/quality_audit_20.py
+      - name: Render visual and accessibility QA evidence
+        run: python tools/render_visual_qa.py
+      - name: Generate final editorial QA report
+        run: python tools/generate_editorial_report.py
+      - name: Regression-test LibreOffice PDF heading extraction
+        run: python tools/test_pdf_heading_normalisation.py
+      - name: Validate improved Master Speaking outputs and curriculum alignment
+        run: python tools/validate_master_improvements.py
+      - name: Validate final QA completion layer across all formats
+        run: python tools/validate_final_qa.py
       - name: Regenerate Grammar Student and Teacher books from authoritative sources
         run: python tools/build_publication.py --all
       - name: Validate both Grammar for Special Speaking editions
@@ -54,23 +71,7 @@ jobs:
           python build_spec/qa.py
           python tools/validate_publication.py
       - name: Official W3C EPUBCheck 5.4.0 for all four ebooks
-        shell: bash
-        run: |
-          set -euo pipefail
-          curl --fail --show-error --location --retry 3 --retry-delay 3 \
-            https://github.com/w3c/epubcheck/releases/download/v5.4.0/epubcheck-5.4.0.zip \
-            -o /tmp/epubcheck-5.4.0.zip
-          mkdir -p /tmp/epubcheck-release
-          unzip -q /tmp/epubcheck-5.4.0.zip -d /tmp/epubcheck-release
-          checker="$(find /tmp/epubcheck-release -name epubcheck.jar -print -quit)"
-          test -n "$checker"
-          java -jar "$checker" --version
-          find proof dist -maxdepth 1 -name '*.epub' -print0 |
-            while IFS= read -r -d '' ebook; do
-              echo "::group::EPUBCheck: $ebook"
-              java -jar "$checker" "$ebook"
-              echo "::endgroup::"
-            done
+        run: python tools/run_epubcheck.py
       - name: Upload publication proofs
         uses: actions/upload-artifact@v4
         with:
@@ -83,13 +84,35 @@ jobs:
             docs/master-unit-anchor-map.md
             docs/listening-lesson-review.md
             docs/master-teacher-publication-audit.md
+            docs/master-speaking-learning-outcomes.md
+            docs/master-speaking-assessment-rubric.md
+            docs/master-speaking-grammar-integration-map.md
+            docs/master-speaking-listening-inventory.md
+            docs/master-speaking-pronunciation-fluency-map.md
+            docs/master-speaking-parallel-assessments.md
+            docs/master-speaking-listening-audit.md
+            docs/master-speaking-claims-verification.md
+            docs/master-speaking-implementation-pacing.md
+            docs/master-speaking-cultural-suitability-review.md
+            docs/master-speaking-student-talking-time-audit.md
+            docs/master-speaking-editorial-qa.md
+            docs/master-speaking-accessibility-publication-qa.md
+            docs/master-speaking-delivery-model-validation.md
+            docs/master-speaking-delivery-model-regression-tests.md
+            docs/master-speaking-core-lesson-traceability.md
+            docs/master-speaking-final-qa-results.md
+            docs/master-speaking-automated-test-results.md
+            docs/master-speaking-ci-failure-diagnosis.md
+            docs/master-speaking-automated-validation.md
+            docs/master-speaking-epubcheck-results.md
+            docs/master-speaking-final-implementation-report.md
           if-no-files-found: error
       - name: Commit reproducible proof files on editorial branch
         if: (github.ref == 'refs/heads/editorial/master-speaking-publication-20261023' || github.ref == 'refs/heads/quality/20-angle-deep-audit-20261023' || github.ref == 'refs/heads/editorial/authored-speaking-edition-20261023' || github.ref == 'refs/heads/quality/official-epubcheck-20261023') && github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- "Grammar for Special Speaking (TOEFL House).docx" "Grammar for Special Speaking — Teacher's Book (TOEFL House).docx" dist/ proof/ docs/master-speaking-publication-audit.md docs/master-speaking-heading-inventory.md docs/quality-audit-20-dimensions.md docs/master-speaking-content-evidence.md docs/listening-lesson-review.md docs/master-unit-anchor-map.md docs/master-teacher-publication-audit.md
+          git add -- "Grammar for Special Speaking (TOEFL House).docx" "Grammar for Special Speaking — Teacher's Book (TOEFL House).docx" dist/ proof/ docs/master-speaking-publication-audit.md docs/master-speaking-heading-inventory.md docs/quality-audit-20-dimensions.md docs/master-speaking-content-evidence.md docs/listening-lesson-review.md docs/master-unit-anchor-map.md docs/master-teacher-publication-audit.md docs/master-speaking-learning-outcomes.md docs/master-speaking-assessment-rubric.md docs/master-speaking-grammar-integration-map.md docs/master-speaking-listening-inventory.md docs/master-speaking-pronunciation-fluency-map.md docs/master-speaking-automated-validation.md
           if ! git diff --cached --quiet; then
             git commit -m "build: publish structurally checked Master Speaking proof editions"
             for attempt in 1 2 3; do

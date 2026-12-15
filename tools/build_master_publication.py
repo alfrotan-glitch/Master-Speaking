@@ -18,8 +18,17 @@ import pymupdf
 from docx import Document
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from listening_resources import LISTENING_SOURCES
+from publish_fallback import (pandoc_command, libreoffice_available, render_pdf,
+                              set_page_number_footer)
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"build_master"))
 from integrate_studios import insert_studios
+from offline_listening import OFFLINE
+import render_curriculum as RC
+import curriculum_framework as CF
+import speaking_enrichment as SE
+import final_curriculum as FQ
+import final_editorial_pass as EP
+from export_curriculum_docs import main as export_curriculum_docs
 from docx.enum.style import WD_STYLE_TYPE
 from docx.oxml import OxmlElement
 from ebooklib import epub
@@ -64,6 +73,15 @@ NAV_TOPICS = [
     "The World Is Getting Smaller",
     "Globalization: Opportunity or Threat?",
     "English: From a Local Language to a Global Lingua Franca",
+    "Course Framework and Learning Outcomes",
+    "Speaking Assessment System",
+    "Student Progress Record",
+    "Final Speaking Assessment",
+    "Listening Resource Status",
+    "Parallel Baseline and Final Forms",
+    "Implementation and Pacing",
+    "Research and Claims Notes",
+    "Editorial and Cultural Use Notes",
 ]
 
 
@@ -197,10 +215,12 @@ def _append_student_listening_index(document):
     document.add_page_break()
     document.add_heading("LISTENING AND VIDEO RESOURCE INDEX",level=1)
     document.add_paragraph(
-        "These original-publisher resources correspond to the listening questions "
-        "in Units 2–8. Open the official link before class and listen twice. "
-        "An internet connection may be required. The external videos are not "
-        "reproduced in this book.")
+        "These original-publisher pages are optional enrichment for Units 2–8. "
+        "They are not required for any answer, score, homework or progression "
+        "decision. The core listening task in every unit is an original "
+        "teacher-read passage with matched questions and an answer key. Open a "
+        "link before class only if local playback, captions and permissions "
+        "have been checked. The external videos are not reproduced in this book.")
     for number,unit,speaker,url in LISTENING_SOURCES:
         document.add_heading(f"Unit {number} — {unit}",level=2)
         paragraph=document.add_paragraph()
@@ -212,16 +232,20 @@ def _append_student_listening_index(document):
                 "A teacher-read original script and answer guide are included "
                 "in the companion Teacher Listening Guide.")
     document.add_paragraph(
-        "Before assigning the questions, the teacher should check that each "
-        "source can be played in the classroom. If a video cannot be accessed, "
-        "use an appropriate teacher-provided alternative instead.")
+        "Regional accessibility, captions, transcript accuracy and reuse "
+        "permission are NOT VERIFIED in this edition; no claim is made about "
+        "availability in Afghanistan. If a link cannot be played, use the "
+        "unit's original offline passage. Never grade learners on media they "
+        "could not hear.")
     document.add_heading("Optional research note — money and well-being",level=2)
     source=document.add_paragraph()
     source.add_run(
         "Research on income and happiness is more nuanced than a fixed income "
-        "threshold; results differ across individuals and measures. "
-        "For a research-based discussion see Killingsworth, Kahneman & Mellers (2023), "
-        "Income and emotional well-being: A conflict resolved. ")
+        "threshold; results differ across individuals and measures. For the "
+        "qualified course wording, complete citations and claim decisions, see "
+        "RESEARCH AND CLAIMS NOTES in the back matter. One starting point is "
+        "Killingsworth, Kahneman & Mellers (2023), Income and emotional "
+        "well-being: A conflict resolved. ")
     _append_hyperlink(source,"Read the open research abstract",
         "https://pubmed.ncbi.nlm.nih.gov/36857342/")
     return sum(url is not None for _,_,_,url in LISTENING_SOURCES)
@@ -331,6 +355,161 @@ def _verified_copyedits(document):
     return counts
 
 
+def _editorial_and_cultural_edits(document):
+    """Targeted, auditable proof edits; the original manuscript is untouched.
+
+    These keep the pedagogical point of each prompt while removing pressure to
+    disclose private experiences, and correct a small set of verified editorial
+    defects. Every replacement is an exact source string.
+    """
+    targets=dict(SE.EDITORIAL_EDITS)
+    targets.update(SE.CULTURAL_PROMPT_EDITS)
+    paragraphs=list(document.paragraphs)
+    for table in document.tables:
+        for row in table.rows:
+            for cell in row.cells:
+                paragraphs.extend(cell.paragraphs)
+    counts={old:0 for old in targets}
+    for p in paragraphs:
+        for old,new in targets.items():
+            # Single pass per paragraph. Skip paragraphs that already contain
+            # the corrected wording (for example the longer, correct chapter
+            # title in the legacy contents), so a shorter key is never inserted
+            # inside an already-correct phrase.
+            if new in p.text:
+                continue
+            if p.text.strip()==old or old in p.text:
+                counts[old]+=_edit_text_in_runs(p,old,new)
+    # One legacy typo is a whole paragraph whose corrected title is a longer
+    # version of itself; handle it by exact paragraph equality only.
+    legacy="CHAPTER 4 — Speaking through Research & Present"
+    fixed="CHAPTER 4 — Speaking through Research & Presentation"
+    for p in paragraphs:
+        if p.text.strip()==legacy:
+            counts[legacy+" (exact)"]=_edit_text_in_runs(p,legacy,fixed)
+    # The contents line uses "Forward"; fix only that specific paragraph so
+    # ordinary phrases such as "look forward to" remain unchanged.
+    for p in document.paragraphs[:4]:
+        if "Forward" in p.text and "How to Use This Book" in p.text:
+            counts["Forward (contents)"]=_edit_text_in_runs(p,"Forward","Foreword")
+    applied={k:v for k,v in counts.items() if v}
+    if sum(applied.values())<12:
+        raise AssertionError(f"Expected editorial/cultural edits were not applied: {applied}")
+    return applied
+
+
+def _replace_legacy_listening_with_offline_tasks(document):
+    """Retire video-dependent question blocks and insert offline-aligned tasks.
+
+    The original manuscript stays untouched. In the working proof, each
+    'Before Listening' section is replaced by a complete teacher-read passage
+    task whose questions match `build_master/offline_listening.py`. This removes
+    answer items that depend on unverified playback, captions or transcripts.
+    """
+    all_paragraphs = list(document.paragraphs)
+    heading_positions = [
+        i for i, p in enumerate(all_paragraphs)
+        if p.text.strip() == "Before Listening"
+        and p.style.name.startswith("Heading")
+    ]
+    if len(heading_positions) != 8:
+        raise AssertionError(
+            f"Expected 8 Before Listening sections, found {len(heading_positions)}")
+    replaced = []
+    for unit, start in enumerate(heading_positions, 1):
+        heading = all_paragraphs[start]
+        # Replace the full video-dependent block: Before Listening, Listening
+        # Strategy, Listening Comprehension and its answer items, up to the
+        # next independent activity heading (Group Discussion or Homework).
+        end = None
+        for candidate in all_paragraphs[start + 1:]:
+            text = candidate.text.strip()
+            if (candidate.style.name.startswith("Heading")
+                    and text and (
+                        text.casefold().startswith("group discussion")
+                        or text.casefold() == "homework"
+                        or text.casefold().startswith("discuss the following questions"))):
+                end = candidate
+                break
+        if end is None:
+            raise AssertionError(f"Unit {unit} listening section has no following activity heading")
+        # Remove every body node between the section heading and the next real
+        # heading, including blank paragraphs and page-break paragraphs.
+        node = heading._p.getnext()
+        removed = 0
+        while node is not None and node is not end._p:
+            following = node.getnext()
+            node.getparent().remove(node)
+            removed += 1
+            node = following
+        if removed < 8:
+            raise AssertionError(f"Unit {unit} listening block unexpectedly short: {removed}")
+
+        _edit_text_in_runs(heading, "Before Listening",
+                           "LISTENING: ORIGINAL CLASSROOM PASSAGE")
+        passage = OFFLINE[unit]
+        specs = [
+            ("Normal (Web)", f"Unit {unit} | {passage['title']}"),
+            ("Normal", "Your teacher will read an original passage twice. Do "
+                       "not read the script in advance. First listening: listen "
+                       "for the main idea without writing. Second listening: note "
+                       "keywords only, not a full transcript."),
+            ("Normal", "Before listening: in pairs, predict two ideas the "
+                       "passage might contain and give one reason for each "
+                       "prediction. You may use a fictional example."),
+            ("Normal", "Listening strategy: listen for the main message, one "
+                       "specific detail and one reason. If you miss a phrase, "
+                       "ask for repetition or clarification."),
+            ("Speaking Exercise Label 2", "Listening Comprehension"),
+            ("Normal", "Answer every question in a complete sentence. Use "
+                       "evidence from the passage; equivalent wording is "
+                       "acceptable. These are short-answer items, not a video quiz."),
+        ]
+        specs += [("Speaking Exercise Label 3", f"{i}. {question}")
+                  for i, (question, _answer) in enumerate(passage["checks"], 1)]
+        specs += [
+            ("Normal", "After listening: compare one answer with a partner, "
+                       "ask one genuine follow-up question, and give a 30–45-second "
+                       "retell with one improved sentence."),
+            ("Normal", "Your teacher has the original script and answer key. "
+                       "No internet connection, caption file or third-party "
+                       "transcript is needed. Discussion answers are "
+                       "illustrative, not exclusive."),
+        ]
+        new_paragraphs = []
+        for style, text in specs:
+            try:
+                new_paragraphs.append(document.add_paragraph(text, style=style))
+            except KeyError:
+                new_paragraphs.append(document.add_paragraph(text))
+        for paragraph in reversed(new_paragraphs):
+            heading._p.addnext(paragraph._p)
+        replaced.append({"unit": unit, "removed_blocks": removed,
+                         "offline_questions": len(passage["checks"])})
+    return replaced
+
+
+def _insert_student_front_matter(document):
+    """Place the new course framework after 'How to Use This Book'.
+
+    Inserting after the contents rewrite keeps the eight legacy contents
+    paragraphs at stable indices for integrate_studios._refresh_contents().
+    """
+    anchor=next((p for p in document.paragraphs
+                 if "By the end of the unit, you should be able to speak" in p.text),None)
+    if anchor is None:
+        raise AssertionError("Student front-matter insertion anchor missing")
+    before=list(document.element.body)
+    RC.student_front_matter(document)
+    new_nodes=[el for el in document.element.body
+               if el not in before and el.tag!=qn("w:sectPr")]
+    if len(new_nodes)<40:
+        raise AssertionError("Student front matter unexpectedly short")
+    for node in reversed(new_nodes):
+        anchor._p.addnext(node)
+    return len(new_nodes)
+
+
 def _recover_textbox_alternatives(document):
     """Use already-visible textbox text for drawing accessibility, never guesses.
 
@@ -338,7 +517,8 @@ def _recover_textbox_alternatives(document):
     text from the actual drawing subtree only; leave genuinely image-only
     drawings unresolved for an editor who can see them.
     """
-    changes={"derived_from_text": 0, "unresolved": 0, "already_present": 0}
+    changes={"derived_from_text": 0, "decorative_marked": 0,
+             "unresolved": 0, "already_present": 0}
     for drawing in document.element.body.iter(qn("wp:docPr")):
         if drawing.get("descr") or drawing.get("title"):
             changes["already_present"] += 1
@@ -362,7 +542,19 @@ def _recover_textbox_alternatives(document):
             drawing.set("descr", label[:220])
             changes["derived_from_text"]+=1
         else:
-            changes["unresolved"]+=1
+            # Three source objects are genuinely empty Word text boxes: a
+            # rectangular shape with fill/outline, empty w:txbxContent and no
+            # a:blip image. Marking them decorative is a factual description
+            # of the verified XML, not an invented image description.
+            localnames=[etree.QName(el).localname for el in parent.iter()]
+            has_image="blip" in localnames
+            has_textbox="txbxContent" in localnames
+            if has_textbox and not has_image:
+                drawing.set("descr",
+                    "Decorative empty text panel; no textual or image content.")
+                changes["decorative_marked"]+=1
+            else:
+                changes["unresolved"]+=1
     return changes
 
 
@@ -416,10 +608,13 @@ def _normalise_proof_heading_hierarchy(document):
 def main():
     if not SOURCE.is_file():
         raise FileNotFoundError(SOURCE)
-    for command in ("libreoffice", "pandoc"):
-        if not shutil.which(command):
-            raise RuntimeError(f"Required publisher {command} is not installed")
+    pandoc = pandoc_command()
     PROOF.mkdir(exist_ok=True)
+    # Documentation is generated from the same data as both books, so a source
+    # edit cannot silently leave the published outcomes out of date.
+    export_curriculum_docs()
+    CF.validate_framework()
+    SE.validate_enrichment()
 
     original = Document(SOURCE)
     source_text = "\n".join(p.text for p in original.paragraphs)
@@ -439,21 +634,39 @@ def main():
     alt_recovery = _recover_textbox_alternatives(original)
     copyedit_counts = _verified_copyedits(original)
     contextual_fixes = _fix_contextual_listening_errors(original)
+    editorial_cultural_edits = _editorial_and_cultural_edits(original)
+    offline_listening_replacements = _replace_legacy_listening_with_offline_tasks(original)
     inserted_studios = insert_studios(original)
+    front_matter_blocks = _insert_student_front_matter(original)
     verified_external_listening_links = _append_student_listening_index(original)
+    RC.student_back_matter(original)
+    RC.student_final_qa_appendix(original)
+    set_page_number_footer(original, "Master Speaking")
+    editorial_pass = EP.apply_editorial_pass(original)
+    editorial_residuals = EP.validate_editorial_pass(original)
+    qa_dir = ROOT / ".qa" / "final"
+    qa_dir.mkdir(parents=True, exist_ok=True)
+    (qa_dir / "editorial_student.json").write_text(
+        json.dumps({"editorial_pass": editorial_pass,
+                    "editorial_residuals": editorial_residuals},
+                   ensure_ascii=False, indent=2), encoding="utf-8")
     original.save(WORKING)
 
-    profile = "file:///tmp/libreoffice-master-speaking-proof"
-    run("libreoffice", f"-env:UserInstallation={profile}", "--headless",
-        "--convert-to", "pdf:writer_pdf_Export", "--outdir", PROOF, WORKING)
-    if not PDF.is_file() or PDF.stat().st_size == 0:
-        raise RuntimeError("LibreOffice failed to produce the proof PDF")
+    if libreoffice_available():
+        profile = "file:///tmp/libreoffice-master-speaking-proof"
+        run("libreoffice", f"-env:UserInstallation={profile}", "--headless",
+            "--convert-to", "pdf:writer_pdf_Export", "--outdir", PROOF, WORKING)
+        if not PDF.is_file() or PDF.stat().st_size == 0:
+            raise RuntimeError("LibreOffice failed to produce the proof PDF")
+        pdf_engine = "libreoffice"
+    else:
+        pdf_engine = render_pdf(WORKING, PDF, TITLE)
 
-    run("pandoc", WORKING, "--from=docx", "--to=epub3", "--standalone",
+    run(pandoc, WORKING, "--from=docx", "--to=epub3", "--standalone",
         "--toc", "--toc-depth=3", "--css", CSS,
         "--metadata=title:Master Speaking", "--metadata=author:TOEFL HOUSE",
         "--metadata=lang:en", "-o", EPUB)
-    run("pandoc", WORKING, "--from=docx", "--to=html5", "--standalone",
+    run(pandoc, WORKING, "--from=docx", "--to=html5", "--standalone",
         "--self-contained", "--metadata=title:Master Speaking",
         "--metadata=lang:en", "-o", HTML)
 
@@ -471,6 +684,43 @@ def main():
     # Word's Navigation pane should show true topic/section headings,
     # never hundreds of question and exercise text headings.
     inspect = Document(WORKING)
+    all_text = "\n".join(p.text for p in inspect.paragraphs)
+    all_text += "\n" + "\n".join(c.text for t in inspect.tables
+                                 for r in t.rows for c in r.cells)
+    for marker in ("COURSE FRAMEWORK AND LEARNING OUTCOMES",
+                   "SPEAKING ASSESSMENT SYSTEM", "STUDENT PROGRESS RECORD",
+                   "FINAL SPEAKING ASSESSMENT", "LISTENING RESOURCE STATUS",
+                   "PARALLEL BASELINE AND FINAL FORMS",
+                   "IMPLEMENTATION AND PACING", "RESEARCH AND CLAIMS NOTES",
+                   "EDITORIAL AND CULTURAL USE NOTES",
+                   "LISTENING: ORIGINAL CLASSROOM PASSAGE",
+                   "You never have to talk about your own family"):
+        if marker not in all_text:
+            raise AssertionError(f"Working Student Book lost new section: {marker}")
+    for passage in OFFLINE.values():
+        for question, _answer in passage["checks"]:
+            if question not in all_text:
+                raise AssertionError(f"Working Student Book lost offline question: {question}")
+    for n in range(1, 9):
+        for marker in (f"UNIT {n} LEARNING FRAMEWORK",
+                       f"PRONUNCIATION WORKSHOP {n}",
+                       f"FLUENCY DEVELOPMENT {n}"):
+            if marker not in all_text:
+                raise AssertionError(f"Working Student Book lost {marker}")
+    for marker, count in (("ASSESSED SPEAKING PERFORMANCE", 8),
+                          ("Preparation — notes only", 8),
+                          ("Unscripted twist card", 8),
+                          ("Feedback criteria for this studio", 8),
+                          ("Short explanation", 8),
+                          ("Teacher modeling", 8),
+                          ("Self-correction or peer feedback", 8)):
+        if all_text.count(marker) < count:
+            raise AssertionError(f"Working Student Book has too few '{marker}' blocks")
+    for criterion in SE.RUBRIC:
+        if criterion["name"] not in all_text:
+            raise AssertionError(f"Working Student Book lost rubric criterion {criterion['name']}")
+    if alt_recovery["unresolved"] or alt_recovery["decorative_marked"] < 3:
+        raise AssertionError(f"Accessibility descriptions unresolved: {alt_recovery}")
     named = [(p.style.name, p.text.strip()) for p in inspect.paragraphs
              if p.text.strip() and p.style.name.startswith("Heading ")]
     if sum(k == "Heading 1" for k, _ in named) < 10:
@@ -519,7 +769,19 @@ def main():
         "text_box_accessibility_recovery": alt_recovery,
         "verified_copyedit_counts": copyedit_counts,
         "contextual_listening_edits": contextual_fixes,
+        "editorial_and_cultural_edits": editorial_cultural_edits,
+        "offline_listening_replacements": offline_listening_replacements,
+        "final_editorial_pass": editorial_pass,
+        "final_editorial_residuals": editorial_residuals,
         "authored_speaking_studios": inserted_studios,
+        "student_front_matter_blocks": front_matter_blocks,
+        "curriculum_unit_frameworks": 8,
+        "pronunciation_workshops": 8,
+        "fluency_developments": 8,
+        "assessed_unit_performances": 8,
+        "assessment_rubric_criteria": len(SE.RUBRIC),
+        "page_number_footer": "TOEFL HOUSE | Master Speaking | PAGE (live Word field)",
+        "pdf_engine": pdf_engine if isinstance(pdf_engine, str) else pdf_engine.get("engine"),
         "official_listening_resource_links": verified_external_listening_links,
         "pdf_extracted_words": pdf_words,
         "epub_extracted_words": epub_words,
@@ -530,6 +792,14 @@ def main():
         "curated_epub_topics": [v[0] for v in curated_epub],
         "source_media_files": source_media,
         "epub_embedded_images": epub_images,
+        "retained_source_illustrations": epub_images,
+        "intentionally_retired_video_dependent_images": len(offline_listening_replacements),
+        "image_inventory_note": (
+            "The source has 25 media files: 24 convertible illustrations plus "
+            "one unsupported WDP/HD Photo file. Eight third-party video stills "
+            "inside the retired Before Listening blocks were removed together "
+            "with their unverified questions; all 16 remaining illustrations "
+            "are preserved. No decorative image was added or invented."),
         "source_graphic_properties": sum(1 for _ in original.element.body.iter(qn("wp:docPr"))),
         "proof_files": {p.name: p.stat().st_size for p in (WORKING, PDF, EPUB, HTML)},
     }
@@ -557,7 +827,7 @@ def main():
         lines.append(f"| {style_name} | {display} | {count} |")
     outline_report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     report["distinct_heading_1_2_labels"] = len(heading_inventory)
-    REPORT.write_text(
+    report_text = (
         "# Master Speaking — publication proof audit\n\n"
         "> PROOF BUILDS ONLY. This report establishes structural conversion checks, "
         "not an editorial signoff, perfect image parity, accessible EPUB, third-party "
@@ -565,8 +835,9 @@ def main():
         + "\n".join(f"- **{k.replace('_', ' ')}:** {v}" for k, v in report.items()) + "\n\n"
         "The original Master Speaking.docx is preserved unchanged. "
         "Review all pages, graphics, exercise keys, media links, navigation and EPUB "
-        "rendition on real devices before approving a release.\n",
-        encoding="utf-8")
+        "rendition on real devices before approving a release.\n")
+    REPORT.write_text(EP.normalize_text(FQ.redact_retired_wording(report_text)),
+                      encoding="utf-8")
     print("MASTER_PUBLICATION_REPORT=" + json.dumps(report, ensure_ascii=False))
     return 0
 

@@ -2,7 +2,9 @@
 
 ## Using the eight-unit video resource index
 
-This guide accompanies **Master Speaking**, not the separate Grammar for Special Speaking course. The resource index in the Student Book provides seven original-publisher streaming links, corresponding to the listening-comprehension questions of Units 2–8. Access and availability can vary by location, platform or network restrictions. Do not download, publicly redistribute or represent third-party media as produced by TOEFL HOUSE. The instructor must preview each resource, confirm its current suitability, and have a fallback plan.
+This guide accompanies **Master Speaking**, not the separate Grammar for Special Speaking course.
+
+> **Final-QA status (14 December 2026):** all eight units now use an original teacher-read passage as the core assessed listening route, with matched short-answer questions and complete keys in `build_master/offline_listening.py`, the Teacher's Book and [the complete listening audit](master-speaking-listening-audit.md). The seven original-publisher streaming links below are **Optional / Unverified / Not assessed** enrichment only. Playback, regional availability, captions, transcript accuracy and reuse permission remain unverified; no score, homework or progression decision may depend on them. Do not download, publicly redistribute or represent third-party media as produced by TOEFL HOUSE. The instructor must preview each resource, confirm its current suitability, and have the offline fallback ready.
 
 ## Unit 1 — original teacher-read active-listening script
 

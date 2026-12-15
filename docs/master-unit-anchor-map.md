@@ -2,6 +2,8 @@
 
 Paragraph indices are from document.paragraphs, not Word page numbers.
 
+> **Historical source evidence (14 December 2026):** this map quotes the original manuscript verbatim. Retired video-dependent instructions and page labels here are audit evidence, not current course text. Use the rebuilt Student/Teacher books and the final QA reports for current wording and navigation.
+
 ## Paragraph 2: UNIT 1: THE POWER OF COMMUNICATION Chapter 1: Speaking through Reading — --------------------------------------------Page 2 Chapter 2: Speaking through Listening —-----------------
 Style: Normal
 Neighbors:

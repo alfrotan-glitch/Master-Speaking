@@ -2,6 +2,8 @@
 
 Source material from the original Master Speaking manuscript. No audio/video rights or links are inferred.
 
+> **Historical source evidence (14 December 2026):** all video-dependent questions, viewing instructions and unverified research claims below were retired from the current Student Book. This file is retained only as an audit trail. Use `docs/master-speaking-listening-audit.md` and the rebuilt Teacher's Book for the eight offline routes and keys.
+
 ## Listening lesson 1
 
 1. CHAPTER 2 — Speaking through Listening
